@@ -36,7 +36,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run build
       - name: Add the noindex header
-        run: printf '/*\n  X-Robots-Tag: noindex, nofollow\n' >> build/_headers
+        run: |
+          printf '/*\n  X-Robots-Tag: noindex, nofollow\n' >> build/_headers
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: preview-build
