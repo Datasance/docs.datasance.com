@@ -1,0 +1,68 @@
+# Preview of develop and of every pull request on Cloudflare Pages
+# (Phase 8, step D8.1a). GitHub Pages serves only main, so this is where
+# develop is tested before release (decision D9).
+#
+# Needs, in the repository settings: the Cloudflare Pages project
+# "datasance-docs" and the secrets CLOUDFLARE_API_TOKEN and
+# CLOUDFLARE_ACCOUNT_ID. Previews carry noindex (X-Robots-Tag header).
+# No previews for pull requests from forks. Actions are pinned to commit SHAs.
+name: Preview
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Add the noindex header
+        run: printf '/*\n  X-Robots-Tag: noindex, nofollow\n' >> build/_headers
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview-build
+          path: build/
+          retention-days: 3
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: preview-build
+          path: build
+      - name: Name the preview branch
+        id: branch
+        env:
+          REF_NAME: ${{ github.head_ref || github.ref_name }}
+        run: echo "name=$(printf '%s' "$REF_NAME" | tr -c 'A-Za-z0-9._/-' '-')" >> "$GITHUB_OUTPUT"
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy build --project-name=datasance-docs --branch=${{ steps.branch.outputs.name }}
