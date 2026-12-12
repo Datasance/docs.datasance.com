@@ -17,11 +17,12 @@ static/                   images and static files
 
 - Node: `.nvmrc` (24). `npm ci`.
 - Preview: `npm run start` (Datasance) or `npm run start:iofog`; `npm run serve:merged` for the production layout.
-- CI on `main`: `npm run build` (both flavours) and `npm run check:url-redirects`. Run `npm run typecheck` and `npm run check:cli-fences` too.
+- CI (`.github/workflows/ci.yml`) runs on every pull request to `develop` or `main` and on pushes to `develop`: type check, CLI name fences, URL redirects, build (broken internal links fail it) and a report-only `npm audit`.
+- Preview (`.github/workflows/preview.yml`): `develop` and each pull request deploy to Cloudflare Pages (project `datasance-docs`, noindex). `main` deploys production to GitHub Pages (`deploy.yaml`).
 
 ## Rules
 
-- Branch from `main`; pull requests target `main`. A merge to `main` deploys.
+- Phase 8 rebuild (decision `2026-12-13-docs-phase8` in Datasance/company-knowledge): branch from `develop`; pull requests target `develop`. Test on the `develop` preview. `develop` merges to `main` only at release, and a merge to `main` deploys production.
 - Write flavour-neutral docs. Use `{CLI_NAME}` and `{REGISTRY}` variables, never a hard-coded `potctl`/`iofogctl` or registry. Inside code use JSX `<code>{CLI_NAME}</code>`, not markdown backticks; `npm run fix:flavor-inline-code` converts them and `check:cli-fences` fails otherwise.
 - CLI reference pages are generated: `npm run prepare:cli` (needs sibling clones of potctl). Control-plane pages: `npm run sync:controlplane-docs` (needs potctl and iofog-operator clones). Don't edit generated pages by hand.
 - Moving or renaming a page needs an entry in `scripts/url-migration-map.yaml` so old links redirect.
