@@ -1,0 +1,206 @@
+---
+title: Reach a node through a site gateway
+description: Chain an Edgelet node behind a gateway node, so its Router and NATS links go through the gateway, and publish a service on the gateway.
+keywords: [tutorial, router, nats, interior, leaf, upstreamRouters, upstreamNatsServers, gateway, edgelet]
+slug: /tutorials/chained-nodes
+---
+
+# Reach a node through a site gateway
+
+In this tutorial you set up two Edgelet nodes at one site. The gateway node connects to the control plane. The workload node connects only to the gateway, for both the Router and NATS. You then publish a web app from the workload node on the gateway's address.
+
+This fits a site where only one host may open connections to the outside, or where you want one point that carries a site's traffic.
+
+| Node | Router | NATS | Connects to |
+| --- | --- | --- | --- |
+| **site-gw** | `interior` | `leaf` | `default-router` and `default-nats-hub` |
+| **line-1** | `edge` | `leaf` | **site-gw** only |
+
+## Before you begin
+
+- A PoT cluster and potctl connected to it. No cluster yet? Start with the [local quick start](/get-started/quick-start-local) or [Deploy PoT](/guides/deploy).
+- Two Linux hosts for the nodes, reachable over SSH from the machine that runs potctl.
+- The network paths in the next table. [Prepare your network](/guides/deploy/prepare-your-network) lists every port.
+
+| From | To | Port | For |
+| --- | --- | --- | --- |
+| **site-gw** | Hub Router | TCP 55671 | Inter-router link |
+| **site-gw** | Hub NATS | TCP 7422 | NATS leaf link |
+| **line-1** | **site-gw** | TCP 45671 | Edge router link |
+| **line-1** | **site-gw** | TCP 7422 | NATS leaf link |
+| Both nodes | Controller API | Your Controller URL | Node control, status and config |
+| Both nodes | Image registries | HTTPS | Image pulls |
+
+The chain carries Router and NATS traffic only. Each Edgelet still talks to the Controller API directly and pulls its own images.
+
+## Deploy the gateway node
+
+The gateway runs an interior Router, so other routers can connect to it. An interior Router needs its edge and inter-router ports on create.
+
+```yaml title="site-gw.yaml"
+apiVersion: datasance.com/v3
+kind: Agent
+metadata:
+  name: site-gw
+spec:
+  host: GATEWAY_HOST
+  ssh:
+    user: SSH_USER
+    keyFile: ~/.ssh/id_rsa
+  package:
+    version: "{{EDGELET_VERSION}}"
+  config:
+    arch: amd64
+    deploymentType: native
+    containerEngine: edgelet
+    upstreamRouters:
+      - default-router
+    routerConfig:
+      routerMode: interior
+      messagingPort: 5671
+      edgeRouterPort: 45671
+      interRouterPort: 55671
+    upstreamNatsServers:
+      - default-nats-hub
+    natsConfig:
+      natsMode: leaf
+```
+
+Replace `GATEWAY_HOST` with an address that **line-1** can reach, and `SSH_USER` with a user that has passwordless sudo. The Controller writes `host` into the Router and NATS certificates, so use the address the workload node will dial. On an arm64 host, set `arch: arm64`.
+
+```bash
+potctl deploy -f site-gw.yaml
+potctl describe agent-config site-gw
+```
+
+The output shows `routerMode: interior`, `upstreamRouters: [default-router]` and `upstreamNatsServers: [default-nats-hub]`.
+
+## Deploy the workload node behind the gateway
+
+Deploy **site-gw** first. potctl looks up upstream names when you deploy, so the gateway must already exist.
+
+```yaml title="line-1.yaml"
+apiVersion: datasance.com/v3
+kind: Agent
+metadata:
+  name: line-1
+spec:
+  host: LINE_HOST
+  ssh:
+    user: SSH_USER
+    keyFile: ~/.ssh/id_rsa
+  package:
+    version: "{{EDGELET_VERSION}}"
+  config:
+    arch: amd64
+    deploymentType: native
+    containerEngine: edgelet
+    upstreamRouters:
+      - site-gw
+    routerConfig:
+      routerMode: edge
+    upstreamNatsServers:
+      - site-gw
+    natsConfig:
+      natsMode: leaf
+```
+
+```bash
+potctl deploy -f line-1.yaml
+potctl describe agent-config line-1
+```
+
+The output shows `upstreamRouters: [site-gw]` and `upstreamNatsServers: [site-gw]`.
+
+What each list does:
+
+- `upstreamRouters: [site-gw]` makes the edge Router on **line-1** dial the gateway's edge port, not the hub. If you leave the list out, the Controller attaches the node to `default-router` instead.
+- `upstreamNatsServers: [site-gw]` makes the NATS leaf on **line-1** dial the gateway's leafnode port. The gateway forwards it upwards. A list holds NATS servers or leaves, not both, and the Controller rejects a cycle.
+
+The gateway gets an upstream NATS link for each application that has a workload on **line-1**, even with no workload of its own. See [NATS fabric](/learn/edgelet-nodes/nats-fabric) and [Upstreams](/learn/message-bus/topology#upstreams).
+
+Check that both nodes report their Router and NATS:
+
+```bash
+potctl get agents
+potctl get system-microservices
+```
+
+Both nodes are `RUNNING`, and each one has a `router` and a `nats` system microservice.
+
+## Run an app on the workload node
+
+[whoami](https://github.com/traefik/whoami) is a small open-source web server that replies with its host name and the request it received. It suits a network test.
+
+```yaml title="whoami.yaml"
+apiVersion: datasance.com/v3
+kind: Application
+metadata:
+  name: line
+spec:
+  microservices:
+    - name: whoami
+      agent:
+        name: line-1
+      images:
+        registry: remote
+        amd64: traefik/whoami:v1.11.0
+        arm64: traefik/whoami:v1.11.0
+```
+
+```bash
+potctl deploy -f whoami.yaml
+potctl get microservices
+```
+
+**whoami** reaches `RUNNING` on **line-1**. It publishes no host port.
+
+## Publish it on the gateway
+
+A Service publishes a TCP port through the Router fabric. Set `defaultBridge` to the gateway, and the listener opens on **site-gw**, not on the hub.
+
+```yaml title="whoami-service.yaml"
+apiVersion: datasance.com/v3
+kind: Service
+metadata:
+  name: line-whoami
+spec:
+  type: microservice
+  resource: line/whoami
+  targetPort: 80
+  defaultBridge: site-gw
+```
+
+```bash
+potctl deploy -f whoami-service.yaml
+potctl describe service line-whoami
+```
+
+`serviceEndpoint` is the gateway's host, and `bridgePort` is the port it listens on. A named bridge works the same on a Kubernetes and a remote control plane: you don't set `servicePort` or `k8sType`, and no Kubernetes Service is created.
+
+From a machine that reaches the gateway, open the endpoint:
+
+```bash
+curl http://GATEWAY_HOST:BRIDGE_PORT/
+```
+
+The reply starts with `Hostname:` and the container's name, and lists the request headers. The request went to the gateway's Router, over the edge link to **line-1**, and into the container.
+
+`defaultBridge` can't be changed later. To move the listener, delete the Service and deploy it again. See [Services](/learn/network/services).
+
+## Common mistakes
+
+| What you see | What to check |
+| --- | --- |
+| `potctl deploy` on **line-1** fails with `Could not find router: site-gw` | Deploy **site-gw** first, and spell the name the same in both files. |
+| The **site-gw** deploy is rejected for missing ports | `routerMode: interior` needs `edgeRouterPort` and `interRouterPort` on create. |
+| **line-1** is `RUNNING` but its `router` stays down | **line-1** can't reach `GATEWAY_HOST` on 45671, or `host` on **site-gw** is an address **line-1** can't reach. |
+| Messages from **line-1** don't reach other nodes | **line-1** can't reach the gateway on 7422, or the gateway can't reach the hub on 7422. |
+| The Service is rejected | The bridge must be an interior Router that **line-1** can reach. An edge Router can't be a bridge. |
+| `curl` times out | The `bridgePort` is closed in the gateway host's firewall. |
+
+## Next steps
+
+- [Router fabric](/learn/edgelet-nodes/router-fabric) explains interior and edge Routers, certificates and ports.
+- [Message bus topology](/learn/message-bus/topology) covers leaf chains, NATS servers and the hub.
+- [Plant data stack](/tutorials/plant-data-stack) runs a full app on one node. Put it behind a gateway with the same `upstreamRouters` and `upstreamNatsServers` lists.
