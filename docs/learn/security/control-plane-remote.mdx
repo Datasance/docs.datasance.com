@@ -11,7 +11,7 @@ import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 # Securing a remote control plane
 
-A remote `kind: ControlPlane` has three trust layers: CLI trust of the Controller API, listener TLS on each host, and Router and NATS certificate authorities uploaded to the Controller API. Secret names match the ones the operator uses on Kubernetes. See [Kubernetes (operator)](/learn/security/control-plane-kubernetes-operator).
+A remote `kind: ControlPlane` has three trust layers: CLI trust of the Controller API, listener TLS on each host, and Router and NATS certificate authorities uploaded to the Controller API. Secret names match the ones the operator uses on Kubernetes. See [Kubernetes (operator)](/reference/operator/securing-cluster).
 
 Edgelet listener fields are [spec.tls](/learn/edgelet/control-plane#spec-tls). Field tables are [Remote ControlPlane fields](/reference/yaml/remote-control-plane).
 

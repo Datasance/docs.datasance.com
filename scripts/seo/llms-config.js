@@ -14,6 +14,7 @@ const DIR_GROUPS_BEFORE_REFERENCE_ROOTS = ['get-started', 'learn', 'tutorials'];
 const DIR_GROUPS_AFTER_REFERENCE_ROOTS = [
   'reference/potctl',
   'reference/controller',
+  'reference/operator',
   'reference/go-sdk',
   'release-notes',
 ];

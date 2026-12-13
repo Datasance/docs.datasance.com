@@ -39,7 +39,7 @@ The file you write and the object the operator watches are different kinds.
 
 The custom resource name is fixed: **`pot`**.
 
-Field-by-field user YAML is on [KubernetesControlPlane fields](/reference/yaml/kubernetes-control-plane). The object the operator reconciles is the [ControlPlane CRD](/learn/control-plane/kubernetes-crd). Workload behavior for the images is on [Operator](/learn/platform-components/operator), [Router](/learn/platform-components/router), and [NATS Server](/learn/platform-components/nats-server).
+Field-by-field user YAML is on [KubernetesControlPlane fields](/reference/yaml/kubernetes-control-plane). The object the operator reconciles is the [ControlPlane CRD](/reference/operator/controlplane-crd). Workload behavior for the images is on [Operator](/learn/platform-components/operator), [Router](/learn/platform-components/router), and [NATS Server](/learn/platform-components/nats-server).
 
 ## What `deploy -f` does
 
@@ -203,7 +203,7 @@ spec:
 
 </FlavorYaml>
 
-Pattern B2 (shared Ingress secret and pod TLS) is in [controller-ingress.yaml](/examples/controlplane/kubernetes/controller-ingress.yaml). TLS details: [Kubernetes CLI YAML](/learn/security/control-plane-kubernetes-cli) and [Kubernetes operator](/learn/security/control-plane-kubernetes-operator).
+Pattern B2 (shared Ingress secret and pod TLS) is in [controller-ingress.yaml](/examples/controlplane/kubernetes/controller-ingress.yaml). TLS details: [Kubernetes CLI YAML](/learn/security/control-plane-kubernetes-cli) and [Kubernetes operator](/reference/operator/securing-cluster).
 
 ## Networking
 
@@ -262,7 +262,7 @@ The operator looks up these Secrets in the control plane namespace. Missing ones
 
 SANs include `router.<namespace>.svc.cluster.local` and the external address. Hub certificate names have no Edgelet node suffix. Certificates the Controller later issues for an Edgelet node are `router-site-server-{agentName}` and `router-local-server-{agentName}`, signed by the same CAs after import.
 
-Create the CA Secrets before the first reconcile when you bring your own CA. Existing Secrets are kept. Rotation is in [Kubernetes operator TLS](/learn/security/control-plane-kubernetes-operator).
+Create the CA Secrets before the first reconcile when you bring your own CA. Existing Secrets are kept. Rotation is in [Kubernetes operator TLS](/reference/operator/securing-cluster).
 
 The Deployment mounts the server Secrets at `/etc/skupper-router-certs/router-site-server` and `.../router-local-server`, plus ConfigMap `iofog-router` at `/tmp/skrouterd.json`.
 
@@ -410,7 +410,7 @@ When `controller.publicUrl` is empty:
 | LoadBalancer and the Service already has an address | `http` or `https` `://<lb>:51121` |
 | LoadBalancer, no address yet | Requeue 10 seconds. The Deployment is not created on that pass. |
 
-If you set `controller.publicUrl`, the operator uses it and does not wait for a LoadBalancer address. Full URL rules are on the [ControlPlane CRD](/learn/control-plane/kubernetes-crd#url-resolution-publicurl-and-consoleurl).
+If you set `controller.publicUrl`, the operator uses it and does not wait for a LoadBalancer address. Full URL rules are on the [ControlPlane CRD](/reference/operator/controlplane-crd#url-resolution-publicurl-and-consoleurl).
 
 On first install, the Router creates its Service and waits for an address, then writes TLS Secrets and the Deployment. The Controller creates its Deployment and requeues. In parallel, NATS calls `GET /api/v3/nats/bootstrap` and requeues until that API responds. Later passes log in, register the router, register the NATS hub, and import CAs. NATS writes `server.conf` and the StatefulSet once bootstrap succeeds. When none of the three asks to requeue, status becomes ready.
 
