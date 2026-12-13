@@ -240,6 +240,7 @@ export function buildTutorialsSidebarV39(): SidebarItem[] {
         {type: 'doc', label: 'Fab gallery link', id: 'tutorials/acme-smart-plant/fab-gallery-link'},
       ],
     },
+    {type: 'doc', label: 'WebAssembly workloads', id: 'tutorials/webassembly'},
   ];
 }
 

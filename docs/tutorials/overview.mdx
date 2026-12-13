@@ -1,6 +1,6 @@
 ---
 title: Tutorials
-description: Two tutorials you can deploy end to end, one for edge AI on the ONNX inference server and one for factory telemetry over NATS.
+description: Tutorials you can deploy end to end, for edge AI on the ONNX inference server, factory telemetry over NATS, and WebAssembly workloads.
 keywords: [tutorials, edge ai, wafer defect, onnx inference server, acme smart plant, nats, router]
 slug: /tutorials
 ---
@@ -9,12 +9,13 @@ import Link from '@docusaurus/Link';
 
 # Tutorials
 
-Each tutorial deploys a small, realistic system on PoT, step by step. They stand on their own, so you can start with either one.
+Each tutorial deploys a small, realistic system on PoT, step by step. They stand on their own, so you can start with any one.
 
 | Tutorial | You'll learn | You need |
 | --- | --- | --- |
 | [Edge AI wafer defect](/tutorials/edge-ai-wafer-defect) | Putting a model on a node from the model catalog, serving it with the ONNX inference server, and calling it over NATS from another account | Up to three Edgelet nodes: **site-a**, **ops-b**, **edge-c** |
 | [Acme Smart Plant](/tutorials/acme-smart-plant) | Streaming telemetry over NATS, sharing subjects between accounts, and calling a service through the Router | Two Edgelet nodes: **site-a** and **ops-b** |
+| [WebAssembly workloads](/tutorials/webassembly) | Installing WebAssembly shims with potctl, registering runtime classes, and running Spin and Wasmtime apps next to containers | One Linux Edgelet node: **site-a** |
 
 If you deploy both, an optional last step links the plant dashboard to the wafer gallery: [Fab gallery link](/tutorials/acme-smart-plant/fab-gallery-link).
 
