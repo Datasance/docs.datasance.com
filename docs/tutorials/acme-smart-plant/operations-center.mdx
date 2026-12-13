@@ -4,10 +4,6 @@ description: Deploy alert-dashboard on ops-b with DIAGNOSTIC_URL set from the di
 keywords: [tutorial, acme smart plant, alert-dashboard, operations-center, ops-b]
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Operations center
 
 ## Goal
@@ -20,10 +16,8 @@ The file is `deploy/steps/06-application-operations-center.yaml`.
 
 ## YAML
 
-<FlavorYaml title="operations-center">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="operations-center"
+apiVersion: datasance.com/v3
 kind: Application
 metadata:
   name: operations-center
@@ -34,13 +28,13 @@ spec:
   microservices:
     - name: alert-dashboard
       agent:
-        name: ops-b # override for your ECN agent name
+        name: ops-b # change to your node name
       images:
         registry: 1
-        amd64: ghcr.io/datasance/pot-edge-patterns/alert-dashboard:1.2.0
-        arm64: ghcr.io/datasance/pot-edge-patterns/alert-dashboard:1.2.0
-        riscv64: ghcr.io/datasance/pot-edge-patterns/alert-dashboard:1.2.0
-        arm: ghcr.io/datasance/pot-edge-patterns/alert-dashboard:1.2.0
+        amd64: ghcr.io/datasance/pot-edge-patterns/alert-dashboard:1.3.0
+        arm64: ghcr.io/datasance/pot-edge-patterns/alert-dashboard:1.3.0
+        riscv64: ghcr.io/datasance/pot-edge-patterns/alert-dashboard:1.3.0
+        arm: ghcr.io/datasance/pot-edge-patterns/alert-dashboard:1.3.0
       natsConfig:
         natsAccess: true
         natsRule: ops-viewer
@@ -51,9 +45,9 @@ spec:
             external: 8082
         env:
           - key: DIAGNOSTIC_URL
-            value: http://router.default.svc.bridge.local:<replace-me!>
+            value: http://router.default.svc.bridge.local:<diagnostic-bridge-port>
           - key: SNAPSHOT_URL
-            value: http://router.default.svc.bridge.local:<replace-me!>
+            value: http://router.default.svc.bridge.local:<snapshot-bridge-port>
           - key: NATS_NOTIFY_SUBJECT
             value: notify.alerts.>
           - key: TELEMETRY_SUBJECT
@@ -62,9 +56,7 @@ spec:
             value: JOURNAL_PRODUCTION
 ```
 
-</FlavorYaml>
-
-Image `ghcr.io/datasance/pot-edge-patterns/alert-dashboard:1.2.0`. User rule `ops-viewer`. External port **8082** maps to container port 8080.
+Image `ghcr.io/datasance/pot-edge-patterns/alert-dashboard:1.3.0`. User rule `ops-viewer`. External port **8082** maps to container port 8080.
 
 | Variable | Value |
 | --- | --- |
@@ -84,11 +76,15 @@ Replace `<diagnostic-bridge-port>` with the port you copied. The file also has `
 
 ## Deploy
 
-<CliBlock>{`{{CLI_NAME}} deploy -f deploy/steps/06-application-operations-center.yaml`}</CliBlock>
+```bash
+potctl deploy -f deploy/steps/06-application-operations-center.yaml
+```
 
 ## What you should see
 
-<CliBlock>{`{{CLI_NAME}} describe microservice alert-dashboard`}</CliBlock>
+```bash
+potctl describe microservice alert-dashboard
+```
 
 `natsRule` is `ops-viewer`. `DIAGNOSTIC_URL` contains the real bridge port.
 
@@ -105,5 +101,3 @@ The import rule is missing, so the dashboard subjects stay empty.
 ## Next
 
 [Alert dashboard service](/tutorials/acme-smart-plant/alert-dashboard-service)
-
-<EditPageAdmonition />

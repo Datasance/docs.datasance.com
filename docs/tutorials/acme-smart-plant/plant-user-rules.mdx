@@ -4,10 +4,6 @@ description: Deploy NATS user rules for sensor-simulator, smart-anomaly-detector
 keywords: [tutorial, acme smart plant, nats user rule, telemetry.machine, notify.alerts, journal.events]
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Plant user rules
 
 ## Goal
@@ -22,10 +18,8 @@ The file is `deploy/steps/01-nats-user-rules.yaml`.
 
 ## YAML
 
-<FlavorYaml title="sensor-publisher">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="sensor-publisher"
+apiVersion: datasance.com/v3
 kind: NatsUserRule
 metadata:
   name: sensor-publisher
@@ -41,12 +35,8 @@ spec:
     - telemetry.machine.>
 ```
 
-</FlavorYaml>
-
-<FlavorYaml title="anomaly-processor">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="anomaly-processor"
+apiVersion: datasance.com/v3
 kind: NatsUserRule
 metadata:
   name: anomaly-processor
@@ -67,14 +57,10 @@ spec:
     - "_INBOX.>"
 ```
 
-</FlavorYaml>
-
 `$JS.API.>` lets the detector create JetStream stream `JOURNAL_PRODUCTION`.
 
-<FlavorYaml title="ops-viewer">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="ops-viewer"
+apiVersion: datasance.com/v3
 kind: NatsUserRule
 metadata:
   name: ops-viewer
@@ -97,8 +83,6 @@ spec:
     - "$JS.ACK.>"
 ```
 
-</FlavorYaml>
-
 | Subject | Purpose |
 | --- | --- |
 | `telemetry.machine.{machineId}` | In-account telemetry for **M001** through **M004** |
@@ -109,11 +93,15 @@ Use `telemetry.machine.>`. Older demos published `telemetry.temperature`.
 
 ## Deploy
 
-<CliBlock>{`{{CLI_NAME}} deploy -f deploy/steps/01-nats-user-rules.yaml`}</CliBlock>
+```bash
+potctl deploy -f deploy/steps/01-nats-user-rules.yaml
+```
 
 ## What you should see
 
-<CliBlock>{`{{CLI_NAME}} get nats-user-rules`}</CliBlock>
+```bash
+potctl get nats-user-rules
+```
 
 `sensor-publisher`, `anomaly-processor`, and `ops-viewer` are listed. No microservices are running yet.
 
@@ -126,5 +114,3 @@ Skipping **ops-viewer**. The dashboard on **ops-b** uses it.
 ## Next
 
 [Account export](/tutorials/acme-smart-plant/account-export)
-
-<EditPageAdmonition />

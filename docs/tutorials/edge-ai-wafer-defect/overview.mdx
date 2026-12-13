@@ -1,65 +1,60 @@
 ---
 title: Edge AI wafer defect
-description: Deploy fab inspection on its own. An OCI registry, the wafer-defect model, vision NATS rules, and a snapshot gallery.
-keywords: [tutorial, edge ai, wafer defect, model catalog, onnx, vision inspection, snapshot]
+description: Run a wafer defect model on the ONNX inference server, call it over NATS from another node, and show the results in a gallery.
+keywords: [tutorial, edge ai, wafer defect, onnx inference server, model catalog, nats, vision inspection]
 slug: /tutorials/edge-ai-wafer-defect
 ---
 
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Edge AI wafer defect
 
-This example is the fab inspection story. It is complete on its own. You do not need the plant example.
+In this tutorial you run a wafer defect model at the edge and call it from another node.
 
-**frame-generator** on **site-a** publishes wafer frames. **object-detector** on **edge-c** runs **wafer-defect**. **snapshot-service** on **ops-b** keeps the latest inspection for an HTTP gallery. Subjects are `vision.wafers.>` and `vision.inspections.>`.
+- The **ONNX inference server** runs on **edge-c** and serves the `wafer-defect` model. The server is released, version `{{ONNX_VERSION}}`.
+- **wafer-inspector** on **site-a** reads wafer map images, sends each one to the model over NATS, and publishes the result.
+- **snapshot-service** on **ops-b** keeps the latest results and shows them in a web gallery.
 
-You can change `agent.name` if your Edgelet nodes use other names.
+You'll see how PoT puts a model on a node from the model catalog, and how two NATS accounts share a service safely. This tutorial stands on its own. You don't need the [Acme Smart Plant](/tutorials/acme-smart-plant) tutorial.
 
-Container images are `ghcr.io/datasance/pot-edge-patterns/<service>:1.2.0`. The model repo is `datasance/pot-edge-patterns/models/wafer-defect`, tag `1.2.0`.
+## Before you start
 
-Source files: `deploy/steps/13a-model-wafer-defect.yaml` and `deploy/steps/13b-application-vision-inspection.yaml` in [pot-edge-patterns](https://github.com/Datasance/pot-edge-patterns).
+You need a cluster with NATS turned on, and three Edgelet nodes named **site-a**, **ops-b** and **edge-c**. With other names, change `agent.name` in the files. You can also put everything on one node.
 
-## Flow
+The files come from the [pot-edge-patterns](https://github.com/Datasance/pot-edge-patterns) repository, release 1.3.0. Images are `ghcr.io/datasance/pot-edge-patterns/<service>:1.3.0`, and the model is `ghcr.io/datasance/pot-edge-patterns/models/wafer-defect:1.3.0`. All are public.
 
-| Page | Reader does | Already in place |
-| --- | --- | --- |
-| [OCI registry](/tutorials/edge-ai-wafer-defect/oci-registry) | Registry row, `type: oci`, for GHCR | An Edgelet node you will call **edge-c** |
-| [Wafer-defect model](/tutorials/edge-ai-wafer-defect/wafer-defect-model) | `kind: Model` in the catalog | That registry row |
-| [Vision user rules](/tutorials/edge-ai-wafer-defect/vision-user-rules) | Three `NatsUserRule` objects | Nothing from the plant |
-| [Vision account](/tutorials/edge-ai-wafer-defect/vision-account) | One in-account `NatsAccountRule` | The user rules can exist before or with it. The Application must come after both. |
-| [Vision inspection](/tutorials/edge-ai-wafer-defect/vision-inspection) | Application `vision-inspection` | Model catalog row, user rules, account rule. Nodes **site-a**, **edge-c**, **ops-b** (names are overridable). |
-| [Snapshot service](/tutorials/edge-ai-wafer-defect/snapshot-service) | `kind: Service` for the gallery | The snapshot-service microservice is deployed |
-| [Verify](/tutorials/edge-ai-wafer-defect/verify) | Model is on **edge-c**, inspections arrive, gallery opens | The service |
-
-On vision inspection, `spec.models` names `wafer-defect`. Deploying that microservice makes the Controller attach the model to that Edgelet node and pull it. You do not run `attach model`, and you do not pull the file by hand.
-
-`attach model` for a node with no workload is documented on [AI Model Catalog](/learn/config/ai-model-catalog). This example does not use that command.
-
-## Topology
+## How it fits together
 
 ```mermaid
 flowchart LR
-  subgraph catalog [Catalog]
+  subgraph catalog [Model catalog]
     reg[OCI registry]
     mdl[Model wafer-defect]
   end
-  subgraph siteA [site-a]
-    fg[frame-generator]
+  subgraph edgeC [edge-c, account inference]
+    eng[ONNX inference server]
   end
-  subgraph edgeC [edge-c]
-    od[object-detector]
+  subgraph siteA [site-a, account vision-inspection]
+    wi[wafer-inspector]
   end
-  subgraph opsB [ops-b]
+  subgraph opsB [ops-b, account vision-inspection]
     snap[snapshot-service]
   end
   reg --> mdl
-  mdl -->|spec.models| od
-  fg -->|vision.wafers.>| od
-  od -->|vision.inspections.>| snap
+  mdl -->|spec.models| eng
+  wi -->|"inference.v2.> request"| eng
+  wi -->|vision.inspections.>| snap
 ```
 
-Weights land at `/models/wafer-defect/wafer-defect.onnx` inside **object-detector**.
+The inference server and the vision apps are separate applications, so they get separate NATS accounts. The inference account exports its request subjects as a service. The vision account imports them. Nothing else crosses between the two.
 
-The plant floor is a separate example: [Acme Smart Plant](/tutorials/acme-smart-plant).
+## Steps
 
-<EditPageAdmonition />
+| Step | You deploy |
+| --- | --- |
+| 1. [OCI registry](/tutorials/edge-ai-wafer-defect/oci-registry) | A registry entry for GHCR, so nodes can pull the model |
+| 2. [Wafer-defect model](/tutorials/edge-ai-wafer-defect/wafer-defect-model) | The model in the catalog |
+| 3. [Inference server](/tutorials/edge-ai-wafer-defect/inference-server) | The ONNX inference server on **edge-c**, with the model bound and its subjects exported |
+| 4. [Vision user rules](/tutorials/edge-ai-wafer-defect/vision-user-rules) | What each vision microservice may publish and subscribe to |
+| 5. [Vision account](/tutorials/edge-ai-wafer-defect/vision-account) | The import of the inference subjects |
+| 6. [Vision inspection](/tutorials/edge-ai-wafer-defect/vision-inspection) | wafer-inspector and snapshot-service |
+| 7. [Snapshot service](/tutorials/edge-ai-wafer-defect/snapshot-service) | A Router service so you can open the gallery |
+| 8. [Verify](/tutorials/edge-ai-wafer-defect/verify) | Nothing. You check that it all works. |

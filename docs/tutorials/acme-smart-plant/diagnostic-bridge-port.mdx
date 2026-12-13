@@ -4,9 +4,6 @@ description: Copy bridgePort from the diagnostic service into DIAGNOSTIC_URL.
 keywords: [tutorial, acme smart plant, router, bridge port, diagnostic]
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Diagnostic bridge port
 
 ## Goal
@@ -15,7 +12,9 @@ Copy `bridgePort` from the diagnostic service. The operations center Application
 
 ## Copy the port
 
-<CliBlock>{`{{CLI_NAME}} describe service diagnostic-service`}</CliBlock>
+```bash
+potctl describe service diagnostic-service
+```
 
 Write down `bridgePort`. Your port will differ.
 
@@ -53,5 +52,3 @@ curl -s -o /dev/null -w "%{http_code}" "http://router.default.svc.bridge.local:<
 ## Next
 
 [Operations center](/tutorials/acme-smart-plant/operations-center)
-
-<EditPageAdmonition />

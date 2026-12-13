@@ -1,60 +1,70 @@
 ---
 title: Verify
-description: Confirm wafer-defect is linked on edge-c, inspections arrive, and the snapshot gallery opens.
-keywords: [tutorial, edge ai, verify, wafer-defect, snapshot gallery]
+description: Check that the model is on edge-c, the inference server answers, inspections arrive, and the gallery opens.
+keywords: [tutorial, edge ai, verify, wafer-defect, onnx inference server, snapshot gallery]
 ---
-
-import CliBlock from '@site/src/components/CliBlock';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 # Verify
 
 ## Goal
 
-Confirm the example is working. The snapshot service is already deployed.
+Check each link in the chain, from the model to the gallery.
 
-## Model on edge-c
+## The model is on edge-c
 
-<CliBlock>{`{{CLI_NAME}} describe model wafer-defect`}</CliBlock>
+```bash
+potctl describe model wafer-defect
+```
 
-The model is linked to **edge-c**. That link was created when vision inspection deployed object-detector with `spec.models` set to `wafer-defect`.
+The model is linked to **edge-c**. The link was made when you deployed the inference server with `wafer-defect` in `spec.models`.
 
-## object-detector
+## The inference server is ready
 
-<CliBlock>{`{{CLI_NAME}} describe microservice object-detector`}</CliBlock>
+```bash
+potctl describe microservice inference/engine
+potctl logs microservice inference/engine
+```
 
-The microservice is running. `MODEL_PATH` is `/models/wafer-defect/wafer-defect.onnx`.
+The engine is running on **edge-c**. When wafer-inspector starts, it checks that the model is ready and logs `model ready subject=...`. On **edge-c** itself, `GET /v2/health/ready` on the engine returns 200 once the model is loaded.
 
-Logs show ONNX load success, then a defect class and confidence on `vision.inspections.fab-01`.
+## Inspections arrive
 
-## Gallery
+```bash
+potctl logs microservice vision-inspection/wafer-inspector
+```
 
-<CliBlock>{`{{CLI_NAME}} describe service snapshot-service`}</CliBlock>
+Each inspection is logged as a JSON line with the wafer, its `defectClass` and its `confidence`.
 
-Open `http://router.default.svc.bridge.local:<snapshot-bridge-port>/` with the `bridgePort` from that command.
+## The gallery opens
 
-You should see the latest inspection. An empty gallery usually means object-detector has not published yet.
+```bash
+potctl describe service snapshot-service
+```
+
+Open `http://router.default.svc.bridge.local:<snapshot-bridge-port>/` from a microservice or node on the Router network, with the `bridgePort` from that command. You should see the latest inspections.
 
 ```bash
 curl -s "http://router.default.svc.bridge.local:<snapshot-bridge-port>/inspections/latest"
 ```
 
-### Open Snapshot Service Dashboard unavailable
-![UI-1](/images/docs/tutorials/edge-ai-snapshot.png)
+![Snapshot gallery with recent wafer inspections](/images/docs/tutorials/edge-ai-snapshot.png)
 
-![UI-2](/images/docs/tutorials/edge-ai-snapshot-2.png)
-
-The JSON body includes a defect class and a confidence value.
+![One wafer inspection in the gallery](/images/docs/tutorials/edge-ai-snapshot-2.png)
 
 ## If something is missing
 
 | What you see | What to check |
 | --- | --- |
-| Model is not linked to **edge-c** | Catalog row, OCI registry id, and `agent.name` on object-detector |
-| object-detector is not running | `MODEL_PATH` is `/models/wafer-defect/wafer-defect.onnx`, and the node can reach GHCR |
-| No inspections | frame-generator and object-detector use the same `LINE_ID` (`fab-01`) |
-| Gallery URL fails | `bridgePort` from `describe service snapshot-service`, and `targetPort` **8083** |
+| The model isn't linked to **edge-c** | The model's `registryId`, and `agent.name` on the engine |
+| The engine isn't running | **edge-c** can reach `ghcr.io`. The image fits the node's architecture. |
+| wafer-inspector times out | The engine is ready. The vision account imports use the inference account key. The inference application uses the `inference-export` rule. |
+| No inspections in the gallery | Both microservices use `LINE_ID` `fab-01`, and snapshot-service runs |
+| The gallery URL fails | The `bridgePort` from `describe service`, and `targetPort` **8083** |
 
-The plant dashboard can open this gallery after both examples are deployed. That optional page is [Fab gallery link](/tutorials/acme-smart-plant/fab-gallery-link). It is part of the plant example.
+The plant dashboard can link to this gallery once both tutorials are deployed. See [Fab gallery link](/tutorials/acme-smart-plant/fab-gallery-link).
 
-<EditPageAdmonition />
+## Next steps
+
+- [ONNX inference server](/reference/ai-inference-onnx/): call the server over REST and gRPC, use GPUs, and add your own models
+- [AI model catalog](/learn/config/ai-model-catalog): how models reach nodes
+- [Account rules](/learn/message-bus/account-rules): exports and imports between accounts
