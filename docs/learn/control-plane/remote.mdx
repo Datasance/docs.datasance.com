@@ -44,7 +44,7 @@ spec:
           arch: amd64
 ```
 
-With one host, the Controller can use its built-in SQLite database. With two or more, add a `database` block: see [Several controllers](/learn/control-plane/remote-ha). Every field is in the [ControlPlane reference](/reference/yaml/remote-control-plane).
+With one host, the Controller can use its built-in SQLite database, and `endpoint` can point at that host. With two or more, add a `database` block and point `endpoint` and `controller.publicUrl` at a load balancer in front of the Controller API, as the diagram shows: see [Several controllers](/learn/control-plane/remote-ha). Every field is in the [ControlPlane reference](/reference/yaml/remote-control-plane).
 
 ## What `potctl deploy` does
 
