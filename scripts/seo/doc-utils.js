@@ -16,6 +16,9 @@ const versions = require('../../src/config/versions.json');
 const PLATFORM_TRAIN = versions.platformTrain;
 const EDGELET_VERSION = versions.edgeletVersion;
 const OPERATOR_CHART_VERSION = versions.operatorChartVersion;
+const ONNX_VERSION = versions.onnxVersion;
+const ONNX_DASHBOARD_VERSION = versions.onnxDashboardVersion;
+const ONNX_RUNTIME_VERSION = versions.onnxRuntimeVersion;
 const GITHUB_ORG_URL =
   'https://github.com/Datasance';
 const HELM_REPO_URL =
@@ -114,6 +117,9 @@ function mdxToPlainMarkdown(raw) {
       .replace(/\{EDGELET_VERSION\}/g, EDGELET_VERSION)
       .replace(/\{\{OPERATOR_CHART_VERSION\}\}/g, OPERATOR_CHART_VERSION)
       .replace(/\{OPERATOR_CHART_VERSION\}/g, OPERATOR_CHART_VERSION)
+      .replace(/\{\{ONNX_VERSION\}\}/g, ONNX_VERSION)
+      .replace(/\{\{ONNX_DASHBOARD_VERSION\}\}/g, ONNX_DASHBOARD_VERSION)
+      .replace(/\{\{ONNX_RUNTIME_VERSION\}\}/g, ONNX_RUNTIME_VERSION)
       .replace(/\{HELM_REPO_URL\}/g, HELM_REPO_URL)
       .replace(/\{OPERATOR_CHART_README_URL\}/g, OPERATOR_CHART_README_URL)
       .replace(/\{OPERATOR_CHART_VALUES_SCHEMA_URL\}/g, OPERATOR_CHART_VALUES_SCHEMA_URL)
