@@ -1,0 +1,151 @@
+---
+title: Build a microservice
+description: Write a microservice in Go that reads its config from Edgelet and sends messages over NATS, package it for several architectures, and deploy it with potctl.
+keywords: [microservice, go sdk, nats, edgelet api, container image, deploy]
+slug: /guides/workloads/build-a-microservice
+---
+
+# Build a microservice
+
+A PoT microservice is an ordinary container. It needs nothing from PoT to run. Two things help when it runs on an Edgelet node:
+
+- **Its config.** You set a `config` object on the microservice. The container reads it from the Edgelet API, and Edgelet tells it when the config changes.
+- **Messaging.** Microservices exchange data over NATS. The Controller gives each microservice its own credentials and tells it where to connect.
+
+This guide builds a small Go microservice that uses both, then deploys it. Any language works for the NATS part, since it uses a standard NATS client. The config part uses the [Go SDK](/reference/go-sdk/).
+
+You need a running cluster with NATS turned on, at least one Edgelet node, and a container registry you can push to.
+
+## 1. Read the config
+
+Add the Go SDK and a NATS client to your module:
+
+```bash
+go get github.com/eclipse-iofog/iofog-go-sdk/v3
+go get github.com/nats-io/nats.go
+```
+
+Inside the container, `NewDefaultEdgeletAPIClient` finds the Edgelet API on its own. Edgelet mounts the token and CA it needs and sets `EDGELET_MICROSERVICE_UID`.
+
+```go title="main.go"
+package main
+
+import (
+	"log"
+	"os"
+	"sync"
+
+	msvcs "github.com/eclipse-iofog/iofog-go-sdk/v3/pkg/microservices"
+	"github.com/nats-io/nats.go"
+)
+
+type Config struct {
+	Subject  string `json:"subject"`
+	Interval int    `json:"interval"`
+}
+
+func main() {
+	edgelet, err := msvcs.NewDefaultEdgeletAPIClient()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	var (
+		mu  sync.Mutex
+		cfg Config
+	)
+	if err := edgelet.GetConfigIntoStruct(&cfg); err != nil {
+		log.Fatal(err)
+	}
+
+	// Reload the config whenever Edgelet signals a change.
+	go func() {
+		for range edgelet.EstablishControlWsConnection(0) {
+			var next Config
+			if err := edgelet.GetConfigIntoStruct(&next); err != nil {
+				log.Print(err)
+				continue
+			}
+			mu.Lock()
+			cfg = next
+			mu.Unlock()
+		}
+	}()
+
+	// Connect to NATS with the credentials the Controller issued.
+	nc, err := nats.Connect(os.Getenv("NATS_SERVER_URL"),
+		nats.UserCredentials(os.Getenv("NATS_CREDS_PATH")))
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer nc.Drain()
+
+	// Publish readings to cfg.Subject here. Hold mu while you read cfg.
+	select {}
+}
+```
+
+The control channel only says "read the config again". It doesn't carry data. Data goes over NATS. More detail is in [Write an edge microservice](/reference/go-sdk/edge-microservice) and [Messaging with NATS](/reference/go-sdk/messaging).
+
+## 2. Build the image
+
+Edgelet nodes can be `amd64`, `arm64`, `arm` or `riscv64`. Build an image for each architecture your nodes use, and push it to your registry:
+
+```bash
+docker buildx build --platform linux/amd64,linux/arm64 \
+  -t registry.example.com/plant/reader:1.0.0 --push .
+```
+
+If the registry is private, add it to the cluster first. See [Registries](/learn/config/registries).
+
+## 3. Deploy it
+
+Describe the application and its microservice in one file. Turn NATS on for both the application and the microservice. Put your settings under `config`.
+
+```yaml title="reader.yaml"
+apiVersion: datasance.com/v3
+kind: Application
+metadata:
+  name: line-monitor
+spec:
+  natsConfig:
+    natsAccess: true
+  microservices:
+    - name: reader
+      agent:
+        name: edge-1
+      images:
+        registry: remote
+        amd64: registry.example.com/plant/reader:1.0.0
+        arm64: registry.example.com/plant/reader:1.0.0
+      natsConfig:
+        natsAccess: true
+      config:
+        subject: line.readings
+        interval: 5
+```
+
+```bash
+potctl deploy -f reader.yaml
+```
+
+The Controller creates a NATS user for the microservice, mounts its credentials into the container, and sets `NATS_CREDS_PATH` and `NATS_SERVER_URL`. To limit which subjects it may use, add a [user rule](/learn/message-bus/user-rules).
+
+To share one image definition across many microservices, use a [catalog item](/guides/workloads/registries) instead of listing images on each one.
+
+## 4. Check it runs
+
+```bash
+potctl describe microservice line-monitor/reader
+potctl logs microservice line-monitor/reader
+```
+
+To change a setting, edit `config` in the file and deploy it again. Edgelet signals the container, and it reads the new config without a restart.
+
+If the microservice doesn't start, see [Observe and troubleshoot](/guides/operate/observe-troubleshoot).
+
+## Related
+
+- [Microservices](/learn/workloads/microservices) and [Applications](/learn/workloads/applications) in Learn
+- [NATS access](/learn/workloads/nats-access): how the credentials work
+- [Go SDK](/reference/go-sdk/): the full SDK, including the Controller client

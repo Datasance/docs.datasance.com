@@ -1,71 +1,84 @@
 ---
-title: Connect and Disconnect
-description: Connect potctl or iofogctl to remote or Kubernetes Control Planes.
-keywords: [potctl, iofogctl, connect, disconnect, control plane]
+title: Connect to a cluster
+description: Connect potctl to a PoT cluster that already runs, on hosts or on Kubernetes, and disconnect when you're done.
+keywords: [potctl, connect, disconnect, control plane, namespace]
+slug: /guides/potctl/connect-disconnect
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import { CLI_NAME } from '@site/src/config/distribution';
+# Connect to a cluster
 
-# Connecting To Existing Edge Compute Networks
+If someone else deployed the cluster, or you work from a new machine, connect potctl to it instead of deploying again.
 
-Connect to an existing ECN instead of deploying a new one.
+Connect into an empty namespace. Keep one cluster per namespace. If you leave out `-n`, potctl uses `default`.
 
-Use an empty or non-existent namespace for `connect`. Each cluster should live in its own namespace. When you omit `-n`, <code>{CLI_NAME}</code> uses `default`.
+## Control plane on hosts
 
-<FlavorYaml title="remote-controlplane.yaml">{`apiVersion: {{API_VERSION}}
+Write a short `ControlPlane` file with your user and the Controller host:
+
+```yaml title="controlplane.yaml"
+apiVersion: datasance.com/v3
 kind: ControlPlane
 metadata:
-  name: albatros
+  name: plant-a
 spec:
   iofogUser:
-    email: user@domain.com
-    password: h9g84q
+    email: user@example.com
+    password: CHANGE_ME
   controllers:
-  - name: alpaca-1
-    host: 30.40.50.1`}</FlavorYaml>
+    - name: ctrl-1
+      host: 192.168.1.10
+```
 
-<CliBlock>{`{{CLI_NAME}} connect -f /tmp/remote-controlplane.yaml`}</CliBlock>
+```bash
+potctl connect -f controlplane.yaml -n plant-a
+```
 
-For Kubernetes Control Planes, the `--namespace` flag must match the Kubernetes namespace where the Control Plane runs.
+## Control plane on Kubernetes
 
-<FlavorYaml title="k8s-controlplane.yaml">{`apiVersion: {{API_VERSION}}
+The namespace must match the Kubernetes namespace where the control plane runs.
+
+```yaml title="controlplane.yaml"
+apiVersion: datasance.com/v3
 kind: KubernetesControlPlane
 metadata:
-  name: albatros
+  name: plant-a
 spec:
   iofogUser:
-    email: user@domain.com
-    password: h9g84q
-  config: ~/.kube/config`}</FlavorYaml>
+    email: user@example.com
+    password: CHANGE_ME
+  config: ~/.kube/config
+```
 
-<CliBlock>{`{{CLI_NAME}} connect -f /tmp/k8s-controlplane.yaml`}</CliBlock>
+```bash
+potctl connect -f controlplane.yaml -n iofog
+```
 
-Connect without a YAML file:
+## Without a file
 
-<CliBlock>{`{{CLI_NAME}} connect --ecn-addr 40.50.60.70 --name albatros --email user@domain.com --pass h9g84q
-{{CLI_NAME}} connect --kube ~/.kube/config --email user@domain.com --pass h9g84q`}</CliBlock>
+```bash
+potctl connect --ecn-addr 192.168.1.10 --name ctrl-1 --email user@example.com --pass CHANGE_ME
+potctl connect --kube ~/.kube/config --email user@example.com --pass CHANGE_ME
+```
 
-Add SSH details manually with `configure`:
+If the Controller uses HTTPS with a private CA, add `--ca`. See [Securing the cluster](/learn/security/securing-cluster).
 
-<CliBlock>{`{{CLI_NAME}} configure controlplane --kube KUBECONFIG
-{{CLI_NAME}} configure controller NAME --user USER --key KEYFILE --port PORTNUM
-{{CLI_NAME}} configure agent NAME --user USER --key KEYFILE --port PORTNUM
-{{CLI_NAME}} configure current-namespace NAMESPACE
-{{CLI_NAME}} configure controllers --user USER --key KEYFILE --port PORTNUM
-{{CLI_NAME}} configure agents --user USER --key KEYFILE --port PORTNUM`}</CliBlock>
+## Add SSH details
 
-## Disconnect From Edge Compute Network
+`connect` doesn't know the SSH keys for your hosts. Add them if you want potctl to reach the hosts, for example to read logs:
 
-<CliBlock>{`{{CLI_NAME}} disconnect`}</CliBlock>
+```bash
+potctl configure controller NAME --user USER --key KEYFILE --port PORT
+potctl configure agent NAME --user USER --key KEYFILE --port PORT
+potctl configure controllers --user USER --key KEYFILE --port PORT
+potctl configure agents --user USER --key KEYFILE --port PORT
+```
 
-:::info[Next steps?]
-  <ul>
-    <li><a href="/reference">Cluster resources index.</a></li>
-  </ul>
-:::
+For Kubernetes, set the kubeconfig with `potctl configure controlplane --kube KUBECONFIG`.
 
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
+## Disconnect
 
-<EditPageAdmonition />
+```bash
+potctl disconnect
+```
+
+This removes the namespace and its connection details from your machine. The cluster keeps running. To uninstall it, use `potctl delete` instead.

@@ -5,21 +5,16 @@ keywords: [config map, secret, volume mount, volume, valueFromConfigMap, valueFr
 slug: /guides/workloads/config
 ---
 
-import ProductName from '@site/src/components/flavor/ProductName';
-import CliName from '@site/src/components/flavor/CliName';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Config, secrets, and volumes
 
-Workloads read settings from a few small objects. Deploy those objects before the microservice that names them. Use <CliName /> `deploy -f`.
+Workloads read settings from a few small objects. Deploy those objects before the microservice that names them. Use potctl `deploy -f`.
 
-A **config map** is plain config: feature flags, log levels, endpoints, and other values you can treat as non-secret. A **secret** is sensitive values: passwords, tokens, and key material. Both are stored on the <ProductName /> control plane under a name. The bytes live in a `data` block next to `metadata`, not under `spec`.
+A **config map** is plain config: feature flags, log levels, endpoints, and other values you can treat as non-secret. A **secret** is sensitive values: passwords, tokens, and key material. Both are stored on the PoT control plane under a name. The bytes live in a `data` block next to `metadata`, not under `spec`.
 
 A microservice reads them with `valueFromConfigMap` and `valueFromSecret` on `container.env`. The value is `name/key`, the object name and the key inside `data`.
 
-<FlavorYaml title="reader">{`---
-apiVersion: {{API_VERSION}}
+```yaml title="reader"
+apiVersion: datasance.com/v3
 kind: Microservice
 metadata:
   name: line-monitor/reader
@@ -28,7 +23,7 @@ spec:
     env:
       - key: LOG_LEVEL
         valueFromConfigMap: app-settings/log_level
-`}</FlavorYaml>
+```
 
 `valueFromSecret` uses the same `name/key` shape when the value comes from a secret. Put secrets and config maps in the file before any microservice that references them.
 
@@ -41,5 +36,3 @@ A **volume** is a different object. It stages a host directory from the machine 
 - [Config maps](/learn/config/config-maps)
 - [Secrets](/learn/config/secrets)
 - [Volume mounts](/learn/config/volume-mounts)
-
-<EditPageAdmonition />

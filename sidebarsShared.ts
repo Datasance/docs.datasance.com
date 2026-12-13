@@ -316,6 +316,7 @@ export function buildGuidesSidebarV39(cliName: string): SidebarItem[] {
       link: {type: 'doc', id: 'guides/workloads/overview'},
       items: [
         {type: 'doc', label: 'Applications and microservices', id: 'guides/workloads/applications'},
+        {type: 'doc', label: 'Build a microservice', id: 'guides/workloads/build-a-microservice'},
         {type: 'doc', label: 'Templates', id: 'guides/workloads/templates'},
         {type: 'doc', label: 'Registries and catalog', id: 'guides/workloads/registries'},
         {type: 'doc', label: 'Models and knowledge', id: 'guides/workloads/models-and-knowledge'},
@@ -337,9 +338,9 @@ export function buildGuidesSidebarV39(cliName: string): SidebarItem[] {
       type: 'category',
       label: cliName,
       items: [
-        {type: 'doc', label: 'Getting familiar', id: 'guides/potctl/getting-familiar'},
-        {type: 'doc', label: 'Manage resources', id: 'guides/potctl/resource-management'},
-        {type: 'doc', label: 'Connect and disconnect', id: 'guides/potctl/connect-disconnect'},
+        {type: 'doc', label: 'Get to know potctl', id: 'guides/potctl/getting-familiar'},
+        {type: 'doc', label: 'Deploy and delete resources', id: 'guides/potctl/resource-management'},
+        {type: 'doc', label: 'Connect to a cluster', id: 'guides/potctl/connect-disconnect'},
       ],
     },
   ];

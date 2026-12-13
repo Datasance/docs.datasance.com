@@ -1,25 +1,21 @@
 ---
-title: Debugging Edgelet Nodes
-description: What logs agent and exec agent do on an Edgelet node. Flags, remote versus local behavior, and attach or detach are in Learn.
-keywords: [edgelet node, debugging, logs agent, exec agent, v3.9]
+title: Debug a node
+description: The two potctl commands for a misbehaving Edgelet node, logs agent for Edgelet logs and exec agent for a shell on the node.
+keywords: [edgelet node, debugging, logs agent, exec agent]
 slug: /guides/operate/debug-a-node
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import CliName from '@site/src/components/flavor/CliName';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
+# Debug a node
 
-# Debugging
+potctl `logs agent` streams Edgelet daemon logs for one node. It does not stream workload container logs. The subcommand is `logs` (plural).
 
-<CliName /> `logs agent` streams Edgelet daemon logs for one node. It does not stream workload container logs. The subcommand is `logs` (plural).
+potctl `exec agent` opens a shell on the node through a debug microservice. It can provision that microservice.
 
-<CliName /> `exec agent` opens a shell on the node through a debug microservice. It can provision that microservice.
-
-<CliBlock>{`{{CLI_NAME}} logs agent edge-01 -n default
-{{CLI_NAME}} exec agent edge-01 -n default`}</CliBlock>
+```bash
+potctl logs agent edge-01 -n default
+potctl exec agent edge-01 -n default
+```
 
 Flags, remote versus local behavior, and `attach exec agent` or `detach exec agent` are on [Node logs and exec](/guides/operate/node-logs-and-exec).
 
 Container logs and shells are on [Logs and exec](/guides/operate/workload-logs-and-exec).
-
-<EditPageAdmonition />

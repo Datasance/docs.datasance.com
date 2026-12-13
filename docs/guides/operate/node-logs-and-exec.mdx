@@ -1,15 +1,9 @@
 ---
 title: Node logs and exec
 description: Stream Edgelet daemon logs with logs agent and open a shell on the node with exec agent.
-keywords: [edgelet node, debugging, logs agent, exec agent, dial fog logs, SRE, v3.9]
+keywords: [edgelet node, debugging, logs agent, exec agent, dial fog logs, SRE]
 slug: /guides/operate/node-logs-and-exec
 ---
-
-import Link from '@docusaurus/Link';
-import CliBlock from '@site/src/components/CliBlock';
-import CliName from '@site/src/components/flavor/CliName';
-import { CLI_DOCS_DIR, CLI_NAME } from '@site/src/config/distribution';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 # Node logs and exec
 
@@ -19,7 +13,7 @@ Both commands need a **namespace** connected to a Controller (`connect` or contr
 
 :::info[Command name]
 
-The CLI subcommand is **`logs`** (plural), not `log`: <CliName /> `logs agent NAME`.
+The CLI subcommand is **`logs`** (plural), not `log`: potctl `logs agent NAME`.
 
 :::
 
@@ -43,7 +37,9 @@ Tail **Edgelet daemon logs** on the node, not arbitrary application microservice
 
 ### Syntax
 
-<CliBlock>{`{{CLI_NAME}} logs agent AGENT_NAME -n NAMESPACE [flags]`}</CliBlock>
+```bash
+potctl logs agent AGENT_NAME -n NAMESPACE [flags]
+```
 
 ### Flags
 
@@ -76,14 +72,16 @@ The Controller may relay logs across HA replicas. If relay is unavailable you ma
 
 ### Examples
 
-<CliBlock>{`# Follow last 100 lines (default)
-{{CLI_NAME}} logs agent edge-01 -n default
+```bash
+# Follow last 100 lines (default)
+potctl logs agent edge-01 -n default
 
 # Snapshot only, last 500 lines
-{{CLI_NAME}} logs agent edge-01 -n default --follow=false --tail=500
+potctl logs agent edge-01 -n default --follow=false --tail=500
 
 # Time window (remote)
-{{CLI_NAME}} logs agent edge-01 -n default --since=2026-01-01T00:00:00Z --until=2026-01-02T00:00:00Z`}</CliBlock>
+potctl logs agent edge-01 -n default --since=2026-01-01T00:00:00Z --until=2026-01-02T00:00:00Z
+```
 
 ### Troubleshooting
 
@@ -104,7 +102,9 @@ This is **node-level debug exec** (SRE), not [`exec microservice`](/guides/opera
 
 ### Syntax
 
-<CliBlock>{`{{CLI_NAME}} exec agent AGENT_NAME [DEBUG_IMAGE] -n NAMESPACE`}</CliBlock>
+```bash
+potctl exec agent AGENT_NAME [DEBUG_IMAGE] -n NAMESPACE
+```
 
 | Argument | Description |
 | ---------- | ------------- |
@@ -131,16 +131,22 @@ If debug was already provisioned but stopped, the CLI waits for **RUNNING** agai
 
 Provision without opening a shell first:
 
-<CliBlock>{`{{CLI_NAME}} attach exec agent edge-01 -n default
-{{CLI_NAME}} attach exec agent edge-01 ghcr.io/org/debug:1.0 -n default`}</CliBlock>
+```bash
+potctl attach exec agent edge-01 -n default
+potctl attach exec agent edge-01 ghcr.io/org/debug:1.0 -n default
+```
 
 Then:
 
-<CliBlock>{`{{CLI_NAME}} exec agent edge-01 -n default`}</CliBlock>
+```bash
+potctl exec agent edge-01 -n default
+```
 
 Remove the debug workload when finished:
 
-<CliBlock>{`{{CLI_NAME}} detach exec agent edge-01 -n default`}</CliBlock>
+```bash
+potctl detach exec agent edge-01 -n default
+```
 
 **`detach exec agent`** calls **`DetachExecFromAgent`** on the agent UUID and removes fog debug exec resources.
 
@@ -153,11 +159,13 @@ Remove the debug workload when finished:
 
 ### Examples
 
-<CliBlock>{`# Auto-provision debug container if needed, then shell
-{{CLI_NAME}} exec agent edge-01 -n default
+```bash
+# Auto-provision debug container if needed, then shell
+potctl exec agent edge-01 -n default
 
 # Custom debug image on first provision
-{{CLI_NAME}} exec agent edge-01 ghcr.io/org/debug:latest -n default`}</CliBlock>
+potctl exec agent edge-01 ghcr.io/org/debug:latest -n default
+```
 
 ### Troubleshooting
 
@@ -181,12 +189,10 @@ Remove the debug workload when finished:
 
 ## See also
 
-- [Attach and detach](/guides/nodes/attach-detach) - move nodes between ECNs
-- [Upgrade and rollback](/guides/nodes/upgrade-rollback) - fleet Edgelet version changes
-- [Setup Edgelet nodes](/guides/nodes/add-edgelet-nodes) - remote deploy and **LocalAgent**
-- <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_logs`}><CliName /> logs</Link> - CLI reference
-- <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_exec_agent`}><CliName /> exec agent</Link> - CLI reference
+- [Attach and detach](/guides/nodes/attach-detach): move nodes between clusters
+- [Upgrade and roll back](/guides/nodes/upgrade-rollback): change the Edgelet version
+- [Add Edgelet nodes](/guides/nodes/add-edgelet-nodes): remote nodes and `LocalAgent`
+- [`potctl logs`](/reference/cli/potctl/potctl_logs): CLI reference
+- [`potctl exec agent`](/reference/cli/potctl/potctl_exec_agent): CLI reference
 - [Edgelet troubleshooting](/reference/edgelet/troubleshooting) - on-host connectivity and MS health
 - [Observe and troubleshoot](/guides/operate/observe-troubleshoot)
-
-<EditPageAdmonition />
