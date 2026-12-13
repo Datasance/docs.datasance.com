@@ -8,7 +8,6 @@ slug: /learn/control-plane
 import Link from '@docusaurus/Link';
 import CliBlock from '@site/src/components/CliBlock';
 import CliName from '@site/src/components/flavor/CliName';
-import FlavorOnly from '@site/src/components/flavor/FlavorOnly';
 import ProductName from '@site/src/components/flavor/ProductName';
 import { CLI_DOCS_DIR, CLI_NAME } from '@site/src/config/distribution';
 import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
@@ -28,17 +27,7 @@ User YAML `apiVersion` follows the build flavor. Examples on these pages use `<F
 | `LocalControlPlane` | One machine, for a local trial. <CliName /> translates this file into an Edgelet `ControlPlane`. |
 | `Controller` | You are adding one controller host to a remote control plane that is already deployed. |
 
-<FlavorOnly distribution="datasance">
-
 On Kubernetes the operator custom resource name is fixed: **`pot`**.
-
-</FlavorOnly>
-
-<FlavorOnly distribution="iofog">
-
-On Kubernetes the operator custom resource name is fixed: **`iofog`**.
-
-</FlavorOnly>
 
 | Guide | Fields |
 | ----- | ------ |

@@ -15,8 +15,9 @@ export const API_DOC_PAIRS: Record<ApiDocVersionKey, ApiDocPair> = {
     edgeletLabel: 'Edgelet API (v1.1.0)',
   },
   'v3.8.0': {
-    controllerRoute: '/api/v3.8.0/controller',
-    edgeletRoute: '/api/v1.0.0/edgelet',
+    // Frozen archive pages (D8.1b): load them from the server, not the app router.
+    controllerRoute: 'pathname:///api/v3.8.0/controller',
+    edgeletRoute: 'pathname:///api/v1.0.0/edgelet',
     controllerLabel: 'Controller API (v3.8.0)',
     edgeletLabel: 'Edgelet API (v1.0.0)',
   },

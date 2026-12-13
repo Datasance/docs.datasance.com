@@ -1,7 +1,6 @@
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 
 export type SiteFlavorFields = {
-  distribution: 'datasance' | 'iofog';
   productName: string;
   cliName: string;
   /** Route prefix for narrative CLI guides. */

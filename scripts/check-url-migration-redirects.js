@@ -32,7 +32,7 @@ function main() {
   }
 
   console.log(
-    `check-url-migration-redirects: OK (${migrateRows.length} migrate rows, ${redirects.length} redirect entries; ioFog /iofog/* via merged flavor build)`,
+    `check-url-migration-redirects: OK (${migrateRows.length} migrate rows, ${redirects.length} redirect entries)`,
   );
 }
 

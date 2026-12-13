@@ -6,7 +6,6 @@ slug: /reference/yaml/kubernetes-control-plane
 ---
 
 import FlavorYaml from '@site/src/components/FlavorYaml';
-import FlavorOnly from '@site/src/components/flavor/FlavorOnly';
 import CliName from '@site/src/components/flavor/CliName';
 import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
@@ -170,17 +169,7 @@ controllerPods: [] # written into stored config after deploy. Leave it out of th
 
 `metadata.name` is the name stored in <CliName /> namespace config. `metadata.namespace`, when set, must match `-n`.
 
-<FlavorOnly distribution="datasance">
-
 The translated custom resource name is **`pot`**.
-
-</FlavorOnly>
-
-<FlavorOnly distribution="iofog">
-
-The translated custom resource name is **`iofog`**.
-
-</FlavorOnly>
 
 ## CLI-only fields
 

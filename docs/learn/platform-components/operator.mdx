@@ -8,7 +8,7 @@ slug: /learn/platform-components/operator
 import CliBlock from '@site/src/components/CliBlock';
 import FlavorYaml from '@site/src/components/FlavorYaml';
 import CliName from '@site/src/components/flavor/CliName';
-import { FLAVOR, REGISTRY } from '@site/src/config/distribution';
+import { REGISTRY } from '@site/src/config/distribution';
 import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 # Operator
@@ -55,7 +55,7 @@ There is no direct upgrade from v3.7. Move to v3.8.0 first. See [Migrating to v3
 
 Charts publish to each mirror's gh-pages index. The legacy standalone repo [Datasance/helm](https://github.com/Datasance/helm) is deprecated.
 
-<CliBlock title="Add the Helm repository">{`helm repo add iofog-operator ${FLAVOR === 'datasance' ? 'https://datasance.github.io/iofog-operator' : 'https://eclipse-iofog.github.io/iofog-operator'}
+<CliBlock title="Add the Helm repository">{`helm repo add iofog-operator https://datasance.github.io/iofog-operator
 helm repo update`}</CliBlock>
 
 <CliBlock title="Install the operator">{`helm install iofog-operator iofog-operator/iofog-operator \\
@@ -69,7 +69,7 @@ For a full control plane install, see [Kubernetes Helm deployment](/get-started/
 GitHub Releases attach `manifests-iofog-<version>.tar.gz` and `manifests-datasance-<version>.tar.gz`. Apply them in namespace `iofog-system`.
 
 <CliBlock>{`VERSION=3.9.3
-FLAVOR=${FLAVOR === 'datasance' ? 'datasance' : 'iofog'}
+FLAVOR=datasance
 
 curl -fsSL -o manifests.tar.gz \\
   "https://github.com/eclipse-iofog/iofog-operator/releases/download/v\${VERSION}/manifests-\${FLAVOR}-\${VERSION}.tar.gz"

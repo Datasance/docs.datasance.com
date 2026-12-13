@@ -1,6 +1,6 @@
 import React from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
-import {CLI_NAME, FLAVOR} from '@site/src/config/distribution';
+import {CLI_NAME} from '@site/src/config/distribution';
 
 type Props = {
   /** Semver without v prefix, for example `3.9.0`. */
@@ -9,22 +9,16 @@ type Props = {
 
 function windowsExeUrl(cliVersion: string): string {
   const tag = `v${cliVersion}`;
-  if (FLAVOR === 'datasance') {
-    return `https://github.com/Datasance/potctl/releases/download/${tag}/potctl_${cliVersion}_windows_amd64.exe`;
-  }
-  return `https://github.com/eclipse-iofog/iofogctl/releases/download/${tag}/iofogctl_${cliVersion}_windows_amd64.exe`;
+  return `https://github.com/Datasance/potctl/releases/download/${tag}/potctl_${cliVersion}_windows_amd64.exe`;
 }
 
 function releasesTagUrl(cliVersion: string): string {
   const tag = `v${cliVersion}`;
-  if (FLAVOR === 'datasance') {
-    return `https://github.com/Datasance/potctl/releases/tag/${tag}`;
-  }
-  return `https://github.com/eclipse-iofog/iofogctl/releases/tag/${tag}`;
+  return `https://github.com/Datasance/potctl/releases/tag/${tag}`;
 }
 
 export default function CliDownloadWindowsSteps({cliVersion}: Props): React.JSX.Element {
-  const installDir = CLI_NAME === 'potctl' ? 'C:\\potctl' : 'C:\\iofogctl';
+  const installDir = 'C:\\potctl';
   const exeUrl = windowsExeUrl(cliVersion);
   const tagUrl = releasesTagUrl(cliVersion);
 

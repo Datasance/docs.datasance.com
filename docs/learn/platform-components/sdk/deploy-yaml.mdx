@@ -5,7 +5,6 @@ keywords: ["go sdk", "apps", "yaml", "deploy"]
 slug: /learn/platform-components/sdk/deploy-yaml
 ---
 
-import FlavorOnly from '@site/src/components/flavor/FlavorOnly';
 import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 # Deploy YAML
@@ -61,15 +60,11 @@ What the executor does:
 
 The default header is `apiVersion: iofog.org/v3`.
 
-<FlavorOnly distribution="datasance">
-
 For a Datasance Controller header:
 
 ```go
 err = apps.DeployApplication(ctrl, app, "sensor-app", apps.WithAPIVersion("datasance.com/v3"))
 ```
-
-</FlavorOnly>
 
 ### 3. Deploy one microservice
 

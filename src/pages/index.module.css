@@ -10,9 +10,6 @@
   background: linear-gradient(135deg, #10253d 0%, #644a92 55%, #6abec1 100%);
 }
 
-.heroBanner_iofog {
-  background: linear-gradient(135deg, #1e3a8a 0%, #375c93 45%, #4668fd 70%, #6abec1 100%);
-}
 
 .heroBanner > .container {
   position: relative;
@@ -31,10 +28,6 @@
   max-width: min(26rem, 92vw);
 }
 
-.heroLogo_iofog {
-  height: 3.25rem;
-  max-width: min(18rem, 90vw);
-}
 
 .heroCta {
   color: #fff !important;
@@ -67,24 +60,6 @@
 
 .heroBanner_datasance .heroCtaSecondary:hover {
   background: rgba(16, 37, 61, 0.72);
-}
-
-.heroBanner_iofog .heroCtaPrimary {
-  background: rgba(255, 255, 255, 0.2);
-  border: 2px solid rgba(255, 255, 255, 0.95);
-}
-
-.heroBanner_iofog .heroCtaPrimary:hover {
-  background: rgba(255, 255, 255, 0.3);
-}
-
-.heroBanner_iofog .heroCtaSecondary {
-  background: rgba(30, 45, 90, 0.5);
-  border: 2px solid rgba(255, 255, 255, 0.85);
-}
-
-.heroBanner_iofog .heroCtaSecondary:hover {
-  background: rgba(30, 45, 90, 0.68);
 }
 
 .heroTitle {

@@ -9,7 +9,6 @@ import Link from '@docusaurus/Link';
 import CliBlock from '@site/src/components/CliBlock';
 import FlavorYaml from '@site/src/components/FlavorYaml';
 import CliName from '@site/src/components/flavor/CliName';
-import FlavorOnly from '@site/src/components/flavor/FlavorOnly';
 import ProductName from '@site/src/components/flavor/ProductName';
 import { CLI_DOCS_DIR, CLI_NAME } from '@site/src/config/distribution';
 import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
@@ -38,17 +37,7 @@ The file you write and the object the operator watches are different kinds.
 
 <CliName /> translates most of `spec` into the cluster object. Kubeconfig, the CLI trust CA, the CLI user, and the operator image stay on the CLI file. They never appear on the custom resource.
 
-<FlavorOnly distribution="datasance">
-
 The custom resource name is fixed: **`pot`**.
-
-</FlavorOnly>
-
-<FlavorOnly distribution="iofog">
-
-The custom resource name is fixed: **`iofog`**.
-
-</FlavorOnly>
 
 Field-by-field user YAML is on [KubernetesControlPlane fields](/reference/yaml/kubernetes-control-plane). The object the operator reconciles is the [ControlPlane CRD](/learn/control-plane/kubernetes-crd). Workload behavior for the images is on [Operator](/learn/platform-components/operator), [Router](/learn/platform-components/router), and [NATS Server](/learn/platform-components/nats-server).
 

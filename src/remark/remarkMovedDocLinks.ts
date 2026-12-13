@@ -166,23 +166,6 @@ function embeddedLegacyPath(pathname: string): string | undefined {
   return `/${match[1].replace(/\/$/, '')}`;
 }
 
-function isIofogBuild(): boolean {
-  return process.env.DOCUSAURUS_DISTRIBUTION === 'iofog';
-}
-
-/** Map a potctl CLI reference path onto the iofogctl pages included in an ioFog build. */
-function flavorCliPath(pathname: string): string {
-  if (!isIofogBuild()) {
-    return pathname;
-  }
-  if (pathname !== '/reference/cli/potctl' && !pathname.startsWith('/reference/cli/potctl/')) {
-    return pathname;
-  }
-  return pathname
-    .replace('/reference/cli/potctl', '/reference/cli/iofogctl')
-    .replace(/\/potctl(?=_|$)/g, '/iofogctl');
-}
-
 function rewritePathname(pathname: string): string {
   if (pathname.includes('../../platform-deployment/')) {
     return rewritePathname(pathname.replace('../../platform-deployment/', '/get-started/deploy/'));
@@ -191,12 +174,6 @@ function rewritePathname(pathname: string): string {
     return rewritePathname(pathname.replace('../../applications/', '/applications/'));
   }
 
-  if (isIofogBuild()) {
-    const lifted = pathname.replace(/^(?:\.\.\/)+potctl\/cli(?=\/|$)/, '/potctl/cli');
-    if (lifted !== pathname) {
-      return rewritePathname(lifted);
-    }
-  }
 
   if (!pathname.startsWith('/') || /^\/v\d+\.\d+/.test(pathname)) {
     const embedded = embeddedLegacyPath(pathname);
@@ -213,10 +190,10 @@ function rewritePathname(pathname: string): string {
 
   const cliPrefix = rewriteCliPrefix(normalized);
   if (cliPrefix) {
-    return flavorCliPath(cliPrefix);
+    return cliPrefix;
   }
 
-  const flavored = flavorCliPath(normalized);
+  const flavored = normalized;
   if (flavored !== normalized) {
     return flavored;
   }
