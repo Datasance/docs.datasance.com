@@ -14,3 +14,7 @@
 	path = components/ai-inference-onnx
 	url = https://github.com/Datasance/ai-inference-onnx
 	branch = develop
+[submodule "components/edgeops-console"]
+	path = components/edgeops-console
+	url = https://github.com/Datasance/edgeops-console
+	branch = develop
