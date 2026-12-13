@@ -36,8 +36,9 @@ The legacy repo [Datasance/helm](https://github.com/Datasance/helm) (chart `pot`
 
 | Reference | Where to read |
 | --------- | ------------- |
-| Every ControlPlane `spec` field | [ControlPlane CRD](/learn/control-plane/kubernetes-crd) |
-| Controller, Router, NATS TLS on cluster | [Securing Kubernetes cluster (operator)](/learn/security/control-plane-kubernetes-operator) |
+| Every chart value and validation rule | [Operator Helm chart](/reference/operator/helm/) |
+| Every ControlPlane `spec` field | [ControlPlane CRD](/reference/operator/controlplane-crd) |
+| Controller, Router, NATS TLS on cluster | [Securing the cluster (operator)](/reference/operator/securing-cluster) |
 | CLI trust when the API uses HTTPS | [Kubernetes TLS (CLI YAML)](/learn/security/control-plane-kubernetes-cli) (`spec.ca` / `connect --ca`) |
 | Auth bootstrap | [Embedded OIDC](/get-started/deploy/embedded-oidc) |
 
@@ -80,10 +81,6 @@ See [Embedded OIDC](/get-started/deploy/embedded-oidc) for console URLs and boot
 ## Install with a values file
 
 <FlavorYaml title="my-values.yaml (excerpt)">{`name: ""
-images:
-  controller: {{REGISTRY}}/controller:{{PLATFORM_TRAIN}}
-  router: {{REGISTRY}}/router:{{PLATFORM_TRAIN}}
-  nats: {{REGISTRY}}/nats:2.15.2
 auth:
   mode: embedded
   bootstrap:
@@ -116,7 +113,9 @@ nats:
   --version ${OPERATOR_CHART_VERSION} \\
   -f my-values.yaml`}</CliBlock>
 
-**Database:** chart default is **SQLite** (single Controller replica). For HA, set `replicas.controller` greater than 1 and configure **Postgres** under `database`. See [Database installation](/get-started/deploy/database).
+The chart already sets the image tags for its release, so the excerpt leaves out `images`. Set `images` only for a mirror registry or a custom build.
+
+**Database:** chart default is **SQLite** (single Controller replica). For HA, set `replicas.controller` greater than 1 and configure **PostgreSQL** or **MySQL** under `database`. Port `0` becomes 5432 or 3306. See [Database installation](/get-started/deploy/database).
 
 **NATS:** the chart always installs NATS. `replicas.nats` must be at least **2**. `nats.memoryStoreSize` and `nats.storageSize` are whole numbers of Gi (`1` becomes `1Gi` on the custom resource).
 
@@ -140,7 +139,7 @@ Defaults use **LoadBalancer** for Controller, Router, and the NATS TLS Service (
 
 Leave `annotations` null when you have none. Set a map, or one `key: value` line per annotation. Quote values that YAML would read as booleans or numbers, such as `"on"` or `"443"`.
 
-Use **Ingress** instead of LoadBalancer when you have an ingress controller. Set `services.controller.type` to `ClusterIP`, set `controller.https` to true, and set `services.controller.ingress.host`. Field list: [ControlPlane CRD - ingresses](/learn/control-plane/kubernetes-crd).
+Use **Ingress** instead of LoadBalancer when you have an ingress controller. Set `services.controller.type` to `ClusterIP`, set `controller.https` to true, and set `services.controller.ingress.host`. Field list: [ControlPlane CRD: `spec.ingresses`](/reference/operator/controlplane-crd#specingresses).
 
 ## Production TLS
 
@@ -149,9 +148,9 @@ When `controller.https` is true, set `controller.tls.source` to `existing` or `c
 - `existing` uses `controller.tls.secretName` (for cert-manager, the Secret the issuer will create).
 - `create` takes PEM `controller.tls.crt`, `controller.tls.key`, and optional PEM `controller.tls.ca`. The chart stores them in Secret `controller-tls`.
 
-Patterns (LoadBalancer + pod TLS, Ingress, Router/NATS Secrets, cert-manager) are documented in [Securing Kubernetes cluster (operator)](/learn/security/control-plane-kubernetes-operator).
+Patterns (LoadBalancer + pod TLS, Ingress, Router/NATS Secrets, cert-manager) are documented in [Securing the cluster (operator)](/reference/operator/securing-cluster).
 
-External database TLS uses `database.ssl` and `database.ca` (`ca` is base64 PEM, written only when `ssl` is true). See [CRD - database](/learn/control-plane/kubernetes-crd).
+External database TLS uses `database.ssl` and `database.ca` (`ca` is base64 PEM, written only when `ssl` is true). See [CRD: `spec.database`](/reference/operator/controlplane-crd#specdatabase).
 
 ## External auth
 

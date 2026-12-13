@@ -31,7 +31,7 @@ On Kubernetes the operator custom resource name is fixed: **`pot`**.
 
 | Guide | Fields |
 | ----- | ------ |
-| [Kubernetes](/learn/control-plane/kubernetes) | [KubernetesControlPlane fields](/reference/yaml/kubernetes-control-plane), [ControlPlane CRD](/learn/control-plane/kubernetes-crd) |
+| [Kubernetes](/learn/control-plane/kubernetes) | [KubernetesControlPlane fields](/reference/yaml/kubernetes-control-plane), [ControlPlane CRD](/reference/operator/controlplane-crd) |
 | [Remote](/learn/control-plane/remote), [Multi-controller HA](/learn/control-plane/remote-ha), [Controller add-on](/learn/control-plane/controller-add-on) | [Remote ControlPlane fields](/reference/yaml/remote-control-plane) |
 | [Local](/learn/control-plane/local) | [LocalControlPlane fields](/reference/yaml/local-control-plane) |
 
@@ -70,7 +70,7 @@ Start at [Securing the cluster](/learn/security/securing-cluster). Each deploy p
 
 | Layer | [Kubernetes](/learn/security/control-plane-kubernetes-cli) | [Local](/learn/security/control-plane-local) | [Remote](/learn/security/control-plane-remote) |
 | ----- | --------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------- |
-| Controller HTTPS | The operator sets pod TLS and Ingress. See also [operator TLS](/learn/security/control-plane-kubernetes-operator). | <CliName /> writes `spec.tls` to Edgelet `spec.tls.base64`. | Same as local. A host may override with `controllers[].tls`. |
+| Controller HTTPS | The operator sets pod TLS and Ingress. See also [operator TLS](/reference/operator/securing-cluster). | <CliName /> writes `spec.tls` to Edgelet `spec.tls.base64`. | Same as local. A host may override with `controllers[].tls`. |
 | Router and NATS CAs | The operator creates or reuses namespace Secrets, then imports the CAs into the Controller API. | YAML blocks are validated. <CliName /> does not upload them on local deploy today. | <CliName /> uploads `routerSiteCA`, `routerLocalCA`, `natsSiteCA`, and `natsLocalCA` once per deploy. |
 | CLI trust of the Controller API | `spec.ca` goes into the namespace trust store. | Same. | Same. |
 | `connect --ca` | Connect-time override for API TLS. | Same. | Same. |

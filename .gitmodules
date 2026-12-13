@@ -14,6 +14,10 @@
 	path = components/ai-inference-onnx
 	url = https://github.com/Datasance/ai-inference-onnx
 	branch = develop
+[submodule "components/iofog-operator"]
+	path = components/iofog-operator
+	url = https://github.com/Datasance/iofog-operator
+	branch = develop
 [submodule "components/edgeops-console"]
 	path = components/edgeops-console
 	url = https://github.com/Datasance/edgeops-console

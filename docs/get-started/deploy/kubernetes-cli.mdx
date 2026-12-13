@@ -25,11 +25,11 @@ Use **`kind: KubernetesControlPlane`** to install the operator in a namespace, a
 | CLI deploy YAML | `KubernetesControlPlane` | What you author for `deploy -f` |
 | Cluster custom resource | `ControlPlane` | What the operator reconciles |
 
-The CLI **translates** most of `spec` into the operator CR. Fields such as **`spec.config`**, **`spec.ca`**, and **`spec.iofogUser`** are **CLI-only**. See [Kubernetes deploy guide](/learn/control-plane/kubernetes) and [ControlPlane CRD](/learn/control-plane/kubernetes-crd).
+The CLI **translates** most of `spec` into the operator CR. Fields such as **`spec.config`**, **`spec.ca`**, and **`spec.iofogUser`** are **CLI-only**. See [Kubernetes deploy guide](/learn/control-plane/kubernetes) and [ControlPlane CRD](/reference/operator/controlplane-crd).
 
 :::info[Field reference]
 
-Full **`KubernetesControlPlane`** fields: [Kubernetes schema](/reference/yaml/kubernetes-control-plane). Production TLS: [Kubernetes TLS (CLI)](/learn/security/control-plane-kubernetes-cli) and [Kubernetes TLS (operator)](/learn/security/control-plane-kubernetes-operator).
+Full **`KubernetesControlPlane`** fields: [Kubernetes schema](/reference/yaml/kubernetes-control-plane). Production TLS: [Kubernetes TLS (CLI)](/learn/security/control-plane-kubernetes-cli) and [Kubernetes TLS (operator)](/reference/operator/securing-cluster).
 
 :::
 
@@ -120,7 +120,7 @@ kubectl get all -n iofog
 
 <CliBlock>{`{{CLI_NAME}} get controllers`}</CliBlock>
 
-For ingress patterns (B1/B2), vault, and service overrides, see [Kubernetes schema](/reference/yaml/kubernetes-control-plane) and [Operator TLS guide](/learn/security/control-plane-kubernetes-operator).
+For ingress patterns (B1/B2), vault, and service overrides, see [Kubernetes schema](/reference/yaml/kubernetes-control-plane) and [Operator TLS guide](/reference/operator/securing-cluster).
 
 :::tip[Next step]
 
