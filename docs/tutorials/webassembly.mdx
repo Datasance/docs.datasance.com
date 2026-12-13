@@ -1,0 +1,187 @@
+---
+title: Run WebAssembly workloads
+description: Install the Spin and Edgelet Wasmtime shims on an Edgelet node with potctl, then run a Spin app and a WASI HTTP component next to your containers.
+keywords: [tutorial, webassembly, wasm, spin, wasmtime, runtime class, edgelet, potctl]
+slug: /tutorials/webassembly
+---
+
+# Run WebAssembly workloads
+
+In this tutorial you run two WebAssembly apps on an Edgelet node, beside your containers. One runs on the Spin shim, the other on Edgelet's own Wasmtime shim. You install both shims with potctl, register them as runtime classes, and call each app over HTTP.
+
+Edgelet embeds containerd, so a WebAssembly app ships as an OCI image and deploys like any other microservice. Two fields make the difference: `container.platform: wasi/wasm` and `container.runtime`, the name of the runtime class.
+
+## Before you begin
+
+- A PoT cluster and potctl connected to it. No cluster yet? Start with the [local quick start](/get-started/quick-start-local) or [Deploy PoT](/guides/deploy).
+- A Linux host for the node, reachable over SSH. WebAssembly shims install only on Linux, with `deploymentType: native` and `containerEngine: edgelet`. See [WASM runtime scope](/learn/edgelet-nodes/bootstrap#wasm-runtime-scope).
+- The machine that runs potctl can reach `github.com` to download the shims. potctl unpacks them there and copies the binaries to the node.
+
+This tutorial names the node **site-a**. With another name, change `metadata.name` and `agent.name`.
+
+## Install the shims on the node
+
+Add `package.wasm` to the node's Agent file. Each key is a handler name. potctl downloads each tarball, checks its `sha256`, and installs the shim binary on the node.
+
+```yaml title="site-a.yaml"
+apiVersion: datasance.com/v3
+kind: Agent
+metadata:
+  name: site-a
+spec:
+  host: NODE_HOST
+  ssh:
+    user: SSH_USER
+    keyFile: ~/.ssh/id_rsa
+  package:
+    version: "{{EDGELET_VERSION}}"
+    wasm:
+      spin:
+        url: https://github.com/spinframework/containerd-shim-spin/releases/download/v0.25.1/containerd-shim-spin-v2-linux-x86_64.tar.gz
+        sha256: 1755fbeb2dec7d026faf8c37031d8a025975f5e194b782da10188206a386d6e4
+      edgelet-wasmtime:
+        url: https://github.com/Datasance/containerd-shim-edgelet/releases/download/v0.1.0/containerd-shim-edgelet-wasm-v2-x86_64-linux-gnu.tar.gz
+        sha256: a55ee01435333775ab6206cb76d64e411ef752a7b3023efd0b6b30eb5c31c925
+  config:
+    arch: amd64
+    deploymentType: native
+    containerEngine: edgelet
+```
+
+Replace `NODE_HOST` with the host's address and `SSH_USER` with a user that has passwordless sudo. If the node already exists, use its current Agent file and add only the `package.wasm` block.
+
+On an arm64 node, set `arch: arm64` and use these files instead:
+
+| Handler | File | sha256 |
+| --- | --- | --- |
+| `spin` | `containerd-shim-spin-v2-linux-aarch64.tar.gz` (same release) | `5ca9c9207a146a182dc9c870eaaad1afbf64e1d9a4781228dbf6e7ef90ff2e1f` |
+| `edgelet-wasmtime` | `containerd-shim-edgelet-wasm-v2-aarch64-linux-gnu.tar.gz` (same release) | `df705cdb8ca112f892c2fd779076888fa288ed9927f7fcbf2cf8e3691f27058a` |
+
+Deploy the file:
+
+```bash
+potctl deploy -f site-a.yaml
+```
+
+potctl prints `RuntimeClass spin deployed on site-a` and the same line for `edgelet-wasmtime`.
+
+## Check the node sees the shims
+
+```bash
+potctl describe agent site-a
+```
+
+`availableRuntimes` lists `spin` and `edgelet-wasmtime`. The Controller accepts a WebAssembly microservice on a node only when its runtime is in that list.
+
+If a handler is missing, restart the node's data plane so it finds the new shims on `PATH`. Run this on the node:
+
+```bash
+sudo systemctl stop edgelet-containerd
+sudo systemctl start edgelet-containerd
+```
+
+See [Container engines](/reference/edgelet/container-engine) for why a stop and start works better than a restart.
+
+## Register the runtime classes
+
+The Controller also needs a runtime class for each handler. Microservices name the class in `container.runtime`.
+
+```yaml title="wasm-runtime-classes.yaml"
+apiVersion: datasance.com/v3
+kind: RuntimeClass
+metadata:
+  name: spin
+handler: spin
+---
+apiVersion: datasance.com/v3
+kind: RuntimeClass
+metadata:
+  name: edgelet-wasmtime
+handler: edgelet-wasmtime
+```
+
+```bash
+potctl deploy -f wasm-runtime-classes.yaml
+potctl get runtimeclass
+```
+
+You don't need to attach the classes to **site-a** yourself. When you deploy a microservice that uses a class, the Controller links the class to its node. See [Runtime classes](/learn/config/runtime-classes).
+
+## Deploy the apps
+
+One Application holds both apps. Each image is a public example from its shim's project.
+
+```yaml title="wasm-app.yaml"
+apiVersion: datasance.com/v3
+kind: Application
+metadata:
+  name: wasm
+spec:
+  microservices:
+    - name: spin-hello
+      agent:
+        name: site-a
+      images:
+        registry: remote
+        amd64: ghcr.io/spinframework/containerd-shim-spin/examples/spin-rust-hello:v0.25.1
+        arm64: ghcr.io/spinframework/containerd-shim-spin/examples/spin-rust-hello:v0.25.1
+      container:
+        platform: wasi/wasm
+        runtime: spin
+        commands:
+          - "/"
+        ports:
+          - internal: 80
+            external: 8080
+            protocol: tcp
+    - name: wasi-http
+      agent:
+        name: site-a
+      images:
+        registry: remote
+        amd64: ghcr.io/containerd/runwasi/wasi-demo-http:0.2.0
+        arm64: ghcr.io/containerd/runwasi/wasi-demo-http:0.2.0
+      container:
+        platform: wasi/wasm
+        runtime: edgelet-wasmtime
+        ports:
+          - internal: 8080
+            external: 8081
+            protocol: tcp
+```
+
+```bash
+potctl deploy -f wasm-app.yaml
+potctl get microservices
+```
+
+Both microservices reach `RUNNING` on **site-a**.
+
+## Check that it works
+
+From a machine that can reach the node:
+
+```bash
+curl http://NODE_HOST:8080/hello
+curl http://NODE_HOST:8081/
+```
+
+```text
+Hello world from Spin!
+Hello, this is your first wasi:http/proxy world!
+```
+
+## Common mistakes
+
+| What you see | What to check |
+| --- | --- |
+| `Runtime 'spin' is not available on agent 'site-a'` | The shim isn't installed or the data plane hasn't found it. Check `availableRuntimes`, then restart the data plane. |
+| `RuntimeClass 'spin' does not exist` | Deploy `wasm-runtime-classes.yaml` before the Application. |
+| potctl skips the WASM step | The node isn't Linux, `deploymentType` isn't `native`, or the engine is Podman. |
+| `sha256 mismatch` | The URL and the checksum are for different architectures. |
+
+## Next steps
+
+- [Runtime classes](/learn/config/runtime-classes): fleet handlers, attach and detach
+- [Container engines](/reference/edgelet/container-engine): the built-in handler catalog and shim upgrades
+- [Microservices](/learn/workloads/microservices): every other field a WebAssembly microservice can use
