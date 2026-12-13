@@ -118,7 +118,7 @@ Not uploaded on that PATCH (remain **local** unless Operator changes them on Con
 | `containerEngine` | `--container-engine` / `containerEngine` | Yes | No | `edgelet` (linux), platform-specific on desktop | `edgelet`, `docker`, or `podman`. **Cold change** requires service restart (`pendingRestart`). See [Engine lifecycle](/learn/edgelet/engine-lifecycle). |
 | `containerEngineUrl` | `--container-engine-url` / `containerEngineUrl` | Yes | Yes | `unix:///run/edgelet/containerd.sock` | Engine socket/URL (`tcp://` or `unix://`). **Fixed** when `containerEngine=edgelet`. Required for podman when engine is podman. |
 
-### Resource limits (agent stack) {#resource-limits-monitor-vs-enforce}
+### Resource limits (agent stack) {/* #resource-limits-monitor-vs-enforce */}
 
 Host `memoryLimit` and `cpuLimit` raise alarms. They do not set cgroup limits. The engine enforces a microservice `memoryLimit`. See [cgroups](/learn/edgelet/cgroups).
 

@@ -88,7 +88,7 @@ spec:
     consoleUrl: https://203.0.113.10
     logLevel: info
     package:
-      image: {{REGISTRY}}/controller:3.9.3
+      image: {{REGISTRY}}/controller:{{PLATFORM_TRAIN}}
   auth:
     mode: embedded
     bootstrap:
@@ -96,10 +96,10 @@ spec:
       password: "RemoteTest12!"
   systemMicroservices:
     router:
-      amd64: {{REGISTRY}}/router:3.9.3
-      arm64: {{REGISTRY}}/router:3.9.3
-      arm: {{REGISTRY}}/router:3.9.3
-      riscv64: {{REGISTRY}}/router:3.9.3
+      amd64: {{REGISTRY}}/router:{{PLATFORM_TRAIN}}
+      arm64: {{REGISTRY}}/router:{{PLATFORM_TRAIN}}
+      arm: {{REGISTRY}}/router:{{PLATFORM_TRAIN}}
+      riscv64: {{REGISTRY}}/router:{{PLATFORM_TRAIN}}
     nats:
       amd64: {{REGISTRY}}/nats:2.15.2
       arm64: {{REGISTRY}}/nats:2.15.2
@@ -143,7 +143,7 @@ spec:
     consoleUrl: https://console.example.com
     logLevel: info
     package:
-      image: {{REGISTRY}}/controller:3.9.3
+      image: {{REGISTRY}}/controller:{{PLATFORM_TRAIN}}
   auth:
     mode: embedded
     bootstrap:
@@ -159,10 +159,10 @@ spec:
     ssl: true
   systemMicroservices:
     router:
-      amd64: {{REGISTRY}}/router:3.9.3
-      arm64: {{REGISTRY}}/router:3.9.3
-      arm: {{REGISTRY}}/router:3.9.3
-      riscv64: {{REGISTRY}}/router:3.9.3
+      amd64: {{REGISTRY}}/router:{{PLATFORM_TRAIN}}
+      arm64: {{REGISTRY}}/router:{{PLATFORM_TRAIN}}
+      arm: {{REGISTRY}}/router:{{PLATFORM_TRAIN}}
+      riscv64: {{REGISTRY}}/router:{{PLATFORM_TRAIN}}
     nats:
       amd64: {{REGISTRY}}/nats:2.15.2
       arm64: {{REGISTRY}}/nats:2.15.2

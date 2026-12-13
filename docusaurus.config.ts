@@ -19,6 +19,7 @@ import {
   SOCIAL_CARD_IMAGE,
   TRIAL_URL,
   getSiteCustomFields,
+  DOCS_VERSION_LABEL,
 } from './src/config/distribution';
 import { applySitemapPriorities, SITEMAP_IGNORE_PATTERNS } from './scripts/seo/sitemap-utils';
 import flavorYamlMdxPlugin from './src/plugins/flavorYamlMdxPlugin';
@@ -251,8 +252,15 @@ const IOFOG_REDIRECT_SCRIPT = `(function(){var p=location.pathname;if(p!=='/iofo
 
 const config: Config = {
   headTags: [{ tagName: 'script', attributes: {}, innerHTML: IOFOG_REDIRECT_SCRIPT }],
+  // Docusaurus v4 behaviour now, so the v4 upgrade is small (D7).
+  future: {
+    v4: true,
+  },
   markdown: {
     mermaid: true,
+    hooks: {
+      onBrokenMarkdownLinks: 'warn',
+    },
   },
   themes: ['@docusaurus/theme-mermaid'],
   title: `${PRODUCT_NAME} Documentation`,
@@ -272,7 +280,6 @@ const config: Config = {
   projectName: 'docs.datasance.com', // Usually your repo name.
 
   onBrokenLinks: 'throw',
-  onBrokenMarkdownLinks: 'warn',
 
   // Even if you don't use internationalization, you can use this field to set
   // useful metadata like html lang. For example, if your site is Chinese, you
@@ -321,7 +328,7 @@ const config: Config = {
           // v3.8.0 and older are the frozen archive (scripts/archive/, D8.1b).
           versions: {
             current: {
-              label: 'v3.9.3',
+              label: DOCS_VERSION_LABEL,
             },
           },
           exclude: ['**/reference/cli/*/md/**', '**/potctl/md/**'],
@@ -504,7 +511,7 @@ const config: Config = {
                 href: TRIAL_URL,
                 label: 'Trial Request',
                 position: 'right' as const,
-                class: 'button button--primary button--small',
+                className: 'button button--primary button--small',
               },
             ]
           : []),

@@ -1,6 +1,6 @@
 ---
 title: KubernetesControlPlane fields
-description: Field reference for KubernetesControlPlane deploy YAML on platform train v3.9.3. CLI-only fields and values translated to the operator ControlPlane.
+description: Field reference for KubernetesControlPlane deploy YAML on platform train v3.9. CLI-only fields and values translated to the operator ControlPlane.
 keywords: [kubernetescontrolplane, yaml, fields, operator, v3.9]
 slug: /reference/yaml/kubernetes-control-plane
 ---
@@ -84,10 +84,10 @@ spec:
     cleanupInterval: 3600 # no, int. Seconds
     captureIpAddress: false # no, bool
   images:
-    operator: {{REGISTRY}}/operator:3.9.3 # no, string. CLI only. Default operator:3.9.3 on the flavor registry
+    operator: {{REGISTRY}}/operator:{{PLATFORM_TRAIN}} # no, string. CLI only. Default operator:{{PLATFORM_TRAIN}} on the Datasance registry
     pullSecret: pull-secret # no, string
-    controller: {{REGISTRY}}/controller:3.9.3 # no, string
-    router: {{REGISTRY}}/router:3.9.3 # no, string
+    controller: {{REGISTRY}}/controller:{{PLATFORM_TRAIN}} # no, string
+    router: {{REGISTRY}}/router:{{PLATFORM_TRAIN}} # no, string
     nats: {{REGISTRY}}/nats:2.15.2 # no, string. Default image tag 2.15.2 on this train
   services:
     controller:
@@ -306,13 +306,13 @@ Full rules: [URL resolution](/learn/control-plane/kubernetes-crd#url-resolution-
 | `cleanupInterval` | int | Seconds |
 | `captureIpAddress` | bool | |
 
-### `spec.images` {#specimages}
+### `spec.images` {/* #specimages */}
 
 Operator Deployment image (CLI install) and workload images on the ControlPlane custom resource. Release pins are on [Control plane](/learn/control-plane#default-image-pins-v390).
 
 | Field | Scope | Required | Notes |
 | ----- | ----- | -------- | ----- |
-| `operator` | CLI only | No | Operator Deployment image. Not on the ControlPlane custom resource. Default for this train: `operator:3.9.3` on the flavor registry. |
+| `operator` | CLI only | No | Operator Deployment image. Not on the ControlPlane custom resource. Default for this train: `operator:{{PLATFORM_TRAIN}}` on the Datasance registry. |
 | `pullSecret` | Custom resource | No | `imagePullSecrets` on operator-managed pods |
 | `controller` | Custom resource | No | Default from the CLI build if empty |
 | `router` | Custom resource | No | |
@@ -358,7 +358,7 @@ CLI checks:
 | `interiorPort` | 55671 |
 | `edgePort` | 45671 |
 
-#### `ingresses.nats` {#ingressesnats}
+#### `ingresses.nats` {/* #ingressesnats */}
 
 | Field | Typical default |
 | ----- | --------------- |
@@ -382,7 +382,7 @@ Hub registration on the cluster object uses the same ports. See [ControlPlane CR
 
 If `enabled` is false, the operator skips NATS resources.
 
-### `spec.vault` {#specvault}
+### `spec.vault` {/* #specvault */}
 
 Optional Controller secret store. If `provider` is set, the matching provider block is required.
 
@@ -449,9 +449,9 @@ spec:
     controller: 1
     nats: 2
   images:
-    operator: {{REGISTRY}}/operator:3.9.3
-    controller: {{REGISTRY}}/controller:3.9.3
-    router: {{REGISTRY}}/router:3.9.3
+    operator: {{REGISTRY}}/operator:{{PLATFORM_TRAIN}}
+    controller: {{REGISTRY}}/controller:{{PLATFORM_TRAIN}}
+    router: {{REGISTRY}}/router:{{PLATFORM_TRAIN}}
     nats: {{REGISTRY}}/nats:2.15.2
 ```
 

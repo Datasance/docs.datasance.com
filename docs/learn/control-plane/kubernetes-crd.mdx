@@ -125,7 +125,7 @@ The operator creates or updates Secret `controller-auth-credentials` with keys s
 
 Secret `controller-db-credentials` is created once. A later reconcile does not overwrite an existing Secret unless the database reconcile path updates it.
 
-#### Database TLS and `ca` {#database-tls-and-ca}
+#### Database TLS and `ca` {/* #database-tls-and-ca */}
 
 Use these fields when the Controller connects to PostgreSQL, MySQL, or another external database over TLS, and the server certificate is signed by a private CA or a CA that is not in the Controller image trust store.
 
@@ -174,7 +174,7 @@ Controller replicas greater than 1 require an external database (`database.host`
 | Field | Default | Notes |
 | ----- | ------- | ----- |
 | `pullSecret` | none | Pod `imagePullSecrets` |
-| `controller` | Operator build default | `controller:3.9.3` on this train when the CLI fills it |
+| `controller` | Operator build default | `controller:{{PLATFORM_TRAIN}}` on this train when the CLI fills it |
 | `router` | Operator build default | Also `ROUTER_IMAGE_1` through `ROUTER_IMAGE_4` on the Controller |
 | `nats` | Operator build default on the NATS pod | Also `NATS_IMAGE_1` through `NATS_IMAGE_4` on the Controller when NATS is enabled. Image tag `2.15.2` on this train. |
 
@@ -221,7 +221,7 @@ When `services.controller.type` is `ClusterIP` and `ingresses.controller.host` i
 | `interiorPort` | 55671 |
 | `edgePort` | 45671 |
 
-#### `ingresses.nats` {#ingressesnats}
+#### `ingresses.nats` {/* #ingressesnats */}
 
 Used when NATS is not exposed by a `services.nats` LoadBalancer. Ports default to 4222, 6222, 7422, 8883, and 8222. Hub registration uses the same address and ports.
 
@@ -266,7 +266,7 @@ If any of `auditEnabled`, `captureIpAddress`, `retentionDays`, or `cleanupInterv
 
 Kubernetes names: StatefulSet `nats`, headless Service `nats-headless`, Services `nats` and `nats-server`, ConfigMaps `iofog-nats-config` and `iofog-nats-jwt-bundle`. See [NATS Server](/learn/platform-components/nats-server).
 
-### `spec.vault` {#specvault}
+### `spec.vault` {/* #specvault */}
 
 Optional Controller secret store. The block is active when `vault` is set and `provider` or a provider block (`hashicorp`, `aws`, `azure`, `google`) is set.
 
@@ -281,7 +281,7 @@ Provider strings: `hashicorp`, `openbao`, `vault`, `aws`, `aws-secrets-manager`,
 
 User YAML for the same block is on [KubernetesControlPlane fields](/reference/yaml/kubernetes-control-plane#specvault).
 
-## URL resolution (`publicUrl` and `consoleUrl`) {#url-resolution-publicurl-and-consoleurl}
+## URL resolution (`publicUrl` and `consoleUrl`) {/* #url-resolution-publicurl-and-consoleurl */}
 
 1. If `controller.publicUrl` is set and `consoleUrl` is empty, `consoleUrl` becomes `publicUrl`.
 2. Ingress mode (`ClusterIP` plus `ingresses.controller.host`): if `publicUrl` is empty, the operator sets `https://<host>` or `http://<host>` using the scheme rules below. If `trustProxy` is unset, the operator sets `trustProxy: true` on the Deployment environment.

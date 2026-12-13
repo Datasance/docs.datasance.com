@@ -118,7 +118,7 @@ Catalog item changes may or may not rebuild the container. The Controller decide
 
 Node limits, the engine URL, and NATS leaf settings belong on `Agent` or `AgentConfig`. On a microservice, `agent` is the name only.
 
-## Supplemental groups {#supplemental-groups}
+## Supplemental groups {/* #supplemental-groups */}
 
 `container.supplementalGroups` lists extra host group IDs. `runAsGroup` stays the primary GID. A non-root process can join the group that owns a device node without `isPrivileged: true`.
 
@@ -140,7 +140,7 @@ container:
 
 The field table is on [Microservice fields](/reference/yaml/microservice#supplemental-groups). EdgeOps Console **v1.1.2** edits this list in the microservice YAML tab and shows **Supplemental Groups** on the detail panel, separate from **Run As Group**.
 
-## Bridge DNS {#bridge-dns}
+## Bridge DNS {/* #bridge-dns */}
 
 Two microservices on the **same** Edgelet node can reach each other by name when they use the bridge (`container.hostNetworkMode: false`). Host-network containers do not get these names.
 
@@ -157,15 +157,15 @@ Reserved names on that same bridge are `router.default.svc.bridge.local`, `nats.
 
 The engine, the resolver, Docker and Podman aliases, and `extraHosts` are documented on [DNS](/learn/edgelet/dns).
 
-## Models, knowledge, and runtime classes {#fleet-models-knowledge-and-runtime-classes}
+## Models, knowledge, and runtime classes {/* #fleet-models-knowledge-and-runtime-classes */}
 
 `spec.models` and `spec.knowledge` bind fleet catalog rows into the container. `container.runtime` selects a runtime handler. The field shapes are on [Microservice fields](/reference/yaml/microservice). Catalog rows are [AI Model Catalog](/learn/config/ai-model-catalog), [AI Knowledge Catalog](/learn/config/ai-knowledge-catalog), and [Runtime classes](/learn/config/runtime-classes).
 
-### `spec.models` and `spec.knowledge` {#specmodels-and-specknowledge}
+### `spec.models` and `spec.knowledge` {/* #specmodels-and-specknowledge */}
 
 Each item names a catalog row. `bindPath` is the mount inside the container. `permissions` is `ro` or `rw`.
 
-### Container models and knowledge {#v39-container-models-and-knowledge}
+### Container models and knowledge {/* #v39-container-models-and-knowledge */}
 
 `container.runtime` is the handler name from a runtime class attached to the Edgelet node. `container.platform` is the OCI platform, such as `wasi/wasm`.
 

@@ -86,7 +86,7 @@ The creds volume mount links to the new node when NATS is ensured again. `NATS_S
 
 YAML reference: [Microservice fields](/reference/yaml/microservice).
 
-## Users that are not containers {#users-that-are-not-microservices}
+## Users that are not containers {/* #users-that-are-not-microservices */}
 
 Clients that are not a Controller-deployed container (a laptop, CI, or an MQTT device) get users on the application account through the API. The Controller signs JWTs and stores creds secrets. It does not mount them into a microservice.
 
