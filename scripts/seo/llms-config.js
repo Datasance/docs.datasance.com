@@ -12,7 +12,7 @@ const DOCS_DIR = path.join(__dirname, '..', '..', 'docs');
 const DIR_GROUPS_BEFORE_REFERENCE_ROOTS = ['get-started', 'learn', 'tutorials'];
 
 const DIR_GROUPS_AFTER_REFERENCE_ROOTS = [
-  'reference/yaml',
+  'reference/potctl',
   'reference/controller',
   'release-notes',
 ];
@@ -41,8 +41,9 @@ function collectMdxIds(relDir) {
   function walk(dir) {
     const entries = fs.readdirSync(dir, { withFileTypes: true });
     for (const entry of entries) {
-      // Raw CLI markdown sources live in a path segment named md.
-      if (entry.name === 'md') {
+      // Raw CLI markdown sources live in a path segment named md. Generated command pages
+      // (the potctl import's Commands section) are skipped like the old CLI pages.
+      if (entry.name === 'md' || /^\d+-commands$/.test(entry.name)) {
         continue;
       }
       const fullPath = path.join(dir, entry.name);

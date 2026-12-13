@@ -91,10 +91,7 @@ function getLlmsSections() {
         { docId: 'reference/documentation-archive' },
         { docId: 'reference/controller/index' },
         { docId: 'reference/cli/edgelet/index', title: 'Edgelet CLI' },
-        {
-          docId: `reference/cli/${CLI_NAME}/${CLI_NAME}`,
-          title: `${CLI_NAME} CLI`,
-        },
+        { docId: 'reference/potctl/index', title: 'potctl reference' },
       ],
     },
     {

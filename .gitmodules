@@ -6,3 +6,7 @@
 	path = components/controller
 	url = https://github.com/Datasance/Controller
 	branch = develop
+[submodule "components/potctl"]
+	path = components/potctl
+	url = https://github.com/Datasance/potctl
+	branch = develop
