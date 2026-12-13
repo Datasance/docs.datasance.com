@@ -290,6 +290,8 @@ spec:
   defaultBridge: default-router
 ```
 
+This file is for a remote control plane. On a Kubernetes control plane, also set `servicePort` and `k8sType` under `spec`, for example `servicePort: 3000` and `k8sType: ClusterIP`. The Controller then creates a Kubernetes Service that forwards to the Router. `k8sType` can also be `NodePort` or `LoadBalancer`.
+
 ```bash
 potctl deploy -f plant-grafana-service.yaml
 potctl describe service plant-grafana
