@@ -242,6 +242,7 @@ export function buildTutorialsSidebarV39(): SidebarItem[] {
     },
     {type: 'doc', label: 'WebAssembly workloads', id: 'tutorials/webassembly'},
     {type: 'doc', label: 'Plant data stack', id: 'tutorials/plant-data-stack'},
+    {type: 'doc', label: 'ONNX server from the catalog', id: 'tutorials/onnx-from-catalog'},
   ];
 }
 
