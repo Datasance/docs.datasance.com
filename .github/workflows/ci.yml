@@ -34,6 +34,9 @@ jobs:
         run: npm run typecheck
       - name: URL migration redirects
         run: npm run check:url-redirects
+      # Tests of the docs linter in the shared skill pack (.claude/skills, D8.2).
+      - name: Docs skill pack tests
+        run: npm run test:skills
 
   build:
     name: build

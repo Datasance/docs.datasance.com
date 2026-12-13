@@ -20,7 +20,10 @@
     "prepare:cli": "npm run sync:cli && npm run convert:cli",
     "sync:controlplane-docs": "node scripts/sync-controlplane-docs.js",
     "audit:gate": "node scripts/audit/audit-gate.js",
-    "check:website-map": "node scripts/check-website-url-map.js"
+    "check:website-map": "node scripts/check-website-url-map.js",
+    "lint:docs": "node .claude/skills/datasance-docs/scripts/docs-lint.mjs",
+    "test:skills": "node --test .claude/skills/datasance-docs/scripts/docs-lint.test.mjs",
+    "sync:skills": "node scripts/skills/sync-docs-skills.js"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",
