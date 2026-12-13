@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * Sync control plane operator docs from potctl and iofog-operator into docs/learn/.
+ * Sync the control plane deploy guides from potctl into docs/learn/.
  * Run after upstream changes: npm run sync:controlplane-docs
  *
- * Sources (sibling repos, same layout as sync-cli-docs.js):
- *   ../../potctl/docs/operators/controlplane/
- *   ../../iofog-operator/docs/controlplane/
+ * Source: the potctl submodule, components/potctl/docs/operators/controlplane/.
+ * The operator's own pages (ControlPlane CRD, how it works, Router and NATS, securing the
+ * cluster) are imported from components/iofog-operator by scripts/components/import-components.js
+ * and publish under /reference/operator/ (Phase 8, D8.3). This script no longer copies them.
  */
 
 const fs = require('fs');
@@ -13,8 +14,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const DOCS_ROOT = path.join(__dirname, '..');
-const POTCTL_ROOT = path.join(__dirname, '../../potctl');
-const OPERATOR_ROOT = path.join(__dirname, '../../iofog-operator');
+const POTCTL_ROOT = path.join(__dirname, '../components/potctl');
 
 const SYNC_MARKER = '<!-- synced from upstream; run npm run sync:controlplane-docs -->\n';
 
@@ -25,7 +25,6 @@ const SYNC_MARKER = '<!-- synced from upstream; run npm run sync:controlplane-do
 const SKIP_DESTINATIONS = new Set([
   'docs/learn/security/securing-cluster.mdx',
   'docs/learn/security/control-plane-kubernetes-cli.mdx',
-  'docs/learn/security/control-plane-kubernetes-operator.mdx',
   'docs/learn/security/control-plane-remote.mdx',
   'docs/learn/security/control-plane-local.mdx',
   'docs/learn/control-plane/kubernetes-fields.mdx',
@@ -33,7 +32,7 @@ const SKIP_DESTINATIONS = new Set([
   'docs/learn/control-plane/local-fields.mdx',
 ]);
 
-/** @type {{ src: string; repo: 'potctl' | 'operator'; dest: string; title: string; description: string; keywords?: string[]; linkKind?: 'kubernetes' | 'remote' | 'local' }[]} */
+/** @type {{ src: string; repo: 'potctl'; dest: string; title: string; description: string; keywords?: string[]; linkKind?: 'kubernetes' | 'remote' | 'local' }[]} */
 const FILES = [
   {
     repo: 'potctl',
@@ -107,14 +106,6 @@ const FILES = [
     keywords: ['localcontrolplane', 'yaml', 'schema', 'v3.9'],
     linkKind: 'local',
   },
-  {
-    repo: 'operator',
-    src: 'docs/controlplane/controlplane-crd.md',
-    dest: 'docs/learn/control-plane/kubernetes-crd.mdx',
-    title: 'ControlPlane CRD reference',
-    description: 'Operator ControlPlane custom resource spec, status, and reconcile lifecycle (v3.9.x).',
-    keywords: ['controlplane crd', 'operator', 'kubernetes', 'v3.9'],
-  },
 ];
 
 const EXAMPLE_FILES = [
@@ -154,16 +145,16 @@ const EXAMPLE_FILES = [
 
 const INTERNAL_LINKS = [
   {
-    pattern: /https:\/\/github\.com\/eclipse-iofog\/iofog-operator\/blob\/main\/docs\/controlplane\/securing-cluster\.md/g,
-    replace: '/learn/security/control-plane-kubernetes-operator',
+    pattern: /https:\/\/github\.com\/eclipse-iofog\/iofog-operator\/blob\/(?:main|develop)\/docs\/controlplane\/securing-cluster\.md/g,
+    replace: '/reference/operator/securing-cluster',
   },
   {
-    pattern: /https:\/\/github\.com\/eclipse-iofog\/iofog-operator\/blob\/main\/docs\/controlplane\/controlplane-crd\.md/g,
-    replace: '/learn/control-plane/kubernetes-crd',
+    pattern: /https:\/\/github\.com\/eclipse-iofog\/iofog-operator\/blob\/(?:main|develop)\/docs\/controlplane\/controlplane-crd\.md/g,
+    replace: '/reference/operator/controlplane-crd',
   },
   {
     pattern: /\]\(\.\/controlplane-crd\.md\)/g,
-    replace: '](/learn/control-plane/kubernetes-crd)',
+    replace: '](/reference/operator/controlplane-crd)',
   },
   {
     pattern: /\]\(multi-controller-ha\.md\)/g,
@@ -175,20 +166,20 @@ const INTERNAL_LINKS = [
   },
   {
     pattern: /\[iofog-operator securing guide\]\([^)]+\)/g,
-    replace: '[Securing Kubernetes cluster (operator)](/learn/security/control-plane-kubernetes-operator)',
+    replace: '[Securing Kubernetes cluster (operator)](/reference/operator/securing-cluster)',
   },
   {
     pattern: /\[operator ControlPlane reference\]\([^)]+\)/g,
-    replace: '[ControlPlane CRD reference](/learn/control-plane/kubernetes-crd)',
+    replace: '[ControlPlane CRD reference](/reference/operator/controlplane-crd)',
   },
   {
     pattern: /\[operator securing-cluster\]\([^)]+\)/g,
-    replace: '[Securing Kubernetes cluster (operator)](/learn/security/control-plane-kubernetes-operator)',
+    replace: '[Securing Kubernetes cluster (operator)](/reference/operator/securing-cluster)',
   },
 ];
 
-function repoRoot(repo) {
-  return repo === 'potctl' ? POTCTL_ROOT : OPERATOR_ROOT;
+function repoRoot() {
+  return POTCTL_ROOT;
 }
 
 const SCHEMA_BY_KIND = {
@@ -217,17 +208,17 @@ function transformBody(body, dest, linkKind) {
     out = out.replace(pattern, replace);
   }
 
-  out = out.replace(/\]\(\.\/controlplane-crd\.md([^)]*)\)/g, '](/learn/control-plane/kubernetes-crd$1)');
-  out = out.replace(/\]\(controlplane-crd\.md([^)]*)\)/g, '](/learn/control-plane/kubernetes-crd$1)');
-  out = out.replace(/\]\(\.\/securing-cluster\.md([^)]*)\)/g, '](/learn/security/control-plane-kubernetes-operator$1)');
+  out = out.replace(/\]\(\.\/controlplane-crd\.md([^)]*)\)/g, '](/reference/operator/controlplane-crd$1)');
+  out = out.replace(/\]\(controlplane-crd\.md([^)]*)\)/g, '](/reference/operator/controlplane-crd$1)');
+  out = out.replace(/\]\(\.\/securing-cluster\.md([^)]*)\)/g, '](/reference/operator/securing-cluster$1)');
   out = out.replace(/\]\(securing-cluster\.md([^)]*)\)/g, (match, hash) => {
     if (dest.includes('control-plane-kubernetes-operator') || dest.includes('control-plane-crd')) {
-      return `](/learn/security/control-plane-kubernetes-operator${hash})`;
+      return `](/reference/operator/securing-cluster${hash})`;
     }
     if (linkKind && SECURING_BY_KIND[linkKind]) {
       return `](${SECURING_BY_KIND[linkKind]}${hash})`;
     }
-    return `](/learn/security/control-plane-kubernetes-operator${hash})`;
+    return `](/reference/operator/securing-cluster${hash})`;
   });
   out = out.replace(/\]\(schema\.md([^)]*)\)/g, (match, hash) => {
     if (linkKind && SCHEMA_BY_KIND[linkKind]) {
@@ -262,7 +253,7 @@ function transformBody(body, dest, linkKind) {
 
   out = out.replace(/```mermaid[\s\S]*?```/g, (block) => block.replace(/\{CLI_NAME\}/g, 'CLI'));
 
-  out = out.replace(/\/learn\/security\/control-plane\/kubernetes-operator/g, '/learn/security/control-plane-kubernetes-operator');
+  out = out.replace(/\/learn\/security\/control-plane\/kubernetes-operator/g, '/reference/operator/securing-cluster');
   out = out.replace(/\/learn\/security\/control-plane\/kubernetes-cli/g, '/learn/security/control-plane-kubernetes-cli');
   out = out.replace(/\/learn\/platform\/control-plane\/kubernetes-schema/g, '/reference/yaml/kubernetes-control-plane');
   out = out.replace(/\/learn\/platform\/control-plane\/remote-schema/g, '/reference/yaml/remote-control-plane');

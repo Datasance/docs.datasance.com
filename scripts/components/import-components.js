@@ -85,7 +85,7 @@ function resolveTarget(target, ctx, isImage) {
   const anchor = hash ? `#${hash}` : '';
   const repoRel = path.posix.normalize(path.posix.join(path.posix.dirname(ctx.srcRel), p));
   if (repoRel.startsWith('..')) return target;
-  const docsRel = repoRel.startsWith('docs/') ? repoRel.slice(5) : null;
+  const docsRel = path.posix.relative('docs', repoRel); // manifest paths are docs-relative, ../README.md included
   if (isImage) {
     const abs = path.join(ctx.repoDir, repoRel);
     if (fs.existsSync(abs) && fs.statSync(abs).isFile()) {
@@ -195,7 +195,7 @@ function importComponent(repo) {
   });
 
   for (const pg of pages) {
-    const srcRel = `docs/${pg.path}`;
+    const srcRel = path.posix.normalize(`docs/${pg.path}`); // ../README.md -> README.md, for edit links
     const src = path.join(repoDir, srcRel);
     if (!fs.existsSync(src)) { gaps.push(`${srcRel}: listed in the manifest but missing`); continue; }
     const { fm, body, hadFrontMatter } = parsePage(fs.readFileSync(src, 'utf8'));

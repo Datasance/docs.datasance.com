@@ -14,3 +14,7 @@
 	path = components/ai-inference-onnx
 	url = https://github.com/Datasance/ai-inference-onnx
 	branch = develop
+[submodule "components/iofog-operator"]
+	path = components/iofog-operator
+	url = https://github.com/Datasance/iofog-operator
+	branch = develop

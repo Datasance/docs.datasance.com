@@ -11,8 +11,6 @@
     "docs/learn/control-plane/local-fields.mdx": "6e93763149341188b68ecc8d4eed3dde3f437169d9c3e282199f46e38652016f",
     "docs/learn/security/control-plane-kubernetes-cli.mdx": "8f8ed3661e3ff514d166331a92bfa3ac0081b00c15b00eed170c40d494500f1e",
     "docs/learn/security/control-plane-remote.mdx": "8dc9966cef67f69e76d10857f711f4fa75135d6afa56801a3e10e3370e703fe2",
-    "docs/learn/security/control-plane-local.mdx": "bb993a89ec84fdbf4af4edce527b4db7172f9c414fe1642f99e2e69e78214356",
-    "docs/learn/control-plane/kubernetes-crd.mdx": "095c3cab00ecde97528c41ed08608c5b6809d57f4f382f652328fb3065908574",
-    "docs/learn/security/control-plane-kubernetes-operator.mdx": "d17b2f92b4b3064c4f4093b405b04922878f3868410d87a241125ffd95bbf2d4"
+    "docs/learn/security/control-plane-local.mdx": "bb993a89ec84fdbf4af4edce527b4db7172f9c414fe1642f99e2e69e78214356"
   }
 }

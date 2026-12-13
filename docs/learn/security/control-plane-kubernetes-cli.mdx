@@ -11,9 +11,9 @@ import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 # Securing Kubernetes control plane (CLI YAML)
 
-This page is the `KubernetesControlPlane` file: `spec.ca`, `controller.https`, Ingress, `publicUrl`, and `consoleUrl`. The operator creates the Secrets, Ingress, and CA catalog entries. That behavior is [Kubernetes (operator)](/learn/security/control-plane-kubernetes-operator).
+This page is the `KubernetesControlPlane` file: `spec.ca`, `controller.https`, Ingress, `publicUrl`, and `consoleUrl`. The operator creates the Secrets, Ingress, and CA catalog entries. That behavior is [Kubernetes (operator)](/reference/operator/securing-cluster).
 
-Field tables: [KubernetesControlPlane fields](/reference/yaml/kubernetes-control-plane). The cluster object: [ControlPlane CRD](/learn/control-plane/kubernetes-crd).
+Field tables: [KubernetesControlPlane fields](/reference/yaml/kubernetes-control-plane). The cluster object: [ControlPlane CRD](/reference/operator/controlplane-crd).
 
 `KubernetesControlPlane` has no `routerSiteCA` or `natsSiteCA` fields. Router and NATS material stays in namespace Secrets.
 
@@ -79,7 +79,7 @@ spec:
 
 </FlavorYaml>
 
-Create the `kubernetes.io/tls` Secret `controller-api-tls` in the same namespace as the ControlPlane. See [Pattern A](/learn/security/control-plane-kubernetes-operator#pattern-a-loadbalancer--pod-tls).
+Create the `kubernetes.io/tls` Secret `controller-api-tls` in the same namespace as the ControlPlane. See [Pattern A](/reference/operator/securing-cluster#pattern-a-loadbalancer-and-pod-tls).
 
 If you omit `publicUrl`, the operator waits for the load balancer address and derives the URLs. See [publicUrl and consoleUrl](#publicurl-and-consoleurl).
 
@@ -111,7 +111,7 @@ spec:
 
 </FlavorYaml>
 
-Leave `controller.secretName` unset while `https` is false. See [B1](/learn/security/control-plane-kubernetes-operator#b1--ingress-terminates-tls-controller-speaks-http).
+Leave `controller.secretName` unset while `https` is false. See [B1](/reference/operator/securing-cluster#b1-ingress-terminates-tls-controller-speaks-http).
 
 ### Pattern B2: Ingress and pod TLS (re-encrypt)
 
@@ -151,7 +151,7 @@ spec:
 
 </FlavorYaml>
 
-Clients still use `https://controller.example.com`. The path is client, TLS, Ingress, TLS, Controller pod. The certificate in the shared Secret must match what the ingress controller trusts for the backend. See [B2](/learn/security/control-plane-kubernetes-operator#b2--ingress-terminates-tls-and-controller-also-uses-https-re-encrypt).
+Clients still use `https://controller.example.com`. The path is client, TLS, Ingress, TLS, Controller pod. The certificate in the shared Secret must match what the ingress controller trusts for the backend. See [B2](/reference/operator/securing-cluster#b2-ingress-terminates-tls-and-controller-also-uses-https-re-encrypt).
 
 ### `spec.ca` for Ingress
 
@@ -165,15 +165,15 @@ Set `publicUrl` when DNS, TLS termination, or port `:51121` must match what user
 
 You can omit `publicUrl` and wait for the operator. <CliName /> still waits until the control plane is ready, then takes the API endpoint from the load balancer, from the Ingress named `controller`, or from the URL you set.
 
-Scheme and host rules: [URL resolution](/learn/control-plane/kubernetes-crd#url-resolution-publicurl-and-consoleurl). The same summary is on [KubernetesControlPlane fields](/reference/yaml/kubernetes-control-plane).
+Scheme and host rules: [URL resolution](/reference/operator/controlplane-crd#url-resolution-publicurl-and-consoleurl). The same summary is on [KubernetesControlPlane fields](/reference/yaml/kubernetes-control-plane).
 
 ## Database TLS
 
-`database.ssl` and `database.ca` (base64 PEM) are the Controller connection to an external database. They are a different object from Ingress Secrets and from Router and NATS Secrets. Field detail: [Database TLS and ca](/learn/control-plane/kubernetes-crd#database-tls-and-ca).
+`database.ssl` and `database.ca` (base64 PEM) are the Controller connection to an external database. They are a different object from Ingress Secrets and from Router and NATS Secrets. Field detail: [Database TLS and ca](/reference/operator/controlplane-crd#database-tls-and-ca).
 
 ## Router and NATS
 
-Secret names and CA import are on the operator page: [Router TLS secrets](/learn/security/control-plane-kubernetes-operator#router-tls-secrets), [NATS TLS secrets](/learn/security/control-plane-kubernetes-operator#nats-tls-secrets).
+Secret names and CA import are on the operator page: [Router TLS secrets](/reference/operator/securing-cluster#router-tls-secrets), [NATS TLS secrets](/reference/operator/securing-cluster#nats-tls-secrets).
 
 The Router needs a LoadBalancer, or `ingresses.router.address`. NATS needs a LoadBalancer, or `ingresses.nats.address`, when the client Service is not a LoadBalancer.
 

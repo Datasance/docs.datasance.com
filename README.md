@@ -27,13 +27,15 @@ Rebuild the archive only with `scripts/archive/build-archive.sh`.
 
 ## Upstream control plane docs
 
-When **potctl** or **iofog-operator** update `docs/operators/controlplane` or `docs/controlplane`, re-sync Learn pages and examples:
+The operator reference (`/reference/operator/`) is imported from the `components/iofog-operator` submodule at every build, like the other components.
+
+When **potctl** updates `docs/operators/controlplane`, re-sync the Learn deploy guides and examples from the `components/potctl` submodule:
 
 ```bash
 npm run sync:controlplane-docs
 ```
 
-This needs sibling clones at `../potctl` and `../iofog-operator`.
+Review the diff before you commit: the Learn pages have hand edits that the sync would overwrite.
 
 ## Deployment
 

@@ -164,14 +164,11 @@ export function buildLearnPlatformComponentsCategory(): SidebarItem {
         label: 'Operator',
         link: {type: 'doc', id: 'learn/platform-components/operator'},
         items: [
-          {type: 'doc', label: 'How the operator works', id: 'learn/platform-components/operator/how-it-works'},
-          {type: 'doc', label: 'ControlPlane CRD', id: 'learn/platform-components/operator/controlplane-crd'},
-          {type: 'doc', label: 'Router and NATS', id: 'learn/platform-components/operator/router-and-nats'},
-          {
-            type: 'doc',
-            label: 'Securing the cluster',
-            id: 'learn/security/control-plane-kubernetes-operator',
-          },
+          {type: 'link', label: 'How the operator works', href: '/reference/operator/how-it-works'},
+          {type: 'link', label: 'ControlPlane CRD', href: '/reference/operator/controlplane-crd'},
+          {type: 'link', label: 'Router and NATS', href: '/reference/operator/router-and-nats'},
+          {type: 'link', label: 'Securing the cluster', href: '/reference/operator/securing-cluster'},
+          {type: 'link', label: 'Helm chart', href: '/reference/operator/helm/'},
         ],
       },
       {type: 'doc', label: 'Router', id: 'learn/platform-components/router'},
@@ -215,7 +212,7 @@ export function buildLearnSecurityCategory(): SidebarItem {
         collapsed: true,
         items: [
           {type: 'doc', label: 'Kubernetes (CLI YAML)', id: 'learn/security/control-plane-kubernetes-cli'},
-          {type: 'doc', label: 'Kubernetes (operator)', id: 'learn/security/control-plane-kubernetes-operator'},
+          {type: 'link', label: 'Kubernetes (operator)', href: '/reference/operator/securing-cluster'},
           {type: 'doc', label: 'Remote', id: 'learn/security/control-plane-remote'},
           {type: 'doc', label: 'Local', id: 'learn/security/control-plane-local'},
         ],
@@ -257,7 +254,7 @@ export function buildLearnConfigureOperateItems(includeV39Only: boolean): Sideba
           link: {type: 'doc', id: 'learn/control-plane/overview'},
           items: [
             {type: 'doc', label: 'Kubernetes', id: 'learn/control-plane/kubernetes'},
-            {type: 'doc', label: 'ControlPlane CRD', id: 'learn/control-plane/kubernetes-crd'},
+            {type: 'link', label: 'ControlPlane CRD', href: '/reference/operator/controlplane-crd'},
             {type: 'doc', label: 'Remote', id: 'learn/control-plane/remote'},
             {type: 'doc', label: 'Multi-controller HA', id: 'learn/control-plane/remote-ha'},
             {type: 'doc', label: 'Controller add-on', id: 'learn/control-plane/controller-add-on'},
