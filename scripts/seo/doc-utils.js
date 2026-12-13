@@ -19,6 +19,24 @@ const OPERATOR_CHART_VERSION = versions.operatorChartVersion;
 const ONNX_VERSION = versions.onnxVersion;
 const ONNX_DASHBOARD_VERSION = versions.onnxDashboardVersion;
 const ONNX_RUNTIME_VERSION = versions.onnxRuntimeVersion;
+/** Same rule as VERSION_PLACEHOLDERS in src/config/distribution.ts: camelCase key to UPPER_SNAKE. */
+const VERSION_PLACEHOLDERS = Object.entries(versions)
+  .filter(([key]) => key !== '_readme' && key !== 'docsLabel')
+  .map(([key, value]) => [key.replace(/([A-Z])/g, '_$1').toUpperCase(), value]);
+/** <ComponentVersion name="..." />, as in src/config/distribution.ts COMPONENT_VERSIONS. */
+const COMPONENT_VERSIONS = {
+  controller: versions.controllerVersion,
+  potctl: versions.potctlVersion,
+  operator: versions.operatorVersion,
+  router: versions.routerVersion,
+  nats: versions.natsVersion,
+  edgelet: versions.edgeletVersion,
+  console: versions.consoleVersion,
+  goSdk: versions.goSdkVersion,
+  chart: versions.operatorChartVersion,
+  onnx: versions.onnxVersion,
+  onnxDashboard: versions.onnxDashboardVersion,
+};
 const GITHUB_ORG_URL =
   'https://github.com/Datasance';
 const HELM_REPO_URL =
@@ -103,6 +121,7 @@ function mdxToPlainMarkdown(raw) {
       .replace(/<PlatformTrain\s*\/>/g, PLATFORM_TRAIN)
       .replace(/<EdgeletVersion\s*\/>/g, EDGELET_VERSION)
       .replace(/<ChartVersion\s*\/>/g, OPERATOR_CHART_VERSION)
+      .replace(/<ComponentVersion\s+name="(\w+)"\s*\/>/g, (m, name) => COMPONENT_VERSIONS[name] ?? m)
       .replace(/<\/?[A-Z][A-Za-z0-9]*[^>]*>/g, '')
       .replace(/\{\{CLI_NAME\}\}/g, CLI_NAME)
       .replace(/\{CLI_NAME\}/g, CLI_NAME)
@@ -120,6 +139,10 @@ function mdxToPlainMarkdown(raw) {
       .replace(/\{\{ONNX_VERSION\}\}/g, ONNX_VERSION)
       .replace(/\{\{ONNX_DASHBOARD_VERSION\}\}/g, ONNX_DASHBOARD_VERSION)
       .replace(/\{\{ONNX_RUNTIME_VERSION\}\}/g, ONNX_RUNTIME_VERSION)
+      .replace(/\{\{([A-Z_]+)\}\}/g, (m, name) => {
+        const hit = VERSION_PLACEHOLDERS.find(([key]) => key === name);
+        return hit ? hit[1] : m;
+      })
       .replace(/\{HELM_REPO_URL\}/g, HELM_REPO_URL)
       .replace(/\{OPERATOR_CHART_README_URL\}/g, OPERATOR_CHART_README_URL)
       .replace(/\{OPERATOR_CHART_VALUES_SCHEMA_URL\}/g, OPERATOR_CHART_VALUES_SCHEMA_URL)

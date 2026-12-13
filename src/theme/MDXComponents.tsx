@@ -1,5 +1,5 @@
 import MDXComponents from '@theme-original/MDXComponents';
-import {ChartVersion, EdgeletVersion, PlatformTrain} from '@site/src/components/versions';
+import {ChartVersion, ComponentVersion, EdgeletVersion, PlatformTrain} from '@site/src/components/versions';
 import DdsDiagram from '@site/src/components/dds/DdsDiagram';
 import PlatformIcon from '@site/src/components/dds/PlatformIcon';
 
@@ -11,6 +11,7 @@ import PlatformIcon from '@site/src/components/dds/PlatformIcon';
 export default {
   ...MDXComponents,
   PlatformTrain,
+  ComponentVersion,
   EdgeletVersion,
   ChartVersion,
   DdsDiagram,

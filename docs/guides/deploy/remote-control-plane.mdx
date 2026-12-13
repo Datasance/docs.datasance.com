@@ -42,7 +42,7 @@ spec:
     consoleUrl: http://203.0.113.10:80
     logLevel: info
     package:
-      image: ghcr.io/datasance/controller:{{PLATFORM_TRAIN}}
+      image: ghcr.io/datasance/controller:{{CONTROLLER_VERSION}}
   auth:
     mode: embedded
     bootstrap:
@@ -50,15 +50,15 @@ spec:
       password: RemoteTest12!
   systemMicroservices:
     router:
-      amd64: ghcr.io/datasance/router:{{PLATFORM_TRAIN}}
-      arm64: ghcr.io/datasance/router:{{PLATFORM_TRAIN}}
-      arm: ghcr.io/datasance/router:{{PLATFORM_TRAIN}}
-      riscv64: ghcr.io/datasance/router:{{PLATFORM_TRAIN}}
+      amd64: ghcr.io/datasance/router:{{ROUTER_VERSION}}
+      arm64: ghcr.io/datasance/router:{{ROUTER_VERSION}}
+      arm: ghcr.io/datasance/router:{{ROUTER_VERSION}}
+      riscv64: ghcr.io/datasance/router:{{ROUTER_VERSION}}
     nats:
-      amd64: ghcr.io/datasance/nats:2.15.2
-      arm64: ghcr.io/datasance/nats:2.15.2
-      arm: ghcr.io/datasance/nats:2.15.2
-      riscv64: ghcr.io/datasance/nats:2.15.2
+      amd64: ghcr.io/datasance/nats:{{NATS_VERSION}}
+      arm64: ghcr.io/datasance/nats:{{NATS_VERSION}}
+      arm: ghcr.io/datasance/nats:{{NATS_VERSION}}
+      riscv64: ghcr.io/datasance/nats:{{NATS_VERSION}}
   nats:
     enabled: true
   events:

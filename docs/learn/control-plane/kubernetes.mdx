@@ -45,7 +45,7 @@ The potctl namespace (`-n`) is also the Kubernetes namespace. potctl then:
 
 ## A minimal file
 
-One Controller with SQLite, behind load balancers. potctl fills in the images for its release.
+One Controller with SQLite. The Controller, the Router and NATS each get a load balancer, so Edgelet nodes outside the cluster can reach them. potctl fills in the images for its release.
 
 ```yaml title="controlplane.yaml"
 apiVersion: datasance.com/v3
@@ -74,7 +74,17 @@ spec:
       type: LoadBalancer
     router:
       type: LoadBalancer
+    nats:
+      type: LoadBalancer
+    natsServer:
+      type: ClusterIP
+  nats:
+    enabled: true
+    jetStream:
+      storageSize: 10Gi
 ```
+
+`services.nats` is the NATS hub's address for Edgelet nodes. Their NATS leaves connect to it over TLS on the leafnode port, `7422`. `services.natsServer` is the `nats-server` Service, with the client port `4222` and the monitor port, for clients inside the cluster. If the NATS Service isn't a load balancer, set `ingresses.nats.address` to an address the nodes can reach.
 
 For two or more Controller replicas, add a `database` block for PostgreSQL or MySQL. To put an Ingress in front of the Controller, set the Controller Service to `ClusterIP` and fill in `ingresses`. Both are in the [field reference](/reference/yaml/kubernetes-control-plane), and the TLS patterns are in [Kubernetes TLS](/learn/security/control-plane-kubernetes-cli).
 

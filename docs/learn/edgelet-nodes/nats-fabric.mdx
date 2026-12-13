@@ -19,15 +19,15 @@ The default `natsMode` is `leaf`.
 
 | `natsMode` | Role | Listeners |
 | ---------- | ---- | --------- |
-| `leaf` | Local NATS. Dials upstream servers over TLS. | Client 4222, MQTT 8883, monitor 8222. No cluster or leaf listen. |
+| `leaf` | Local NATS. Dials its upstreams over TLS. | Client 4222, MQTT 8883, monitor 8222, and leafnode 7422 for child leaves. No cluster listen. |
 | `server` | Full server. Accepts cluster and leaf connections. | The leaf ports, plus cluster 6222 and leafnode 7422. |
 | `none` | No NATS process on this node | None. Workloads use the hub URL. |
 
-Both leaf and server publish the full port set on the system microservice. A leaf only listens on client, MQTT, and monitor ports. It dials upstreams on 7422.
+Both leaf and server publish the full port set on the system microservice. A leaf listens on the client, MQTT, monitor and leafnode ports, with TLS, and advertises the node's `host`. It dials its upstreams on 7422.
 
 `host` is required unless both `routerMode` and `natsMode` are `none`.
 
-`upstreamNatsServers` is an Edgelet node name, a UUID, or `default-nats-hub`. A leaf cannot be an upstream. If you omit the list, the Controller uses `default-nats-hub` plus every NATS server on a system Edgelet node.
+`upstreamNatsServers` is a list of Edgelet node names, UUIDs, or `default-nats-hub`. It holds servers or leaves, not both. If you omit it on create, the leaf attaches to `default-nats-hub` only; `[]` attaches it to nothing. Servers ignore the field: every server connects to every other server. The rules are in [Upstreams](/learn/message-bus/topology#upstreams).
 
 On a remote control plane, the first node is forced to `natsMode: server` when it is promoted to the system Edgelet node. On Kubernetes, the hub is platform NATS. Added server nodes join cluster routes. Routes that contain `nats-headless` are preserved. See [Kubernetes networking](/learn/control-plane/kubernetes#networking) and [Remote networking](/learn/control-plane/remote#networking).
 

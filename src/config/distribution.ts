@@ -23,6 +23,34 @@ export const OPERATOR_CHART_VALUES_SCHEMA_URL = OPERATOR_CHART_README_URL.replac
 
 export const CONTROLPLANE_CRD_RESOURCE = 'controlplanes.datasance.com';
 
+/**
+ * Every version in versions.json as a code placeholder: platformTrain is {{PLATFORM_TRAIN}},
+ * controllerVersion is {{CONTROLLER_VERSION}}, and so on (camelCase key to UPPER_SNAKE).
+ * docsLabel and _readme are not versions. scripts/seo/doc-utils.js applies the same rule.
+ */
+export const VERSION_PLACEHOLDERS: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(versions as Record<string, string>)
+    .filter(([key]) => key !== '_readme' && key !== 'docsLabel')
+    .map(([key, value]) => [key.replace(/([A-Z])/g, '_$1').toUpperCase(), value]),
+);
+
+/** Component versions for <ComponentVersion name="..." />, keyed by component. Set in versions.json. */
+export const COMPONENT_VERSIONS = {
+  controller: versions.controllerVersion,
+  potctl: versions.potctlVersion,
+  operator: versions.operatorVersion,
+  router: versions.routerVersion,
+  nats: versions.natsVersion,
+  edgelet: versions.edgeletVersion,
+  console: versions.consoleVersion,
+  goSdk: versions.goSdkVersion,
+  chart: versions.operatorChartVersion,
+  onnx: versions.onnxVersion,
+  onnxDashboard: versions.onnxDashboardVersion,
+} as const;
+
+export type ComponentName = keyof typeof COMPONENT_VERSIONS;
+
 /** Helm chart version of the operator. Set in versions.json. */
 export const OPERATOR_CHART_VERSION: string = versions.operatorChartVersion;
 

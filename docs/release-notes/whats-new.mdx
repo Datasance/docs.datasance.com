@@ -1,54 +1,125 @@
 ---
 title: What's new
-description: Platform train v3.9.3. Supplemental groups on microservices, Edgelet v1.1.3, NATS 2.15.2, EdgeOps Console v1.1.2, and interactive exec.
-keywords: [pot v3.9, release notes, whats new, v3.9.3, supplementalGroups, edgelet 1.1.3, nats 2.15.2, edgeops console 1.1.2]
+description: Platform train v3.9.5 and v3.9.4. Multi-level NATS leaves, named Router bridges, image pull status, Edgelet v1.1.4, NATS 2.15.3 and EdgeOps Console v1.1.4.
+keywords: [pot v3.9, release notes, whats new, v3.9.5, v3.9.4, imagePullStatus, edgelet 1.1.4, nats 2.15.3, edgeops console 1.1.4, leaf upstreams]
 ---
 
 # What's new
 
-:::info[Upgrade from v3.9.2, v3.9.1, v3.9.0, or v3.8.0]
+:::info[Upgrade from v3.9.0 to v3.9.4, or from v3.8.0]
 
-**v3.9.3** stays on the same Controller database. Startup adds the microservice supplemental groups column. No Control Plane YAML key was removed.
+**v3.9.5** stays on the same Controller database. From **v3.9.3**, the Controller adds the microservice image pull status column at startup. No control plane YAML key was removed.
 
-From **v3.9.2**, **v3.9.1**, or **v3.9.0**, bump image tags and roll **Edgelet v1.1.3**. From **v3.8.0**, use the same tags and move straight to **v3.9.3**. You also pick up the v3.9 catalogs and registry fields.
+From any v3.9 release, bump the image tags and upgrade Edgelet nodes to **v1.1.4**. From **v3.8.0**, use the same tags and move straight to **v3.9.5**. You also pick up the v3.9 catalogs and registry fields.
 
-If you skipped **v3.9.2** and the external issuer uses a private CA, set **`auth.issuerCa`** before you roll the operator. A public CA needs no new field. On Kubernetes, a Helm values file from chart **3.9.1** still needs the flat keys before `helm upgrade`. Chart **3.9.2** values stay valid.
-
-If a NATS leaf relied on an implicit allow for `$MQTT.>`, add an explicit MQTT permission before you roll the **2.15.2** image.
-
-See [Upgrading to v3.9.3](/release-notes/upgrading-to-v3-9). **v3.7.x and older** still move to **v3.8.0** first: [Migrating to v3.8.0](/release-notes/migrating-to-v3-8).
+See [Upgrading to v3.9](/release-notes/upgrading-to-v3-9). **v3.7.x and older** still move to **v3.8.0** first: [Migrating to v3.8.0](/release-notes/migrating-to-v3-8).
 
 :::
 
-**v3.9.3** adds host group IDs on microservices and refreshes the component pins. Pair **Controller v3.9.3**, **potctl v3.9.3**, **Edgelet v1.1.3**, **Operator v3.9.3**, **Router v3.9.3**, **NATS 2.15.2**, **EdgeOps Console v1.1.2**, and **Go SDK v3.9.3**.
+**v3.9.5** lets a NATS leaf attach to other leaves, so an Edgelet node can forward messages for other nodes. A service can also use a named Router as its bridge. **v3.9.4** reports a failed image pull without stopping the running workload. Both trains move to **Edgelet v1.1.4**.
 
-- [**Platform train v3.9.3**](#platform-train-v393) lists the pins.
-- [**Supplemental groups**](#supplemental-groups) let a non-root process join the group that owns a device node.
-- [**Interactive exec**](#interactive-exec) uses the remote PTY for stdin and window size.
-- [**Embedded auth users**](#embedded-auth-users) can be created again with the same email after delete.
-- [**NATS 2.15.2**](#nats-2152) embeds upstream NATS Server 2.15.2. Leaf ACLs no longer imply `$MQTT.>`.
-- [**Edgelet v1.1.3**](#edgelet-v113) applies the group list and the exec session fixes.
-- [**EdgeOps Console v1.1.2**](#edgeops-console) edits supplemental groups and resizes shell tabs.
-- [**v3.9 features**](#ai-model-and-knowledge-catalogs) (Model and Knowledge catalogs, registry `type`, container fields) still apply when you come from v3.8.0.
-- [**Upgrade and migration paths**](#upgrade-and-migration-paths) summarize who can move in place.
+The Controller, potctl and the operator are release candidates for 3.9.5 today: Controller <ComponentVersion name="controller" />, potctl <ComponentVersion name="potctl" /> and operator <ComponentVersion name="operator" />. The Router, NATS, Edgelet, EdgeOps Console and Go SDK have their final tags. The [support matrix](/release-notes/support-matrix) lists the exact tags.
 
-## Platform train v3.9.3
+- [**Platform train v3.9.5**](#platform-train-v395) lists the versions.
+- [**NATS leaf upstreams**](#nats-leaf-upstreams) let a leaf attach to other leaves, as a tree.
+- [**Named Router bridges**](#named-router-bridges) for `microservice` and `agent` services.
+- [**Image pull status**](#image-pull-status) shows a failed pull while the workload keeps running.
+- [**Edgelet v1.1.4**](#edgelet-v114) fixes image, model and container pulls, crash recovery, Edge Guard and startup DNS.
+- [**v3.9.3**](#whats-new-in-v393) added supplemental groups and interactive exec.
+- [**v3.9 features**](#v39-features) (Model and Knowledge catalogs, registry `type`, container fields) still apply when you come from v3.8.0.
 
-| Component | v3.9.3 default |
-| --------- | -------------- |
-| Platform | **v3.9.3** |
-| Controller | v3.9.3 |
-| potctl | v3.9.3 |
-| Operator | v3.9.3 (Helm chart `3.9.3`) |
-| Router (wrapper image) | v3.9.3 (Skupper **3.5.3** inside) |
-| NATS (wrapper image) | **2.15.2** (upstream NATS Server **2.15.2**) |
-| Edgelet | **v1.1.3** (image `1.1.3`) |
-| EdgeOps Console | **v1.1.2** (embedded in the Controller image) |
-| Go SDK | v3.9.3 |
+## Platform train v3.9.5
 
-Pins and YAML keys: [Control plane](/learn/control-plane#default-image-pins-v390). Steps: [Upgrading to v3.9.3](/release-notes/upgrading-to-v3-9).
+| Component | Version |
+| --------- | ------- |
+| Platform train | **<PlatformTrain />** |
+| Controller | <ComponentVersion name="controller" /> |
+| potctl | <ComponentVersion name="potctl" /> |
+| Operator | <ComponentVersion name="operator" /> (Helm chart <ChartVersion />) |
+| Router | <ComponentVersion name="router" /> (Skupper Router **3.5.4** inside) |
+| NATS | <ComponentVersion name="nats" /> (upstream NATS Server **2.15.3**) |
+| Edgelet | <EdgeletVersion /> |
+| EdgeOps Console | <ComponentVersion name="console" /> (embedded in the Controller image) |
+| Go SDK | <ComponentVersion name="goSdk" /> |
 
-## Supplemental groups
+Steps: [Upgrading to v3.9](/release-notes/upgrading-to-v3-9).
+
+## What's new in v3.9.5
+
+### NATS leaf upstreams
+
+A leaf can now attach to other leaves as well as to servers. The leaves form a tree: a child leaf connects to its parent leaf, which forwards the traffic upwards. A leaf listens for child leaves on the leafnode port, `7422`, with TLS.
+
+- Leave out `upstreamNatsServers` on create and the leaf attaches to `default-nats-hub` only. Before, it also attached to every NATS server on a system Edgelet node.
+- `[]` attaches the leaf to nothing. An update that leaves the field out keeps the stored list.
+- A list holds servers or leaves, not both. The Controller rejects a cycle.
+- A leaf keeps one connection per application account, with every upstream as a URL on it. Naming several servers of one cluster no longer opens one connection per server.
+- Servers no longer use `upstreamNatsServers`. Every server connects to every other server.
+- The Controller API and the EdgeOps Console show the JetStream domain of each NATS node.
+
+On Kubernetes, rotating the NATS operator updates the NATS configuration without restarting the `nats` StatefulSet.
+
+See [Message bus topology](/learn/message-bus/topology#upstreams) and [NATS fabric](/learn/edgelet-nodes/nats-fabric).
+
+### Named Router bridges
+
+A `microservice` or `agent` service can set `defaultBridge` to an interior Router by Edgelet node name or UUID, as long as the node's Router can reach it. `default-router` still means the hub. See [Services](/learn/network/services).
+
+### Sign-in and proxies
+
+- With embedded sign-in, the Controller exchanges its own sign-in codes over the local API port instead of the public address. Browsers still use the public HTTPS address.
+- The operator's Controller Ingress routes `/oidc` to the Controller API when sign-in is embedded.
+- Behind a proxy, the WebSocket limits per client address count the same proxy hops as `TRUST_PROXY`.
+
+### NATS 2.15.3 and Router 3.9.5
+
+The NATS image embeds upstream [NATS Server 2.15.3](https://github.com/nats-io/nats-server/releases/tag/v2.15.3). The Router image embeds Skupper Router **3.5.4**. Neither wrapper changes its settings.
+
+### EdgeOps Console v1.1.4
+
+The Mesh Graph draws the NATS hub and servers as one cluster box, labeled with the JetStream domain, with leaves hanging underneath as a tree. The node panel shows the JetStream domain. See [Nodes](/get-started/edgeops-console/nodes).
+
+## What's new in v3.9.4
+
+### Image pull status
+
+When Edgelet can't pull the new image of a microservice, the microservice now keeps its real state. A running workload stays up, and one that hasn't started stays queued. The status gets `imagePullStatus: failed`, with the registry error in `errorMessage`, and Edgelet keeps retrying.
+
+- The Controller returns `imagePullStatus` on every microservice status. An empty value means no pull is failing. The Controller adds a database column for it at startup.
+- `potctl describe` prints it next to `errorMessage`.
+- The EdgeOps Console turns a **RUNNING** pill yellow when the last pull failed (Console v1.1.3).
+- The Go SDK has the field on microservice and application status.
+
+### Node logs
+
+You can open a log session on a node whose status is `WARNING` as well as `RUNNING`.
+
+### potctl deploy fix
+
+`potctl deploy -f` of a Microservice that has its name only in `metadata.name` works again.
+
+## Edgelet v1.1.4
+
+Upgrade Edgelet nodes after you upgrade the control plane:
+
+```bash
+sudo sh /usr/share/edgelet/install.sh --upgrade --version=v{{EDGELET_VERSION}}
+```
+
+Or use `potctl upgrade agent`, as in [Upgrade and roll back Edgelet](/guides/nodes/upgrade-rollback).
+
+- **Image pulls.** A failed pull leaves the running workload up and sets the image pull status, as above. An image change pulls once, while the old container still runs.
+- **Model and Knowledge pulls.** A registry host in `spec.repo` is the registry Edgelet contacts.
+- **Crash recovery.** A container whose task is gone is recreated under the normal crash backoff, including after a short NATS or DNS outage.
+- **Edge Guard.** A locked-down network port that loses carrier is logged and no longer deprovisions the node, so a modem or peer outage leaves it provisioned.
+- **Startup DNS.** Edgelet no longer crashes at startup on hosts that use systemd-resolved.
+- **Runtime.** The embedded container runtime moves to containerd 2.3.7 and crun 1.30.1, matching current k3s.
+
+Every component in these trains also updates Go and dependencies to clear published vulnerabilities.
+
+## What's new in v3.9.3
+
+### Supplemental groups
 
 `container.supplementalGroups` is a list of numeric host group IDs on a microservice. It is separate from `runAsGroup`, which stays the primary GID. A non-root process can join the group that owns a device node without `isPrivileged: true`.
 
@@ -74,7 +145,7 @@ The Controller adds column `supplemental_groups` on sqlite, mysql, and postgres 
 
 See [Microservices](/learn/workloads/microservices#supplemental-groups) and [Microservice fields](/reference/yaml/microservice#supplemental-groups).
 
-## Interactive exec
+### Interactive exec
 
 potctl **v3.9.3** forwards stdin to the remote PTY. Ctrl+C, Ctrl+D, `exit`, and `logout` go to the remote shell. The local session ends when the remote side closes, or when local stdin reaches EOF.
 
@@ -84,13 +155,13 @@ Edgelet accepts a resize frame after the shell has started: `{"type":"resize","c
 
 See [Logs and exec](/guides/operate/workload-logs-and-exec) and [Exec sessions](/reference/edgelet/exec-sessions).
 
-## Embedded auth users
+### Embedded auth users
 
 Deleting a built-in user removes the account. You can create a user with that email again. A row left by an earlier soft delete is removed when that email is claimed. The bootstrap admin and the signed-in account cannot be deleted.
 
 See [Identity and sign-in](/get-started/edgeops-console/identity).
 
-## NATS 2.15.2
+### NATS 2.15.2
 
 **NATS** image tag **`2.15.2`** embeds upstream **[NATS Server 2.15.2](https://github.com/nats-io/nats-server/releases/tag/v2.15.2)**. Wrapper `NATS_*` settings are unchanged. Go stays **1.26.10**.
 
@@ -102,9 +173,9 @@ Leafnode ACLs no longer add an implicit allow for `$MQTT.>`. If a leaf relied on
 
 See [NATS Server](/reference/nats-server/), [Router](/reference/router/), and [Kubernetes with Helm](/guides/deploy/kubernetes-helm).
 
-## Edgelet v1.1.3
+### Edgelet v1.1.3
 
-**Edgelet v1.1.3** pairs with **Controller v3.9.3**. Upgrade fleet nodes after you roll the control plane. Default image: **`edgelet:1.1.3`** on your flavor registry.
+**Edgelet v1.1.3** pairs with **Controller v3.9.3**. Upgrade fleet nodes after you roll the control plane. Default image: **`edgelet:1.1.3`** on the Datasance registry.
 
 Local deploy and Controller-managed workloads accept `supplementalGroups`. Omitting the field leaves an existing workload unchanged. Changing the list recreates that container. Docker and Podman receive the ids as extra groups. The primary user and group stay as written.
 
@@ -120,7 +191,7 @@ Or use **`upgrade agent`** as described in [Upgrade and rollback Edgelet](/guide
 
 See [Edgelet nodes](/learn/edgelet-nodes), [Edgelet introduction](/reference/edgelet), and [Edgelet management](/guides/nodes).
 
-## EdgeOps Console
+### EdgeOps Console v1.1.2
 
 **EdgeOps Console v1.1.2** ships embedded in the Controller image (default port **8008**). The YAML editor and the microservice detail panel keep **Supplemental Groups** separate from **Run As Group**.
 
@@ -130,7 +201,17 @@ Open with <code>potctl view</code> or **`controller.consoleUrl`**.
 
 See [EdgeOps Console](/get-started/edgeops-console), [Console features](/get-started/edgeops-console/overview), and [Workloads](/get-started/edgeops-console/workloads).
 
-## AI Model and Knowledge catalogs
+### CLI and Go SDK v3.9.3
+
+**potctl v3.9.3** passes `container.supplementalGroups` through on deploy and describe for Application, Microservice, and MicroserviceTemplate YAML. Interactive exec uses the remote PTY, as described above. Config directory remains **`~/.iofog/v3`**.
+
+**Go SDK v3.9.3** adds `supplementalGroups` on the microservice container. GET returns an array (`[]` when there are none). On YAML, omit the key to leave the stored list unchanged. An empty list clears it.
+
+See [CLI introduction](/get-started/cli/introduction), [potctl getting familiar](/guides/potctl/getting-familiar), and [Go SDK](/reference/go-sdk/).
+
+## v3.9 features
+
+### AI Model and Knowledge catalogs
 
 v3.9 adds fleet **`kind: Model`** and **`kind: Knowledge`** resources. The Controller pulls weights or datasets from **`type: hf`** or **`type: oci`** [registries](/learn/config/registries), tracks attach state per Edgelet node, and mounts ready content into microservices.
 
@@ -145,7 +226,7 @@ Edgelet nodes can also hold local **`edgelet.iofog.org/v1`** models for lab work
 
 See [AI Model Catalog](/learn/config/ai-model-catalog), [AI Knowledge Catalog](/learn/config/ai-knowledge-catalog), and [Microservices](/learn/workloads/microservices#v39-container-models-and-knowledge).
 
-## Registries (OCI and Hugging Face)
+### Registries (OCI and Hugging Face)
 
 Registry rows declare a backend with **`spec.type`**: **`oci`** (container registries) or **`hf`** (Hugging Face Hub). Private Hub pulls use a token in **`password`**.
 
@@ -155,7 +236,7 @@ Microservices and catalog items reference registries by numeric ID or aliases **
 
 See [Registries](/learn/config/registries) and [Catalog microservices](/learn/config/catalog-microservices).
 
-## Microservice container fields
+### Microservice container fields
 
 **`spec.container`** on microservices includes OCI runtime options:
 
@@ -172,23 +253,15 @@ See [Microservices](/learn/workloads/microservices) and [Microservice fields](/r
 
 | Starting version | Path |
 | ---------------- | ---- |
-| **v3.9.2**, **v3.9.1**, or **v3.9.0** | In-place tag bump: [Upgrading to v3.9.3](/release-notes/upgrading-to-v3-9) |
-| **v3.8.0** | In-place upgrade: [Upgrading to v3.9.3](/release-notes/upgrading-to-v3-9) |
-| **v3.7.x or v1.6.x** | Greenfield to v3.8 first: [Migrating to v3.8.0](/release-notes/migrating-to-v3-8), [Documentation archive](/reference/documentation-archive) |
-| **Greenfield v3.9.3** | [Quick start (local)](/get-started/quick-start-local) or [Platform deployment](/guides/deploy) |
+| **v3.9.0** to **v3.9.4** | In-place tag bump: [Upgrading to v3.9](/release-notes/upgrading-to-v3-9) |
+| **v3.8.0** | In-place upgrade: [Upgrading to v3.9](/release-notes/upgrading-to-v3-9) |
+| **v3.7.x or v1.6.x** | New install of v3.8 first: [Migrating to v3.8.0](/release-notes/migrating-to-v3-8), [Documentation archive](/reference/documentation-archive) |
+| **New install** | [Quick starts](/get-started/quick-start-local) or [Deploy](/guides/deploy) |
 
-After upgrade, reconcile stalled platform microservices on Controller hosts if Router or NATS pods look stale: [Reconcile](/guides/nodes/reconcile).
+After an upgrade, if Router or NATS look stale on a Controller host, [reconcile](/guides/nodes/reconcile) them.
 
 ## v3.8 foundation
 
 **v3.8.0** introduced Edgelet-only nodes, embedded OIDC, EdgeOps Console in the Controller image, WebSocket exec, multi-arch **`images[]`** catalogs, and the greenfield migration from v3.7. That behavior still applies on v3.9. The [v3.8.0 docs snapshot](pathname:///v3.8.0/) keeps the full v3.8 release narrative and greenfield warnings.
 
-New to the platform? Start with [Welcome](/), [Learn](/learn), and the [Acme Smart Plant tutorial](/tutorials/acme-smart-plant) on **pot-edge-patterns v1.1.1** images.
-
-## CLI and Go SDK
-
-**potctl v3.9.3** passes `container.supplementalGroups` through on deploy and describe for Application, Microservice, and MicroserviceTemplate YAML. Interactive exec uses the remote PTY, as described above. Config directory remains **`~/.iofog/v3`**.
-
-**Go SDK v3.9.3** adds `supplementalGroups` on the microservice container. GET returns an array (`[]` when there are none). On YAML, omit the key to leave the stored list unchanged. An empty list clears it.
-
-See [CLI introduction](/get-started/cli/introduction), [potctl getting familiar](/guides/potctl/getting-familiar), and [Go SDK](/reference/go-sdk/).
+New to the platform? Start with [Welcome](/), [Learn](/learn), and the [Acme Smart Plant tutorial](/tutorials/acme-smart-plant).

@@ -39,9 +39,26 @@ jobs:
         run: npm run check:url-redirects
       - name: dds snapshot
         run: npm run check:dds
+      # Production needs search and analytics: stop if a repository variable is missing.
+      - name: Site variables are set
+        env:
+          ALGOLIA_APP_ID: ${{ vars.ALGOLIA_APP_ID }}
+          ALGOLIA_SEARCH_API_KEY: ${{ vars.ALGOLIA_SEARCH_API_KEY }}
+          ALGOLIA_INDEX_NAME: ${{ vars.ALGOLIA_INDEX_NAME }}
+          DOCS_GA_ID: ${{ vars.DOCS_GA_ID }}
+        run: |
+          for name in ALGOLIA_APP_ID ALGOLIA_SEARCH_API_KEY ALGOLIA_INDEX_NAME DOCS_GA_ID; do
+            if [ -z "${!name}" ]; then echo "::error::Repository variable $name is not set"; exit 1; fi
+          done
       # onBrokenLinks is 'throw', so the build also fails on broken internal links.
       - name: Build
         run: npm run build
+        # Public site keys from repository variables (founder note 1). Search-only key.
+        env:
+          ALGOLIA_APP_ID: ${{ vars.ALGOLIA_APP_ID }}
+          ALGOLIA_SEARCH_API_KEY: ${{ vars.ALGOLIA_SEARCH_API_KEY }}
+          ALGOLIA_INDEX_NAME: ${{ vars.ALGOLIA_INDEX_NAME }}
+          DOCS_GA_ID: ${{ vars.DOCS_GA_ID }}
       # Every docs URL the website links to must exist, and every moved one must redirect.
       - name: Website URL map (strict)
         run: npm run check:website-map -- --strict

@@ -58,6 +58,11 @@ jobs:
       # onBrokenLinks is 'throw', so the build also fails on broken internal links.
       - name: Build
         run: npm run build
+        # Public search keys from repository variables (founder note 1). Search-only key.
+        env:
+          ALGOLIA_APP_ID: ${{ vars.ALGOLIA_APP_ID }}
+          ALGOLIA_SEARCH_API_KEY: ${{ vars.ALGOLIA_SEARCH_API_KEY }}
+          ALGOLIA_INDEX_NAME: ${{ vars.ALGOLIA_INDEX_NAME }}
       # Every docs URL the website links to (scripts/website-url-map.yaml, D8.1c). Strict since
       # D8.5: every move and new page is done, and each old path still redirects.
       - name: Website URL map (strict)
