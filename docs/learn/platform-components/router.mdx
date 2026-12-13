@@ -12,7 +12,7 @@ import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 How the `router` process supervises embedded `skrouterd`, where configuration comes from on PoT/ioFog and on Kubernetes, and what a later config change actually changes in the running router.
 
-The image on this train is <code>{REGISTRY}/router:3.9.3</code>. It embeds skupper-router **3.5.3**. The Edgelet client it links is `github.com/eclipse-iofog/iofog-go-sdk/v3` **v3.9.3**.
+The image on this train is <code>{REGISTRY}/router:<PlatformTrain /></code>. It embeds skupper-router **3.5.3**. The Edgelet client it links is `github.com/eclipse-iofog/iofog-go-sdk/v3` **v3.9**.
 
 ## What runs in the container
 
@@ -54,7 +54,7 @@ Mode is selected only from the `SKUPPER_PLATFORM` environment variable, in `main
 
 `--platform` / `-p` and `config.GetPlatform()` are not used for this choice. `GetPlatform()` only fills site metadata inside router records (`platform` in the JSON metadata string). An invalid value there falls back to `kubernetes` for that metadata field; it does not switch the wrapper into Kubernetes mode.
 
-## Environment and paths {#edgelet-localapi-requirements}
+## Environment and paths {/* #edgelet-localapi-requirements */}
 
 | Variable | Default | Used for |
 |----------|---------|----------|

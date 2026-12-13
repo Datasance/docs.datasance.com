@@ -3,17 +3,16 @@ import type {Plugin} from 'unified';
 import {visit} from 'unist-util-visit';
 import {substituteFlavorPlaceholders} from '../utils/substituteFlavorPlaceholders';
 
-/** Substitute flavor placeholders in yaml/yml fenced code blocks (mdast). */
+/**
+ * Substitute {{...}} placeholders (registry, API version, release versions) in
+ * every fenced code block and every inline code span.
+ */
 const remarkFlavorPlaceholders: Plugin<[], Root> = () => (tree) => {
-  visit(tree, 'code', (node) => {
-    const lang = node.lang?.toLowerCase();
-    if (lang !== 'yaml' && lang !== 'yml') {
-      return;
+  visit(tree, ['code', 'inlineCode'], (node) => {
+    const n = node as {value: string};
+    if (n.value.includes('{{')) {
+      n.value = substituteFlavorPlaceholders(n.value);
     }
-    if (!node.value.includes('{{')) {
-      return;
-    }
-    node.value = substituteFlavorPlaceholders(node.value);
   });
 };
 

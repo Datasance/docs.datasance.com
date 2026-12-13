@@ -32,12 +32,12 @@ User YAML uses the flavor `apiVersion`. Examples on these pages use `<FlavorYaml
 
 Say **Edgelet node** in the console and in these guides. The YAML kind stays `Agent`.
 
-## Component pairing (v3.9.3)
+## Component pairing (v3.9)
 
 | Component | Version |
 | --------- | ------- |
-| <CliName /> | v3.9.3 |
-| Edgelet (binary or image) | v1.1.3 (image tag `1.1.3`) |
+| <CliName /> | v<PlatformTrain /> |
+| Edgelet (binary or image) | v<EdgeletVersion /> (image tag `{{EDGELET_VERSION}}`) |
 
 Controller, operator, Router, and NATS pins for this train are on [Control plane](/learn/control-plane#default-image-pins-v390).
 
@@ -113,15 +113,15 @@ Get started already has the operator steps. Use these links. Do not treat this s
 
 Day-2 verbs are summarized on [Lifecycle](/learn/edgelet-nodes/lifecycle).
 
-## EdgeGuard {#edgeguard}
+## EdgeGuard {/* #edgeguard */}
 
 `edgeGuardFrequency` on the node config is the scan interval in seconds. `0` disables scans. What a signature change does, and how to turn scans on, is in [EdgeGuard](/get-started/edgelet-nodes/edgeguard). The field is listed on [AgentConfig fields](/reference/yaml/agent-config).
 
-## Upgrade and rollback Edgelet {#upgrade-and-rollback-edgelet}
+## Upgrade and rollback Edgelet {/* #upgrade-and-rollback-edgelet */}
 
-Fleet nodes move to Edgelet **v1.1.3** with `upgrade agent` after the control plane is healthy. Rollback uses the same flow with the previous version. Steps and workload impact are in [Upgrade and rollback](/get-started/edgelet-nodes/upgrade-rollback).
+Fleet nodes move to Edgelet **v<EdgeletVersion />** with `upgrade agent` after the control plane is healthy. Rollback uses the same flow with the previous version. Steps and workload impact are in [Upgrade and rollback](/get-started/edgelet-nodes/upgrade-rollback).
 
-## Attach, detach, and move {#attach-detach-and-move}
+## Attach, detach, and move {/* #attach-detach-and-move */}
 
 Detach removes the Controller record and keeps Edgelet on the host so you can attach the node again. Move is that transfer across namespaces. Commands, delete, and SSH cache updates are in [Attach and detach](/get-started/edgelet-nodes/attach-detach).
 

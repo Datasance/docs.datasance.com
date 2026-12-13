@@ -1,6 +1,6 @@
 ---
 title: Control plane
-description: Choose a control plane kind, see who owns TLS, and run day-2 connect, describe, and upgrade for platform train v3.9.3.
+description: Choose a control plane kind, see who owns TLS, and run day-2 connect, describe, and upgrade for platform train v3.9.
 keywords: [control plane, kubernetes control plane, remote control plane, local control plane, embedded oidc, v3.9]
 slug: /learn/control-plane
 ---
@@ -47,20 +47,20 @@ Install steps stay in Get started. Use these pages for the manifest and for what
 
 Greenfield files use `auth.mode: embedded` or `auth.mode: external`. When NATS is on, bind [NATS account rules](/learn/message-bus/account-rules) and [NATS user rules](/learn/message-bus/user-rules). After the control plane is ready, add fleet nodes with `kind: Agent`. See [Edgelet nodes](/learn/edgelet-nodes).
 
-## Component pairing (v3.9.3) {#default-image-pins-v390}
+## Component pairing (v3.9) {/* #default-image-pins-v390 */}
 
-Keep the CLI, the operator, the Controller, and the Router on **v3.9.3**. Edgelet on Controller hosts is **v1.1.3**. The NATS image tag for this train is **2.15.2**.
+Keep the CLI, the operator, the Controller, and the Router on **v3.9**. Edgelet on Controller hosts is **v<EdgeletVersion />**. The NATS image tag for this train is **2.15.2**.
 
-Container tags in the manifest omit the `v` prefix on Controller, operator, and Router images. The Edgelet image tag is `1.1.3`. The CLI binary tag keeps the `v`.
+Container tags in the manifest omit the `v` prefix on Controller, operator, and Router images. The Edgelet image tag is `{{EDGELET_VERSION}}`. The CLI binary tag keeps the `v`.
 
 | Component | Release | Image tag | Where to set it |
 | --------- | ------- | --------- | --------------- |
-| <CliName /> | v3.9.3 |  | Workstation binary |
-| Operator | v3.9.3 | `3.9.3` | `spec.images.operator` (Kubernetes) |
-| Controller | v3.9.3 | `3.9.3` | `spec.images.controller` or `spec.controller.package.image` |
-| Router | v3.9.3 | `3.9.3` | `spec.images.router` or `spec.systemMicroservices.router` |
+| <CliName /> | v<PlatformTrain /> |  | Workstation binary |
+| Operator | v<PlatformTrain /> | `{{PLATFORM_TRAIN}}` | `spec.images.operator` (Kubernetes) |
+| Controller | v<PlatformTrain /> | `{{PLATFORM_TRAIN}}` | `spec.images.controller` or `spec.controller.package.image` |
+| Router | v<PlatformTrain /> | `{{PLATFORM_TRAIN}}` | `spec.images.router` or `spec.systemMicroservices.router` |
 | NATS |  | `2.15.2` | `spec.images.nats` or `spec.systemMicroservices.nats` |
-| Edgelet (system node) | v1.1.3 | `1.1.3` | `spec.systemAgent` package image or version |
+| Edgelet (system node) | v<EdgeletVersion /> | `{{EDGELET_VERSION}}` | `spec.systemAgent` package image or version |
 
 Registry host comes from the build flavor (`{{REGISTRY}}` inside examples). Router and NATS on local and remote control planes take four architecture keys: `amd64`, `arm64`, `riscv64`, and `arm`.
 
@@ -75,7 +75,7 @@ Start at [Securing the cluster](/learn/security/securing-cluster). Each deploy p
 | CLI trust of the Controller API | `spec.ca` goes into the namespace trust store. | Same. | Same. |
 | `connect --ca` | Connect-time override for API TLS. | Same. | Same. |
 
-## Vault settings {#specvault}
+## Vault settings {/* #specvault */}
 
 `spec.vault` tells the Controller how to reach a secret store. The field tables live with each kind:
 
@@ -111,23 +111,23 @@ A remote add-on host needs the full control plane file in that namespace, from a
 - <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_describe`}>describe</Link>
 - <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_describe_controller`}>describe controller</Link>
 
-### Upgrade the platform train {#upgrade-the-platform-train}
+### Upgrade the platform train {/* #upgrade-the-platform-train */}
 
-**v3.8.0** to **v3.9.3** stays on the same Controller database. Startup on **v3.9.3** adds the microservice supplemental groups column. It is an in-train upgrade. Read [What's New](/release-notes/whats-new) and [Upgrading to v3.9.3](/release-notes/upgrading-to-v3-9) before you change tags.
+**v3.8.0** to **v3.9** stays on the same Controller database. Startup on **v3.9.3** adds the microservice supplemental groups column. It is an in-train upgrade. Read [What's New](/release-notes/whats-new) and [Upgrading to v3.9](/release-notes/upgrading-to-v3-9) before you change tags.
 
-| Component | v3.9.3 pin |
+| Component | v3.9 pin |
 | --------- | ---------- |
-| <CliName /> | v3.9.3 |
-| Controller | image `3.9.3` |
-| Operator (Kubernetes) | image `3.9.3` |
-| Router | image `3.9.3` |
+| <CliName /> | v<PlatformTrain /> |
+| Controller | image `{{PLATFORM_TRAIN}}` |
+| Operator (Kubernetes) | image `{{PLATFORM_TRAIN}}` |
+| Router | image `{{PLATFORM_TRAIN}}` |
 | NATS | image `2.15.2` |
-| System Edgelet on Controller hosts | v1.1.3 (image `1.1.3`) |
+| System Edgelet on Controller hosts | v<EdgeletVersion /> (image `{{EDGELET_VERSION}}`) |
 
-1. Upgrade <CliName /> on the workstation to **v3.9.3**.
+1. Upgrade <CliName /> on the workstation to **v3.9**.
 2. Set the image tags and Edgelet pin in the control plane file. Use the table in [Default image pins](#default-image-pins-v390).
 3. Run `deploy -f` on the updated file. On Kubernetes you can upgrade the operator with Helm on the same train, then deploy the updated `KubernetesControlPlane` file. See [Kubernetes](/learn/control-plane/kubernetes) and [Remote](/learn/control-plane/remote).
-4. Upgrade fleet Edgelet nodes to **v1.1.3** with <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_upgrade`}>upgrade</Link>. The node steps are in [Upgrade and rollback Edgelet](/learn/edgelet-nodes#upgrade-and-rollback-edgelet). Controller hosts pick up the system Edgelet pin in step 3.
+4. Upgrade fleet Edgelet nodes to **v<EdgeletVersion />** with <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_upgrade`}>upgrade</Link>. The node steps are in [Upgrade and rollback Edgelet](/learn/edgelet-nodes#upgrade-and-rollback-edgelet). Controller hosts pick up the system Edgelet pin in step 3.
 5. Check [What's New](/release-notes/whats-new) for YAML changes that affect workloads and config.
 
 <CliBlock>{`{{CLI_NAME}} deploy -f controlplane.yaml`}</CliBlock>

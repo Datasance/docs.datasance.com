@@ -38,17 +38,17 @@ Logs and an interactive shell are in [Node logs and exec](/learn/operate/node-de
 
 <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_delete`}>delete agent</Link> deprovisions Edgelet, deletes the Controller record, and uninstalls Edgelet with data removal. It also drops the node from volume records in the CLI config.
 
-## Attach, detach, and move {#attach-detach-and-move}
+## Attach, detach, and move {/* #attach-detach-and-move */}
 
 Detach removes the node from the cluster and keeps Edgelet installed so you can attach it later. Attach pushes AgentConfig and provisions from the stored spec. Move is detach in the source namespace and attach in the destination. Delete, `--force`, and SSH-only updates are in the same guide: [Attach and detach](/get-started/edgelet-nodes/attach-detach).
 
 If SSH host, user, or key are missing, remote deprovision is skipped. Restore them with `configure agent`, then retry.
 
-## Upgrade and rollback Edgelet {#upgrade-and-rollback-edgelet}
+## Upgrade and rollback Edgelet {/* #upgrade-and-rollback-edgelet */}
 
 `upgrade agent` asks the Controller to upgrade that Edgelet node. It is asynchronous. Poll with `describe agent`. This is not the same as redeploying bootstrap with a new `package.version`. Rollback targets the previous Edgelet version. Steps, on-host OTA, and workload impact are in [Upgrade and rollback](/get-started/edgelet-nodes/upgrade-rollback).
 
-On this train, fleet nodes use Edgelet **v1.1.3** after the control plane is healthy. See [Control plane](/learn/control-plane#upgrade-the-platform-train).
+On this train, fleet nodes use Edgelet **v<EdgeletVersion />** after the control plane is healthy. See [Control plane](/learn/control-plane#upgrade-the-platform-train).
 
 ## Prune
 
@@ -58,7 +58,7 @@ On this train, fleet nodes use Edgelet **v1.1.3** after the control plane is hea
 
 `reconcile agent` enqueues platform reconcile and waits until provisioning finishes. Use it when router or NATS state on the node has drifted. The cases and the command are in [Reconcile](/get-started/edgelet-nodes/reconcile).
 
-## EdgeGuard {#edgeguard}
+## EdgeGuard {/* #edgeguard */}
 
 `edgeGuardFrequency` sets how often the node scans hardware. `0` disables the scan. What a signature change does is in [EdgeGuard](/get-started/edgelet-nodes/edgeguard). The field is on [AgentConfig fields](/reference/yaml/agent-config).
 

@@ -157,7 +157,7 @@ Clients still use `https://controller.example.com`. The path is client, TLS, Ing
 
 Set `spec.ca` to the CA that signs the certificate clients and the CLI actually see. That is usually the Ingress public chain or your corporate root, which can differ from an internal pod CA.
 
-### `publicUrl` and `consoleUrl` {#publicurl-and-consoleurl}
+### `publicUrl` and `consoleUrl` {/* #publicurl-and-consoleurl */}
 
 These fields are `spec.controller.publicUrl` and `spec.controller.consoleUrl`. If you omit them, the operator derives them and sets `CONTROLLER_PUBLIC_URL` and `CONSOLE_URL` on the Controller pod.
 

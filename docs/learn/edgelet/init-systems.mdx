@@ -129,7 +129,7 @@ plane uses `supervise-daemon` respawn (`respawn_max=0`, parity with systemd `Res
 
 ---
 
-## procd (Tier 1: OpenWrt) {#procd-tier-1--openwrt}
+## procd (Tier 1: OpenWrt) {/* #procd-tier-1--openwrt */}
 
 - Template: `packaging/init/procd/edgelet` (`USE_PROCD=1`)
 - `start_service`: `edgelet cgroup-preflight` then `edgelet daemon` under procd respawn

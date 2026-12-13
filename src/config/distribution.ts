@@ -1,3 +1,5 @@
+import versions from './versions.json';
+
 // Site settings. Phase 8 (decision D1) dropped the ioFog flavour: one Datasance site.
 
 export const PRODUCT_NAME = 'Datasance PoT';
@@ -21,14 +23,17 @@ export const OPERATOR_CHART_VALUES_SCHEMA_URL = OPERATOR_CHART_README_URL.replac
 
 export const CONTROLPLANE_CRD_RESOURCE = 'controlplanes.datasance.com';
 
-/** Helm chart version aligned with platform train v3.9.0 operator release. */
-export const OPERATOR_CHART_VERSION = '3.9.3';
+/** Helm chart version of the operator. Set in versions.json. */
+export const OPERATOR_CHART_VERSION: string = versions.operatorChartVersion;
 
-/** Platform train version (Controller, Router, CLI). */
-export const PLATFORM_TRAIN = '3.9.3';
+/** Platform train version (Controller, Router, CLI). Set in versions.json. */
+export const PLATFORM_TRAIN: string = versions.platformTrain;
 
-/** Edgelet binary and container image tag for the current platform train. */
-export const EDGELET_VERSION = '1.1.3';
+/** Edgelet binary and container image tag for the current platform train. Set in versions.json. */
+export const EDGELET_VERSION: string = versions.edgeletVersion;
+
+/** Label of the current docs version, such as v3.9 (no patch number). */
+export const DOCS_VERSION_LABEL: string = versions.docsLabel;
 
 export const CLI_NAME = 'potctl';
 

@@ -295,7 +295,7 @@ Deploy the fleet objects and attach them to the Edgelet node before you expect R
 | Health | `healthCheck` | Docker-style health check. |
 | Devices | `devices`, `cdiDevices`, `annotations`, `sysctls` | Hardware, CDI, and allowlisted sysctls. |
 
-### Supplemental groups {#supplemental-groups}
+### Supplemental groups {/* #supplemental-groups */}
 
 `container.supplementalGroups` is a list of numeric host group IDs. `runAsGroup` stays the primary GID string. A non-root process can join the group that owns a device node without `isPrivileged: true`.
 
@@ -320,7 +320,7 @@ Deploy the fleet objects and attach them to the Edgelet node before you expect R
 | `shmSize` | MiB | Size of `/dev/shm`. |
 | `cpuSetCpus` | cpuset string | CPUs the container may use, such as `0-3` or `0,1`. |
 
-### Volume mappings {#volume-mappings}
+### Volume mappings {/* #volume-mappings */}
 
 Each `container.volumes` entry maps host-side storage into the container.
 

@@ -19,10 +19,12 @@
     "convert:cli": "node scripts/convert-cli-md-to-mdx.js potctl",
     "prepare:cli": "npm run sync:cli && npm run convert:cli",
     "sync:controlplane-docs": "node scripts/sync-controlplane-docs.js",
+    "audit:gate": "node scripts/audit/audit-gate.js",
     "check:website-map": "node scripts/check-website-url-map.js"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",
+    "@docusaurus/faster": "3.10.2",
     "@docusaurus/plugin-client-redirects": "^3.10.2",
     "@docusaurus/plugin-google-gtag": "3.10.2",
     "@docusaurus/preset-classic": "3.10.2",
@@ -31,8 +33,8 @@
     "clsx": "^2.1.1",
     "lucide-react": "^1.52.0",
     "prism-react-renderer": "^2.4.1",
-    "react": "^18.0.0",
-    "react-dom": "^18.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "redocusaurus": "^2.5.2"
   },
   "devDependencies": {
@@ -43,33 +45,13 @@
     "typescript": "~5.5.2"
   },
   "overrides": {
-    "lodash": "^4.18.1",
-    "node-forge": "1.4.0",
-    "qs": "6.15.3",
-    "serialize-javascript": "7.0.7",
-    "fast-xml-parser": "^5.9.3",
-    "fast-xml-builder": "^1.2.1",
-    "minimatch": "^10.2.5",
-    "brace-expansion": "^5.0.7",
-    "shell-quote": "^1.9.0",
-    "picomatch": "^2.3.2",
-    "postcss": "^8.5.16",
-    "follow-redirects": "^1.16.0",
-    "http-proxy-middleware": "^2.0.10",
-    "joi": "^17.13.4",
-    "fast-uri": "^4.1.0",
-    "js-yaml": "^4.3.0",
-    "gray-matter": {
-      "js-yaml": "3.15.0"
+    "serialize-javascript": "^7.1.5",
+    "tinypool": "^2.2.0",
+    "websocket-driver": "^0.8.3",
+    "sockjs": {
+      "uuid": "^11.1.1"
     },
-    "express": {
-      "path-to-regexp": "0.1.13"
-    },
-    "webpack-bundle-analyzer": {
-      "ws": "7.5.11"
-    },
-    "ws": "^8.21.0",
-    "yaml": "^1.10.3"
+    "css-what": "^8.1.0"
   },
   "browserslist": {
     "production": [

@@ -60,7 +60,7 @@ Use a `kubernetes.io/tls` Secret:
 
 The readiness probe uses `curl -sfk` against `https://127.0.0.1:51121/api/v3/status` when HTTPS is enabled.
 
-### Pattern A: LoadBalancer and pod TLS {#pattern-a-loadbalancer--pod-tls}
+### Pattern A: LoadBalancer and pod TLS {/* #pattern-a-loadbalancer--pod-tls */}
 
 Use this when the load balancer forwards TCP and the Controller pod terminates TLS.
 
@@ -108,7 +108,7 @@ In Ingress mode, an empty `publicUrl` becomes `https://<host>` when `ingresses.c
 
 For a ClusterIP controller Service, reconcile expects `status.loadBalancer.ingress` on that Ingress. That depends on the ingress controller publishing an external address.
 
-#### B1: Ingress terminates TLS, Controller speaks HTTP {#b1--ingress-terminates-tls-controller-speaks-http}
+#### B1: Ingress terminates TLS, Controller speaks HTTP {/* #b1--ingress-terminates-tls-controller-speaks-http */}
 
 - `controller.https: false`
 - The Ingress Secret holds the public certificate
@@ -136,7 +136,7 @@ spec:
 
 No backend-protocol annotation is required. The default backend is HTTP.
 
-#### B2: Ingress terminates TLS and Controller also uses HTTPS (re-encrypt) {#b2--ingress-terminates-tls-and-controller-also-uses-https-re-encrypt}
+#### B2: Ingress terminates TLS and Controller also uses HTTPS (re-encrypt) {/* #b2--ingress-terminates-tls-and-controller-also-uses-https-re-encrypt */}
 
 - `controller.https: true`
 - `controller.secretName` must be a certificate the Ingress trusts. The usual choice is the same name as the Ingress Secret
@@ -186,7 +186,7 @@ Set that `secretName` on `spec.ingresses.controller.secretName`.
 | `trustProxy` | Usually false | True when unset | True |
 | Operator waits on | Load balancer Service | Ingress `status.loadBalancer` | Ingress load balancer status |
 
-## Router TLS secrets {#router-tls-secrets}
+## Router TLS secrets {/* #router-tls-secrets */}
 
 The Router pod mounts:
 
@@ -220,7 +220,7 @@ Later reconciles do not replace a Secret that already exists. To rotate, delete 
 
 Check PEM before you bring your own CA. Invalid PEM in an existing CA Secret makes reconcile fail.
 
-## NATS TLS secrets {#nats-tls-secrets}
+## NATS TLS secrets {/* #nats-tls-secrets */}
 
 The operator checks each Secret on its own. A missing Secret is created. An existing Secret is left unchanged.
 

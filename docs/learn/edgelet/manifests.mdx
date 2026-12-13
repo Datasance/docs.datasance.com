@@ -205,7 +205,7 @@ spec:
 | `spec.insecure` | Default `false`. When `true`, allow `http://` URLs and skip TLS certificate verification for `https://`. |
 | `spec.email` | Rejected when `type: hf`. |
 
-### Apply {#apply-1}
+### Apply {/* #apply-1 */}
 
 ```bash
 edgelet deploy -f examples/registry.yaml
@@ -249,7 +249,7 @@ spec:
 
 Deploy apply persists the desired row and starts artifact download. The CLI waits until each model is **Ready** or **Failed**. `--dry-run` validates only. `edgelet model pull <name>` retries an existing row; with `--repo` and `--registry` it upserts the same row then pulls. Spec generation bumps also re-pull on reconcile.
 
-### Apply {#apply-2}
+### Apply {/* #apply-2 */}
 
 ```bash
 edgelet deploy -f examples/model.yaml
@@ -291,7 +291,7 @@ spec:
 
 Deploy apply persists the desired row and starts artifact download. The CLI waits until each Knowledge is **Ready** or **Failed**. `--dry-run` validates only. `edgelet knowledge pull <name>` retries an existing row; with `--repo` and `--registry` it upserts the same row then pulls. Spec generation bumps also re-pull on reconcile.
 
-### Apply {#apply-3}
+### Apply {/* #apply-3 */}
 
 ```bash
 edgelet deploy -f examples/knowledge.yaml
@@ -317,7 +317,7 @@ handler: <handler>            # required; catalog handler (e.g. edgelet-wasmtime
 
 Reserved name: **`crun`** (built-in default).
 
-### Apply {#apply-4}
+### Apply {/* #apply-4 */}
 
 ```bash
 edgelet deploy -f examples/runtimeclass.yaml

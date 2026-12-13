@@ -55,7 +55,7 @@ Remote Controller (`controllerUrl` points elsewhere) without local ControlPlane 
 
 **Optional:** `spec.auth.issuerCa` is standard base64 of a PEM CA or a concatenated PEM bundle. Edgelet sets `OIDC_ISSUER_TLS_BASE64_CA`. An external HTTPS issuer signed by that private CA is trusted with certificate checks left on. The Controller image must honor that variable. Embedded mode may include the field. Controller ignores it.
 
-### Forbidden YAML {#forbidden-yaml}
+### Forbidden YAML {/* #forbidden-yaml */}
 
 **Forbidden in YAML:** `spec.siteCA`, `spec.localCA`, legacy keys (`auth.url`, `ecnViewer*`, `spec.https`, old Keycloak fields). Import site/local CA via Controller REST after deploy.
 
@@ -220,7 +220,7 @@ Edgelet sets container environment with `BuildControllerEnv`. Rules:
 |------------|----------------|
 | `logLevel` | `LOG_LEVEL` |
 
-### `spec.tls` {#spec-tls}
+### `spec.tls` {/* #spec-tls */}
 
 **Host path (`spec.tls.path`):** directory must exist on the Edgelet host (absolute path). Edgelet mounts it read-only and sets:
 

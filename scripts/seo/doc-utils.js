@@ -12,8 +12,10 @@ const PRODUCT_NAME = 'Datasance PoT';
 const REGISTRY = 'ghcr.io/datasance';
 const API_VERSION = 'datasance.com/v3';
 /** Keep in step with src/config/distribution.ts. Current docs only; snapshots stay literal. */
-const PLATFORM_TRAIN = '3.9.3';
-const EDGELET_VERSION = '1.1.3';
+const versions = require('../../src/config/versions.json');
+const PLATFORM_TRAIN = versions.platformTrain;
+const EDGELET_VERSION = versions.edgeletVersion;
+const OPERATOR_CHART_VERSION = versions.operatorChartVersion;
 const GITHUB_ORG_URL =
   'https://github.com/Datasance';
 const HELM_REPO_URL =
@@ -90,6 +92,9 @@ function mdxToPlainMarkdown(raw) {
       // Drop MDX imports/exports and JSX component tags we cannot render offline.
       .replace(/^import .+$/gm, '')
       .replace(/^export .+$/gm, '')
+      .replace(/<PlatformTrain\s*\/>/g, PLATFORM_TRAIN)
+      .replace(/<EdgeletVersion\s*\/>/g, EDGELET_VERSION)
+      .replace(/<ChartVersion\s*\/>/g, OPERATOR_CHART_VERSION)
       .replace(/<\/?[A-Z][A-Za-z0-9]*[^>]*>/g, '')
       .replace(/\{\{CLI_NAME\}\}/g, CLI_NAME)
       .replace(/\{CLI_NAME\}/g, CLI_NAME)
@@ -102,7 +107,8 @@ function mdxToPlainMarkdown(raw) {
       .replace(/\{PLATFORM_TRAIN\}/g, PLATFORM_TRAIN)
       .replace(/\{\{EDGELET_VERSION\}\}/g, EDGELET_VERSION)
       .replace(/\{EDGELET_VERSION\}/g, EDGELET_VERSION)
-      .replace(/\{OPERATOR_CHART_VERSION\}/g, PLATFORM_TRAIN)
+      .replace(/\{\{OPERATOR_CHART_VERSION\}\}/g, OPERATOR_CHART_VERSION)
+      .replace(/\{OPERATOR_CHART_VERSION\}/g, OPERATOR_CHART_VERSION)
       .replace(/\{HELM_REPO_URL\}/g, HELM_REPO_URL)
       .replace(/\{OPERATOR_CHART_README_URL\}/g, OPERATOR_CHART_README_URL)
       .replace(/\{OPERATOR_CHART_VALUES_SCHEMA_URL\}/g, OPERATOR_CHART_VALUES_SCHEMA_URL)

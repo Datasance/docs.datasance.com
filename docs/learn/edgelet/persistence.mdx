@@ -371,7 +371,7 @@ Several v1 tables store structured data as **JSON text columns** instead of norm
 
 Integration tests assume a **fresh database**. Wipe the VM disk or delete `edgelet.db` (+ WAL/SHM) on the Lima guest before running the gates below. A current binary applies migrations through schema **v4**.
 
-### Prerequisites {#prerequisites-1}
+### Prerequisites {/* #prerequisites-1 */}
 
 - `limactl` and Lima VMs (see each suite’s `run-all.sh` header; typical names: `iofog-test`, `edgelet-engine-lifecycle`).
 - Repo root as working directory.

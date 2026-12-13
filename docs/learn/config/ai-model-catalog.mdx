@@ -76,7 +76,7 @@ A model-only change on an existing microservice can use `deploy -f --patch-model
 
 <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_describe_model`}>describe model</Link> includes `status.linkedAgents`. <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_attach_model`}>attach model</Link> and <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_detach_model`}>detach model</Link> take the model name and one or more Edgelet node names. Confirm `modelStatus` and `activeModels` with `describe agent`. Delete can fail while a microservice or a link still uses the model.
 
-## Edgelet-local models {#edgelet-local-models}
+## Edgelet-local models {/* #edgelet-local-models */}
 
 On-node model files use `edgelet deploy`. That path has no Controller catalog row and no `attach model`. See [Models](/learn/edgelet/models).
 
