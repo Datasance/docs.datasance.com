@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkdocs_datasance_com=globalThis.webpackChunkdocs_datasance_com||[]).push([[48478],{48478(a,c,e){e.d(c,{createWardleyServices:()=>s.J});var s=e(88937);e(51400)}}]);

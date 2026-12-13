@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkdocs_datasance_com=globalThis.webpackChunkdocs_datasance_com||[]).push([[8488],{8488(c,a,e){e.d(a,{createArchitectureServices:()=>s.S});var s=e(89221);e(51400)}}]);

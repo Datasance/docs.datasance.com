@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkdocs_datasance_com=globalThis.webpackChunkdocs_datasance_com||[]).push([[28391],{28391(a,c,s){s.d(c,{createInfoServices:()=>e.v});var e=s(6491);s(51400)}}]);

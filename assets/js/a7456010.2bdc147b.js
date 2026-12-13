@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkdocs_datasance_com=globalThis.webpackChunkdocs_datasance_com||[]).push([[61235],{88552(a){a.exports=JSON.parse('{"name":"docusaurus-plugin-content-pages","id":"default"}')}}]);
