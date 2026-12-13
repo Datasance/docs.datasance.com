@@ -13,11 +13,11 @@ Deploy two `NatsUserRule` objects. The vision inspection application names them.
 - **wafer-inspector** may publish requests to the inference server (`inference.v2.>` and `inference.xfer.>`) and its results (`vision.inspections.>`). It may subscribe to `_INBOX.>` to receive the replies.
 - **snapshot-consumer** may only subscribe to `vision.inspections.>`.
 
-The file is `deploy/steps/11-nats-user-rules-vision.yaml`.
+Save the YAML below as `vision-user-rules.yaml`.
 
 ## YAML
 
-```yaml title="11-nats-user-rules-vision.yaml"
+```yaml title="vision-user-rules.yaml"
 apiVersion: datasance.com/v3
 kind: NatsUserRule
 metadata:
@@ -56,7 +56,7 @@ spec:
 ## Deploy
 
 ```bash
-potctl deploy -f deploy/steps/11-nats-user-rules-vision.yaml
+potctl deploy -f vision-user-rules.yaml
 potctl get nats-user-rules
 ```
 

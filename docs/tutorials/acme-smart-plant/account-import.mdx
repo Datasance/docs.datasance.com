@@ -10,13 +10,13 @@ keywords: [tutorial, acme smart plant, nats account rule, import, operations-cen
 
 Deploy `operations-center-import`. It pulls live alerts, the journal, and fleet telemetry into the operations account. You already copied the production-monitoring account id.
 
-The file is `deploy/steps/04-nats-account-import.yaml`.
+Save the YAML below as `operations-center-import.yaml`.
 
 ## YAML
 
 Replace `<production-monitoring-account-id>` before you deploy.
 
-```yaml title="operations-center-import"
+```yaml title="operations-center-import.yaml"
 apiVersion: datasance.com/v3
 kind: NatsAccountRule
 metadata:
@@ -63,7 +63,7 @@ Import names match the export names: `live-alerts`, `event-journal`, and `fleet-
 ## Deploy
 
 ```bash
-potctl deploy -f deploy/steps/04-nats-account-import.yaml
+potctl deploy -f operations-center-import.yaml
 ```
 
 ## What you should see

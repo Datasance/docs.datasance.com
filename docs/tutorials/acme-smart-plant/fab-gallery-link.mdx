@@ -27,7 +27,7 @@ TARGET PORT: 8083
 RESOURCE: vision-inspection/snapshot-service
 ```
 
-In `deploy/steps/06-application-operations-center.yaml`, set `SNAPSHOT_URL` on alert-dashboard:
+In `operations-center.yaml` from [Operations center](/tutorials/acme-smart-plant/operations-center), set `SNAPSHOT_URL` on alert-dashboard:
 
 ```yaml
 - key: SNAPSHOT_URL
@@ -39,7 +39,7 @@ Replace `<snapshot-bridge-port>` with the value from describe. Use `bridgePort`,
 ## Deploy
 
 ```bash
-potctl deploy -f deploy/steps/06-application-operations-center.yaml
+potctl deploy -f operations-center.yaml
 ```
 
 ## What you should see {/* #verify */}

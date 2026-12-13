@@ -12,11 +12,11 @@ Create `kind: Service` for **diagnostic-service**. The microservice is already d
 
 The dashboard on **ops-b** calls this bridge. The next page copies `bridgePort` into `DIAGNOSTIC_URL`.
 
-The file is `deploy/steps/05-service-diagnostic.yaml`.
+Save the YAML below as `diagnostic-service.yaml`.
 
 ## YAML
 
-```yaml title="diagnostic-service"
+```yaml title="diagnostic-service.yaml"
 apiVersion: datasance.com/v3
 kind: Service
 metadata:
@@ -42,7 +42,7 @@ Tag **ops-b** with `service.iofog.org/tag: pot-edge-patterns` so that node opens
 ## Deploy
 
 ```bash
-potctl deploy -f deploy/steps/05-service-diagnostic.yaml
+potctl deploy -f diagnostic-service.yaml
 ```
 
 ## What you should see

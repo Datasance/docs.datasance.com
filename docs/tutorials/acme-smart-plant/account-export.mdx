@@ -10,11 +10,11 @@ keywords: [tutorial, acme smart plant, nats account rule, export, telemetry]
 
 Deploy `NatsAccountRule` `production-monitoring-export`. It exports three subject trees from the plant account. The production monitoring Application binds this rule by name.
 
-The file is `deploy/steps/02-nats-account-export.yaml`.
+Save the YAML below as `production-monitoring-export.yaml`.
 
 ## YAML
 
-```yaml title="production-monitoring-export"
+```yaml title="production-monitoring-export.yaml"
 apiVersion: datasance.com/v3
 kind: NatsAccountRule
 metadata:
@@ -62,7 +62,7 @@ Export alone does not deliver messages to **ops-b**. The import rule does that a
 ## Deploy
 
 ```bash
-potctl deploy -f deploy/steps/02-nats-account-export.yaml
+potctl deploy -f production-monitoring-export.yaml
 ```
 
 ## What you should see

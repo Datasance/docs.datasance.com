@@ -12,11 +12,11 @@ Deploy Application `operations-center` on **ops-b**. You can change `agent.name`
 
 alert-dashboard consumes the imported subjects and calls diagnostic-service through the Router. The import rule and the diagnostic `bridgePort` are already in place.
 
-The file is `deploy/steps/06-application-operations-center.yaml`.
+Save the YAML below as `operations-center.yaml`.
 
 ## YAML
 
-```yaml title="operations-center"
+```yaml title="operations-center.yaml"
 apiVersion: datasance.com/v3
 kind: Application
 metadata:
@@ -77,7 +77,7 @@ Replace `<diagnostic-bridge-port>` with the port you copied. The file also has `
 ## Deploy
 
 ```bash
-potctl deploy -f deploy/steps/06-application-operations-center.yaml
+potctl deploy -f operations-center.yaml
 ```
 
 ## What you should see

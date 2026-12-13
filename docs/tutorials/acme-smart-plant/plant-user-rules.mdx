@@ -14,11 +14,11 @@ Deploy the user rules for the plant microservices. The Applications on the later
 - **anomaly-processor** subscribes to telemetry and publishes alerts and journal events.
 - **ops-viewer** subscribes to imported alerts, the journal, and fleet telemetry. It runs later on **ops-b**.
 
-The file is `deploy/steps/01-nats-user-rules.yaml`.
+Save each YAML block below as its own file, with the name shown on the block.
 
 ## YAML
 
-```yaml title="sensor-publisher"
+```yaml title="sensor-publisher.yaml"
 apiVersion: datasance.com/v3
 kind: NatsUserRule
 metadata:
@@ -35,7 +35,7 @@ spec:
     - telemetry.machine.>
 ```
 
-```yaml title="anomaly-processor"
+```yaml title="anomaly-processor.yaml"
 apiVersion: datasance.com/v3
 kind: NatsUserRule
 metadata:
@@ -59,7 +59,7 @@ spec:
 
 `$JS.API.>` lets the detector create JetStream stream `JOURNAL_PRODUCTION`.
 
-```yaml title="ops-viewer"
+```yaml title="ops-viewer.yaml"
 apiVersion: datasance.com/v3
 kind: NatsUserRule
 metadata:
@@ -94,7 +94,9 @@ Use `telemetry.machine.>`. Older demos published `telemetry.temperature`.
 ## Deploy
 
 ```bash
-potctl deploy -f deploy/steps/01-nats-user-rules.yaml
+potctl deploy -f sensor-publisher.yaml
+potctl deploy -f anomaly-processor.yaml
+potctl deploy -f ops-viewer.yaml
 ```
 
 ## What you should see

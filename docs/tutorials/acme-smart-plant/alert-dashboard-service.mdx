@@ -10,11 +10,11 @@ keywords: [tutorial, acme smart plant, alert-dashboard, service, router]
 
 Create `kind: Service` for the dashboard. alert-dashboard is already deployed on **ops-b** and listens on external port **8082**.
 
-The file is `deploy/steps/07-service-alert-dashboard.yaml`.
+Save the YAML below as `alert-dashboard-service.yaml`.
 
 ## YAML
 
-```yaml title="alert-dashboard"
+```yaml title="alert-dashboard-service.yaml"
 apiVersion: datasance.com/v3
 kind: Service
 metadata:
@@ -33,7 +33,7 @@ For a lab browser that cannot use Router DNS, you can also set `ports.external` 
 ## Deploy
 
 ```bash
-potctl deploy -f deploy/steps/07-service-alert-dashboard.yaml
+potctl deploy -f alert-dashboard-service.yaml
 ```
 
 ## What you should see {/* #verify */}

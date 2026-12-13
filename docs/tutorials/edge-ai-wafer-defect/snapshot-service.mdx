@@ -10,11 +10,11 @@ keywords: [tutorial, edge ai, snapshot-service, service, router, gallery]
 
 Publish the gallery through the Router with a `kind: Service`, so you can open it from any node. snapshot-service runs on **ops-b** on port **8083**.
 
-The file is `deploy/steps/14-service-snapshot.yaml`.
+Save the YAML below as `snapshot-service.yaml`.
 
 ## YAML
 
-```yaml title="14-service-snapshot.yaml"
+```yaml title="snapshot-service.yaml"
 apiVersion: datasance.com/v3
 kind: Service
 metadata:
@@ -33,7 +33,7 @@ spec:
 ## Deploy
 
 ```bash
-potctl deploy -f deploy/steps/14-service-snapshot.yaml
+potctl deploy -f snapshot-service.yaml
 ```
 
 ## What you should see

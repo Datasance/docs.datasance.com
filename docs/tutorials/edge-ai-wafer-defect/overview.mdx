@@ -21,7 +21,7 @@ You'll see how PoT puts a model on a node from the model catalog, and how two NA
 
 You need a cluster with NATS turned on, and three Edgelet nodes named **site-a**, **ops-b** and **edge-c**. With other names, change `agent.name` in the files. You can also put everything on one node.
 
-The files come from the [pot-edge-patterns](https://github.com/Datasance/pot-edge-patterns) repository, release 1.3.0. Images are `ghcr.io/datasance/pot-edge-patterns/<service>:1.3.0`, and the model is `ghcr.io/datasance/pot-edge-patterns/models/wafer-defect:1.3.0`. All are public.
+Each step page shows its YAML with a file name. Save the block under that name and deploy it with `potctl deploy -f`. Images are `ghcr.io/datasance/pot-edge-patterns/<service>:1.3.0`, and the model is `ghcr.io/datasance/pot-edge-patterns/models/wafer-defect:1.3.0`. All are public.
 
 ## How it fits together
 
