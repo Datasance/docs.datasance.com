@@ -1,6 +1,6 @@
 ---
 title: Tutorials
-description: End-to-end PoT tutorials for edge AI, factory telemetry over NATS, WebAssembly workloads and a plant data stack.
+description: End-to-end PoT tutorials for edge AI, factory telemetry over NATS, WebAssembly, a plant data stack and site gateways.
 keywords: [tutorials, edge ai, wafer defect, onnx inference server, acme smart plant, nats, router]
 slug: /tutorials
 ---
@@ -18,6 +18,7 @@ Each tutorial deploys a small, realistic system on PoT, step by step. They stand
 | [WebAssembly workloads](/tutorials/webassembly) | Installing WebAssembly shims with potctl, registering runtime classes, and running Spin and Wasmtime apps next to containers | One Linux Edgelet node: **site-a** |
 | [Plant data stack](/tutorials/plant-data-stack) | Running open-source images (OPC UA simulator, Telegraf, InfluxDB, Grafana) with a secret, config maps, volumes and service names | One Edgelet node: **site-a** |
 | [ONNX server from the catalog](/tutorials/onnx-from-catalog) | Adding catalog items for each accelerator, writing a microservice template, and deploying from potctl or the EdgeOps Console | One Edgelet node: **edge-c**, and a model in the catalog |
+| [Reach a node through a site gateway](/tutorials/chained-nodes) | Chaining a node behind an interior Router and a NATS leaf, and publishing a service on the gateway | Two Edgelet nodes: **site-gw** and **line-1** |
 
 If you deploy both, an optional last step links the plant dashboard to the wafer gallery: [Fab gallery link](/tutorials/acme-smart-plant/fab-gallery-link).
 
