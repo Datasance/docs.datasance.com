@@ -4,10 +4,6 @@ description: Deploy sensor-simulator, smart-anomaly-detector, and diagnostic-ser
 keywords: [tutorial, acme smart plant, production-monitoring, sensor-simulator, site-a]
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Production monitoring
 
 ## Goal
@@ -20,10 +16,8 @@ The file is `deploy/steps/03-application-production-monitoring.yaml`.
 
 ## YAML
 
-<FlavorYaml title="production-monitoring">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="production-monitoring"
+apiVersion: datasance.com/v3
 kind: Application
 metadata:
   name: production-monitoring
@@ -34,13 +28,13 @@ spec:
   microservices:
     - name: sensor-simulator
       agent:
-        name: site-a # override for your ECN agent name
+        name: site-a # change to your node name
       images:
         registry: 1
-        amd64: ghcr.io/datasance/pot-edge-patterns/sensor-simulator:1.2.0
-        arm64: ghcr.io/datasance/pot-edge-patterns/sensor-simulator:1.2.0
-        riscv64: ghcr.io/datasance/pot-edge-patterns/sensor-simulator:1.2.0
-        arm: ghcr.io/datasance/pot-edge-patterns/sensor-simulator:1.2.0
+        amd64: ghcr.io/datasance/pot-edge-patterns/sensor-simulator:1.3.0
+        arm64: ghcr.io/datasance/pot-edge-patterns/sensor-simulator:1.3.0
+        riscv64: ghcr.io/datasance/pot-edge-patterns/sensor-simulator:1.3.0
+        arm: ghcr.io/datasance/pot-edge-patterns/sensor-simulator:1.3.0
       natsConfig:
         natsAccess: true
         natsRule: sensor-publisher
@@ -62,13 +56,13 @@ spec:
 
     - name: smart-anomaly-detector
       agent:
-        name: site-a # override for your ECN agent name
+        name: site-a # change to your node name
       images:
         registry: 1
-        amd64: ghcr.io/datasance/pot-edge-patterns/smart-anomaly-detector:1.2.0
-        arm64: ghcr.io/datasance/pot-edge-patterns/smart-anomaly-detector:1.2.0
-        riscv64: ghcr.io/datasance/pot-edge-patterns/smart-anomaly-detector:1.2.0
-        arm: ghcr.io/datasance/pot-edge-patterns/smart-anomaly-detector:1.2.0
+        amd64: ghcr.io/datasance/pot-edge-patterns/smart-anomaly-detector:1.3.0
+        arm64: ghcr.io/datasance/pot-edge-patterns/smart-anomaly-detector:1.3.0
+        riscv64: ghcr.io/datasance/pot-edge-patterns/smart-anomaly-detector:1.3.0
+        arm: ghcr.io/datasance/pot-edge-patterns/smart-anomaly-detector:1.3.0
       natsConfig:
         natsAccess: true
         natsRule: anomaly-processor
@@ -90,13 +84,13 @@ spec:
 
     - name: diagnostic-service
       agent:
-        name: site-a # override for your ECN agent name
+        name: site-a # change to your node name
       images:
         registry: 1
-        amd64: ghcr.io/datasance/pot-edge-patterns/diagnostic-service:1.2.0
-        arm64: ghcr.io/datasance/pot-edge-patterns/diagnostic-service:1.2.0
-        riscv64: ghcr.io/datasance/pot-edge-patterns/diagnostic-service:1.2.0
-        arm: ghcr.io/datasance/pot-edge-patterns/diagnostic-service:1.2.0
+        amd64: ghcr.io/datasance/pot-edge-patterns/diagnostic-service:1.3.0
+        arm64: ghcr.io/datasance/pot-edge-patterns/diagnostic-service:1.3.0
+        riscv64: ghcr.io/datasance/pot-edge-patterns/diagnostic-service:1.3.0
+        arm: ghcr.io/datasance/pot-edge-patterns/diagnostic-service:1.3.0
       natsConfig:
         natsAccess: false
       container:
@@ -108,13 +102,11 @@ spec:
 
 ```
 
-</FlavorYaml>
-
 This creates the **production-monitoring** NATS account tied to the export rule.
 
 ### sensor-simulator
 
-Image `ghcr.io/datasance/pot-edge-patterns/sensor-simulator:1.2.0`. User rule `sensor-publisher`.
+Image `ghcr.io/datasance/pot-edge-patterns/sensor-simulator:1.3.0`. User rule `sensor-publisher`.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
@@ -126,26 +118,32 @@ You can set `REPLAY_SEGMENT` to `fault-high-vibration-m002`, `fault-overheating-
 
 ### smart-anomaly-detector
 
-Image `ghcr.io/datasance/pot-edge-patterns/smart-anomaly-detector:1.2.0`. User rule `anomaly-processor`.
+Image `ghcr.io/datasance/pot-edge-patterns/smart-anomaly-detector:1.3.0`. User rule `anomaly-processor`.
 
 It subscribes to `telemetry.machine.>`, publishes `notify.alerts.>` and `journal.events.>`, and writes stream `JOURNAL_PRODUCTION`.
 
 ### diagnostic-service
 
-Image `ghcr.io/datasance/pot-edge-patterns/diagnostic-service:1.2.0`. `natsAccess` is false. Container port 8080 is published as external port **8081**. The dashboard reaches it later through a Router Service.
+Image `ghcr.io/datasance/pot-edge-patterns/diagnostic-service:1.3.0`. `natsAccess` is false. Container port 8080 is published as external port **8081**. The dashboard reaches it later through a Router Service.
 
 ## Deploy
 
-<CliBlock>{`{{CLI_NAME}} deploy -f deploy/steps/03-application-production-monitoring.yaml`}</CliBlock>
+```bash
+potctl deploy -f deploy/steps/03-application-production-monitoring.yaml
+```
 
 ## What you should see {/* #verify */}
 
-<CliBlock>{`{{CLI_NAME}} get microservices
-{{CLI_NAME}} describe microservice sensor-simulator`}</CliBlock>
+```bash
+potctl get microservices
+potctl describe microservice sensor-simulator
+```
 
 Logs show `machineId` **M001** through **M004** on `telemetry.machine.`.
 
-<CliBlock>{`{{CLI_NAME}} describe microservice smart-anomaly-detector`}</CliBlock>
+```bash
+potctl describe microservice smart-anomaly-detector
+```
 
 `natsAccess` is true and `natsRule` is `anomaly-processor`.
 
@@ -153,7 +151,7 @@ The Controller has created the plant NATS account. Copy its id on the next page 
 
 ## Common mistakes
 
-An image tag other than `:1.2.0`.
+An image tag other than `:1.3.0`.
 
 `agent.name` is `site-a`, but that Edgelet node is not provisioned.
 
@@ -162,5 +160,3 @@ The export rule is missing, so the Application cannot bind `production-monitorin
 ## Next
 
 [Account public key](/tutorials/acme-smart-plant/account-public-key)
-
-<EditPageAdmonition />

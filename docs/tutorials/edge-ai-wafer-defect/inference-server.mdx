@@ -1,0 +1,154 @@
+---
+title: Inference server
+description: Deploy the ONNX inference server on edge-c with the wafer-defect model bound, and export its NATS request subjects to other accounts.
+keywords: [tutorial, edge ai, onnx inference server, nats, account export, model binding]
+---
+
+# Inference server
+
+## Goal
+
+Run the ONNX inference server on **edge-c** with the `wafer-defect` model. Let callers in other applications reach it over NATS.
+
+You deploy three things:
+
+- A **user rule** for the server. It receives requests on `inference.v2.>` and `inference.xfer.>`.
+- An **account rule** that exports those two subjects as a service, so another account can import them.
+- The **application** `inference`, with the server bound to the model.
+
+## User rule
+
+```yaml title="inference-user-rule.yaml"
+apiVersion: datasance.com/v3
+kind: NatsUserRule
+metadata:
+  name: engine-user
+spec:
+  pubAllow:
+    - "inference.metrics.engines.>"
+  subAllow:
+    - "inference.v2.>"
+    - "inference.xfer.>"
+```
+
+## Account rule
+
+This is `deploy/steps/12a-nats-account-inference-export.yaml` in pot-edge-patterns.
+
+```yaml title="inference-export.yaml"
+apiVersion: datasance.com/v3
+kind: NatsAccountRule
+metadata:
+  name: inference-export
+spec:
+  description: Inference server account. Exports the inference subjects as a service.
+  maxConnections: -1
+  maxLeafNodeConnections: -1
+  maxData: -1
+  maxExports: -1
+  maxImports: -1
+  maxMsgPayload: -1
+  maxSubscriptions: -1
+  exportsAllowWildcards: true
+  memStorage: -1
+  diskStorage: -1
+  streams: -1
+  consumer: -1
+  maxAckPending: -1
+  memMaxStreamBytes: -1
+  diskMaxStreamBytes: -1
+  exports:
+    - name: inference-api
+      subject: inference.v2.>
+      type: service
+      response_type: Stream
+      description: Requests and replies, including model infer
+    - name: inference-xfer
+      subject: inference.xfer.>
+      type: service
+      response_type: Stream
+      description: Uploads of large tensors to the server that accepted the request
+```
+
+`response_type: Stream` matters. The server answers every request with a short stream of messages, not a single reply.
+
+## Application
+
+`spec.models` binds `wafer-defect` read-only under `/models`. When you deploy this, the Controller attaches the model to **edge-c**, and Edgelet pulls it from GHCR before the server starts. You don't copy any files.
+
+```yaml title="inference.yaml"
+apiVersion: datasance.com/v3
+kind: Application
+metadata:
+  name: inference
+spec:
+  natsConfig:
+    natsAccess: true
+    natsRule: inference-export
+  microservices:
+    - name: engine
+      agent:
+        name: edge-c
+      images:
+        registry: remote
+        amd64: ghcr.io/datasance/ai-inference-onnx:{{ONNX_VERSION}}-ort{{ONNX_RUNTIME_VERSION}}-cpu
+        arm64: ghcr.io/datasance/ai-inference-onnx:{{ONNX_VERSION}}-ort{{ONNX_RUNTIME_VERSION}}-cpu
+        riscv64: ghcr.io/datasance/ai-inference-onnx:{{ONNX_VERSION}}-ort{{ONNX_RUNTIME_VERSION}}-cpu
+      models:
+        bindPath: /models
+        permissions: ro
+        items:
+          - name: wafer-defect
+      volumes:
+        - hostDestination: engine-cache
+          containerDestination: /var/cache/inference
+          accessMode: rw
+          type: volume
+          scope: private
+      container:
+        isPrivileged: false
+        runAsUser: "10001"
+        runAsGroup: "10001"
+        readOnlyRootFilesystem: true
+        tmpfs:
+          - containerPath: /tmp
+            size: 64
+            mode: "1777"
+        env:
+          - key: AUTH_MODE
+            value: edgelet
+      natsConfig:
+        natsAccess: true
+        natsRule: engine-user
+```
+
+This is the CPU image. For a GPU or NPU node, pick another image and pass the device, as described in [Choose an image and pass a device](/reference/ai-inference-onnx/user-guide/devices/). The full application, with the optional dashboard and REST ports, is in [Bind a model from Edgelet](/reference/ai-inference-onnx/user-guide/edgelet-bind/).
+
+## Deploy
+
+Deploy the rules before the application:
+
+```bash
+potctl deploy -f inference-user-rule.yaml
+potctl deploy -f inference-export.yaml
+potctl deploy -f inference.yaml
+```
+
+## What you should see
+
+```bash
+potctl describe microservice inference/engine
+potctl get nats-accounts
+```
+
+The engine is running on **edge-c**. `get nats-accounts` lists an account for the `inference` application. Copy its public key, the long string that starts with `A`. The vision account step needs it.
+
+## Common mistakes
+
+The account rule is deployed after the application. The application then uses the default account, which exports nothing. Deploy `inference-export.yaml`, then deploy `inference.yaml` again.
+
+The engine stays in a pulling state. **edge-c** can't reach `ghcr.io`, or the model's `registryId` is wrong.
+
+## Next
+
+[Vision user rules](/tutorials/edge-ai-wafer-defect/vision-user-rules)

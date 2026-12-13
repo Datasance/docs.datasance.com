@@ -4,24 +4,18 @@ description: Create the snapshot-service Router bridge so the inspection gallery
 keywords: [tutorial, edge ai, snapshot-service, service, router, gallery]
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Snapshot service
 
 ## Goal
 
-Create `kind: Service` for the gallery. snapshot-service is already deployed on **ops-b** and listens on external port **8083**.
+Publish the gallery through the Router with a `kind: Service`, so you can open it from any node. snapshot-service runs on **ops-b** on port **8083**.
 
 The file is `deploy/steps/14-service-snapshot.yaml`.
 
 ## YAML
 
-<FlavorYaml title="snapshot-service">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="14-service-snapshot.yaml"
+apiVersion: datasance.com/v3
 kind: Service
 metadata:
   name: snapshot-service
@@ -34,17 +28,19 @@ spec:
   defaultBridge: default-router
 ```
 
-</FlavorYaml>
-
 `targetPort` is the Edgelet external port, not container port 8080. Tag **ops-b** with `service.iofog.org/tag: pot-edge-patterns` when that node should open the listener. See [Distribution tags](/learn/network/distribution).
 
 ## Deploy
 
-<CliBlock>{`{{CLI_NAME}} deploy -f deploy/steps/14-service-snapshot.yaml`}</CliBlock>
+```bash
+potctl deploy -f deploy/steps/14-service-snapshot.yaml
+```
 
 ## What you should see
 
-<CliBlock>{`{{CLI_NAME}} describe service snapshot-service`}</CliBlock>
+```bash
+potctl describe service snapshot-service
+```
 
 `resource` is `vision-inspection/snapshot-service`, and `bridgePort` is set. Copy that port. The verify page opens the gallery with it.
 
@@ -61,5 +57,3 @@ The Service is created before the snapshot-service microservice exists.
 ## Next
 
 [Verify](/tutorials/edge-ai-wafer-defect/verify)
-
-<EditPageAdmonition />

@@ -4,26 +4,19 @@ description: Add a Registry row with type oci for ghcr.io so the wafer-defect mo
 keywords: [tutorial, edge ai, registry, oci, ghcr, wafer defect]
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 # OCI registry
 
 ## Goal
 
-Create a Registry row for **ghcr.io** with `type: oci`. The wafer-defect ONNX artifact is an OCI blob. Built-in registry `1` (`docker.io`) cannot pull it.
-
-You need an Edgelet node you will call **edge-c**. You can change `agent.name` later if the node has another name.
+Add **ghcr.io** as a registry with `type: oci`. The wafer-defect model is an OCI artifact on GHCR, and the built-in registry `1` (`docker.io`) can't pull it.
 
 ## YAML
 
-Use a public endpoint when the package is world-readable. Save this as `ghcr-registry.yaml`.
+The model is public, so the registry needs no login.
 
-<FlavorYaml title="ghcr-oci">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="ghcr-registry.yaml"
+apiVersion: datasance.com/v3
 kind: Registry
 metadata:
   name: ghcr-oci
@@ -33,30 +26,27 @@ spec:
   private: false
 ```
 
-</FlavorYaml>
-
 For a private package, set `private: true` and add a robot `username` and `password`. See [Registries](/learn/config/registries).
 
 ## Deploy
 
-<CliBlock>{`{{CLI_NAME}} configure current-namespace <replace-me!>
-✔ Successfully configured current-namespace
+```bash
+potctl deploy -f ghcr-registry.yaml
+potctl get registries
+```
 
-{{CLI_NAME}} deploy -f ghcr-registry.yaml
-{{CLI_NAME}} get registries
-
+```text
 ID  URL                     USERNAME       PRIVATE  TYPE  INSECURE  
 1   docker.io                              false    oci   false     
 2   from_cache                             false    oci   false     
 3   https://huggingface.co                 false    hf    false     
 ...   
-9   ghcr.io                                false    oci   false 
-
-`}</CliBlock>
+9   ghcr.io                                false    oci   false
+```
 
 ## What you should see
 
-A row with `type: oci` and `url: ghcr.io`. Write down the numeric id. The model page uses it as `spec.registryId`.
+A row with `url: ghcr.io` and `type: oci`. Note its id. The next step uses it as `spec.registryId`.
 
 ## Common mistakes
 
@@ -67,5 +57,3 @@ Leaving out `type: oci`. The catalog expects an OCI layout for this model.
 ## Next
 
 [Wafer-defect model](/tutorials/edge-ai-wafer-defect/wafer-defect-model)
-
-<EditPageAdmonition />

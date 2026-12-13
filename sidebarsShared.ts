@@ -219,6 +219,7 @@ export function buildTutorialsSidebarV39(): SidebarItem[] {
       items: [
         {type: 'doc', label: 'OCI registry', id: 'tutorials/edge-ai-wafer-defect/oci-registry'},
         {type: 'doc', label: 'Wafer-defect model', id: 'tutorials/edge-ai-wafer-defect/wafer-defect-model'},
+        {type: 'doc', label: 'Inference server', id: 'tutorials/edge-ai-wafer-defect/inference-server'},
         {type: 'doc', label: 'Vision user rules', id: 'tutorials/edge-ai-wafer-defect/vision-user-rules'},
         {type: 'doc', label: 'Vision account', id: 'tutorials/edge-ai-wafer-defect/vision-account'},
         {type: 'doc', label: 'Vision inspection', id: 'tutorials/edge-ai-wafer-defect/vision-inspection'},
