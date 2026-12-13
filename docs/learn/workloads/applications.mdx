@@ -1,142 +1,92 @@
 ---
 title: Applications
-description: kind Application groups microservices, holds NATS account policy, and can instantiate an application template.
-keywords: [application, yaml, nats, template, deploy, microservice, v3.9]
+description: What an application is, the ways to fill it with microservices, how updates behave, and where NATS access is decided.
+keywords: [application, yaml, nats, template, deploy, microservice]
 slug: /learn/workloads/applications
 ---
 
-import Link from '@docusaurus/Link';
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import CliName from '@site/src/components/flavor/CliName';
-import { CLI_DOCS_DIR, CLI_NAME } from '@site/src/config/distribution';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Applications
 
-An **application** is a named group of microservices on the Controller. It is the unit you start and stop together. NATS account policy lives on the application. The application can also instantiate an [application template](/learn/workloads/application-templates).
+An application is a named group of microservices. You start, stop and delete it as one unit, and it decides whether its microservices may use the NATS message bus. Every microservice you create belongs to exactly one application.
 
-Every user microservice belongs to exactly one application name. System workloads use `system-<agentName>` applications the Controller creates. Inspect those with `get system-applications` and `get system-microservices`. See [Networking](/learn/edgelet-nodes/networking). You do not deploy them as user `kind: Application` documents.
+Every field is in the [Application reference](/reference/yaml/application).
 
-Field tables are on [Application fields](/reference/yaml/application).
-
-## When to use it
+## Ways to fill an application
 
 | Approach | Use it when |
-| -------- | ----------- |
-| `spec.microservices` on the application | The app is small and one file should create the group and its services. |
-| Application plus separate `kind: Microservice` documents | Each service has its own lifecycle. CLI names stay `application/microservice`. |
-| `spec.template` | The same layout is deployed many times from an [application template](/learn/workloads/application-templates). |
-| Microservice only | The application already exists and you are adding a service. |
+| --- | --- |
+| List the microservices under `spec.microservices` | The application is small, and one file should create it with everything in it |
+| Create the application, then each microservice as its own `kind: Microservice` | Each microservice changes on its own schedule |
+| Point `spec.template` at an [application template](/learn/workloads/application-templates) | You deploy the same layout many times, with different values |
 
-A standalone microservice still needs `spec.application`, or a `metadata.name` that already contains `/`.
+You can combine them. An application made from a template can still list extra microservices.
 
-## What `deploy -f` does
+## An example
 
-<CliBlock>{`{{CLI_NAME}} deploy -f application.yaml -n my-ecn`}</CliBlock>
+This file creates application `hello` with one web server on node `edge-1`, published on port 8080 of the node:
 
-<Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_deploy`}>deploy</Link> parses the spec, looks up the application by name, then creates or updates it. After create or update, the Controller starts the application.
-
-Inline `spec.microservices` travel with the application document. A separate `kind: Microservice` in the same file is deployed on the microservice path.
-
-Deploy the same `metadata.name` again to update. An update does not delete microservices that you removed from `spec.microservices`. Check `get microservices` and `describe` after the deploy.
-
-## NATS at application and microservice level {/* #nats-at-application-and-microservice-level */}
-
-`natsAccess` and `natsRule` sit under `natsConfig`. A top-level `natsAccess` is rejected.
-
-Set `spec.natsConfig.natsAccess: true` on the application before any microservice in that application sets `natsConfig.natsAccess: true`. Omit `natsRule` and the Controller uses the `default-account` account rule. A named rule must already exist. See [NATS account rules](/learn/message-bus/account-rules).
-
-What the Controller does after the flag is on (account JWT, resolver, microservice users) is [NATS access](/learn/workloads/nats-access). Per-service users are on the same pages and under [Microservice fields](/reference/yaml/microservice).
-
-## Examples
-
-### From a template
-
-The template `edge-app-template` is on [Application templates](/learn/workloads/application-templates). This file only supplies the name and the variable values.
-
-<FlavorYaml title="from-template.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="hello.yaml"
+apiVersion: datasance.com/v3
 kind: Application
 metadata:
-  name: shop
-  namespace: my-ecn
-spec:
-  template:
-    name: edge-app-template
-    variables:
-      - key: agent-name
-        value: edge-01
-      - key: external-port
-        value: 9090
-      - key: application-name
-        value: shop
-  natsConfig:
-    natsAccess: false
-```
-
-</FlavorYaml>
-
-You can still add `microservices` for services that are not in the template.
-
-### Inline microservices
-
-One file creates the application and a WASM service on Edgelet node `edge-01`. The runtime handler `spin` must already be available on that node. See [Runtime classes](/learn/config/runtime-classes).
-
-<FlavorYaml title="wasm-inline-microservices.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
-kind: Application
-metadata:
-  name: wasm
-  namespace: my-ecn
+  name: hello
 spec:
   microservices:
-    - name: wasm
+    - name: web
       agent:
-        name: edge-01
+        name: edge-1
       images:
         registry: remote
-        amd64: ghcr.io/spinframework/containerd-shim-spin/examples/spin-rust-hello:v0.22.0
-        arm64: ghcr.io/spinframework/containerd-shim-spin/examples/spin-rust-hello:v0.22.0
+        amd64: nginx:1.27-alpine
+        arm64: nginx:1.27-alpine
       container:
-        hostNetworkMode: false
-        isPrivileged: false
-        platform: wasi/wasm
-        runtime: spin
         ports:
           - internal: 80
             external: 8080
             protocol: tcp
-        commands:
-          - "/"
 ```
 
-</FlavorYaml>
+Each entry under `microservices` takes the same fields as a [`Microservice`](/learn/workloads/microservices).
 
-Each inline entry uses the same fields as [Microservice fields](/reference/yaml/microservice).
+## Deploy and update
+
+```bash
+potctl deploy -f hello.yaml -n prod
+```
+
+potctl looks the application up by name, creates it or updates it, and the Controller starts it.
+
+Deploying the same name again updates the application. An update doesn't delete microservices you removed from `spec.microservices`. Delete those yourself with `potctl delete microservice`, and check the result with `potctl get microservices`.
+
+## NATS access {/* #nats-at-application-and-microservice-level */}
+
+An application keeps its microservices off the message bus until you allow it:
+
+```yaml
+spec:
+  natsConfig:
+    natsAccess: true
+    natsRule: orders-account
+```
+
+`natsAccess: true` gives the application its own NATS account. `natsRule` names the [NATS account rule](/learn/message-bus/account-rules) that sets the account's limits. Without it, the Controller uses the `default-account` rule. Then each microservice that should connect sets its own `natsConfig.natsAccess: true`.
+
+The flag lives under `natsConfig`. A `natsAccess` directly under `spec` is rejected. [NATS access](/learn/workloads/nats-access) explains what the Controller builds when you turn it on.
 
 ## Commands
 
-<CliBlock>{`{{CLI_NAME}} get applications -n my-ecn
-{{CLI_NAME}} describe application myapp -n my-ecn
-{{CLI_NAME}} start application myapp -n my-ecn
-{{CLI_NAME}} stop application myapp -n my-ecn
-{{CLI_NAME}} delete application myapp -n my-ecn`}</CliBlock>
+```bash
+potctl get applications -n prod
+potctl describe application hello -n prod
+potctl stop application hello -n prod
+potctl start application hello -n prod
+potctl delete application hello -n prod
+```
 
-Deleting an application removes its microservices. `delete application` does not remove system applications.
+Deleting an application deletes its microservices. System applications can't be deleted this way.
 
-Running apps are in [EdgeOps Console → Workloads](/get-started/edgeops-console/workloads). Container logs and shells are on [Logs and exec](/guides/operate/workload-logs-and-exec).
+## Next steps
 
-## Related
-
-- [Application fields](/reference/yaml/application)
-- [Microservices](/learn/workloads/microservices)
-- [Application templates](/learn/workloads/application-templates)
-- [NATS access](/learn/workloads/nats-access)
-- [Applications and microservices](/guides/workloads/applications)
-
-<EditPageAdmonition />
+- [Microservices](/learn/workloads/microservices) for what one microservice can set.
+- [Application templates](/learn/workloads/application-templates) to deploy the same layout many times.
+- [Deploy an application](/guides/workloads/applications), step by step.

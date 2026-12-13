@@ -1,132 +1,146 @@
 ---
 title: Microservices
-description: kind Microservice is one container on one Edgelet node. Naming, deploy, bridge DNS, and model and knowledge binds.
-keywords: [microservice, yaml, deploy, bridge dns, models, knowledge, supplemental groups, edgelet node, v3.9]
+description: What a microservice is, how it is named and deployed, how updates and moves work, and how it reaches models, devices and other microservices.
+keywords: [microservice, yaml, deploy, bridge dns, models, knowledge, supplemental groups, wasm, edgelet node]
 slug: /learn/workloads/microservices
 ---
 
-import Link from '@docusaurus/Link';
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import CliName from '@site/src/components/flavor/CliName';
-import { CLI_DOCS_DIR, CLI_NAME } from '@site/src/config/distribution';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Microservices
 
-A **microservice** is one container, or one WASM module, on one Edgelet node. It has an image, ports, environment, and optional fleet model and knowledge mounts. It belongs to one application.
+A microservice is one container, or one WebAssembly module, running on one Edgelet node. It has images, ports, environment variables and mounts, and it belongs to one [application](/learn/workloads/applications). The Controller tells the node to pull, create and watch it, and the node keeps it running when the network drops.
 
-The YAML field `spec.agent.name` is the Edgelet node name. The node kind in YAML is `Agent`.
+Every field is in the [Microservice reference](/reference/yaml/microservice). potctl rejects unknown fields in this kind, so a typo fails the deploy instead of being ignored.
 
-Field tables, including volume mappings, environment, and `extraHosts`, are on [Microservice fields](/reference/yaml/microservice). <CliName /> unmarshals this kind strictly. Unknown keys fail at deploy.
+## Name and node
 
-## Where it runs
+A microservice is named `application/microservice`. You can write it two ways:
 
-The container shape follows the target node's `containerEngine`. See [Container engines](/reference/edgelet/container-engine).
+| In the file | Result |
+| --- | --- |
+| `metadata.name: api` and `spec.application: shop` | `shop/api` |
+| `metadata.name: shop/api` | `shop/api` |
 
-| `containerEngine` | What runs |
-| ----------------- | --------- |
-| `edgelet` | One container on Edgelet's built-in engine. |
-| `docker` or `podman` | The same microservice as one container on that engine. |
+`spec.agent.name` is the Edgelet node it runs on. The node's container engine decides how it runs: Edgelet's built-in engine, or Docker or Podman when the node uses those. See [Container engines](/reference/edgelet/container-engine). Resource limits and network roles belong to the node, not the microservice.
 
-The Controller schedules pull, create, and health checks on that node.
+## A minimal file
 
-## When to use it
-
-Deploy `kind: Microservice` when the application already exists, or when you want a separate document from `kind: Application`. Put the service inline under `spec.microservices` when one application file should carry the whole group. See [Applications](/learn/workloads/applications).
-
-Use `spec.template` when the container shape comes from a [microservice template](/learn/workloads/microservice-templates).
-
-User deploy cannot create system microservices. Updates to those use the system microservice API. See [Logs and exec](/guides/operate/workload-logs-and-exec).
-
-## Name
-
-| Source | Result |
-| ------ | ------ |
-| `metadata.name: api` and `spec.application: myapp` | `myapp/api` |
-| `metadata.name: myapp/api` | Application `myapp`, microservice `api` |
-
-`describe`, `logs`, `exec`, and `delete` use `application/microservice`.
-
-## What `deploy -f` does
-
-<CliBlock>{`{{CLI_NAME}} deploy -f microservice.yaml -n my-ecn`}</CliBlock>
-
-<Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_deploy`}>deploy</Link> without patch flags calls the full microservice deploy. The Controller creates the service or updates it when that name already exists in the application. It decides whether the container is rebuilt. Set `spec.rebuild: true` when you need a rebuild on that deploy.
-
-| Mode | CLI | Requirement |
-| ---- | --- | ----------- |
-| Full deploy | `deploy -f` | Normal create or update. |
-| Models only | `--patch-model` | Microservice-only file, and `spec.models` is required. |
-| Knowledge only | `--patch-knowledge` | Microservice-only file, and `spec.knowledge` is required. |
-| Both flags | both on one command | Models are patched first, then knowledge. |
-
-Patch flags fail when the file contains any kind other than `Microservice`.
-
-Before the first deploy:
-
-1. The application exists, or it is earlier in the same file.
-2. The Edgelet node exists, and its architecture matches the images.
-3. Registry, catalog item, model, and knowledge objects already exist when the microservice names them.
-
-## Update, move, and rename
-
-Re-deploy the same file to change the image, container, node, or template. Export first when you are editing a live service:
-
-<CliBlock>{`{{CLI_NAME}} describe microservice myapp/api -o msvc.yaml -n my-ecn`}</CliBlock>
-
-Describe output includes read-only status. Remove `status`, `uuid`, and `created` before you deploy that file again.
-
-<CliBlock>{`{{CLI_NAME}} rebuild microservice myapp/api -n my-ecn
-{{CLI_NAME}} start microservice myapp/api -n my-ecn
-{{CLI_NAME}} stop microservice myapp/api -n my-ecn
-{{CLI_NAME}} delete microservice myapp/api -n my-ecn`}</CliBlock>
-
-Move a microservice to another Edgelet node in the same namespace:
-
-<CliBlock>{`{{CLI_NAME}} move microservice api edge-02 -n my-ecn`}</CliBlock>
-
-The `rename` subcommand is gone. To change the `application/microservice` name, export the YAML, deploy it under the new name, then delete the old microservice.
-
-A model-only patch file:
-
-<FlavorYaml title="patch-models.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="api.yaml"
+apiVersion: datasance.com/v3
 kind: Microservice
 metadata:
-  name: inference
-  namespace: my-ecn
+  name: api
 spec:
-  application: myapp
+  application: shop
   agent:
-    name: edge-01
+    name: edge-1
+  images:
+    registry: remote
+    amd64: ghcr.io/example/api:1.0.0
+    arm64: ghcr.io/example/api:1.0.0
+  container:
+    ports:
+      - internal: 8080
+        external: 8080
+        protocol: tcp
+```
+
+`images` lists one image per CPU architecture, and the node pulls the one that matches it. Instead of images you can name a [catalog item](/learn/config/catalog-microservices) with `catalogId`, or build the microservice from a [microservice template](/learn/workloads/microservice-templates) with `spec.template`.
+
+Before you deploy it, the application and the node must exist, and so must any registry, catalog item, model or knowledge it names.
+
+## Deploy and update
+
+```bash
+potctl deploy -f api.yaml -n prod
+```
+
+Deploying the same name again updates the microservice. The Controller decides whether the change needs a new container. Set `spec.rebuild: true` to force one.
+
+To edit a running microservice, export it first, edit the file and deploy it again. Remove `status`, `uuid` and `created` from the exported file: they are read-only.
+
+```bash
+potctl describe microservice shop/api -o api.yaml -n prod
+```
+
+Other commands:
+
+```bash
+potctl stop microservice shop/api -n prod
+potctl start microservice shop/api -n prod
+potctl rebuild microservice shop/api -n prod
+potctl move microservice api edge-2 -n prod
+potctl delete microservice shop/api -n prod
+```
+
+`move` puts the microservice on another node in the same namespace. There is no rename: deploy the file under the new name, then delete the old one.
+
+## Reach other microservices {/* #bridge-dns */}
+
+Microservices on the same node can reach each other by name, as long as they use the node's bridge network, which is the default (`container.hostNetworkMode: false`). For microservice `worker` in application `shop`:
+
+| Form | Name |
+| --- | --- |
+| Short name | `shop.worker` |
+| Full name | `shop.worker.svc.bridge.local` |
+
+The node's Router, NATS server and Edgelet API have reserved names on the same bridge: `router.default.svc.bridge.local`, `nats.default.svc.bridge.local` and `edgelet.default.svc.bridge.local`. Containers on the host network don't get these names. The DNS details are in the Edgelet reference: [DNS](/reference/edgelet/dns).
+
+To reach a microservice on another node, create a [service](/learn/network/services).
+
+## Use AI models and knowledge {/* #fleet-models-knowledge-and-runtime-classes */}
+
+A microservice can mount models and knowledge bundles from the fleet catalogs. You name them under `spec.models` and `spec.knowledge`, with the path to mount them at and whether the microservice may write to them:
+
+```yaml
+spec:
   models:
     bindPath: /models
     permissions: ro
     items:
-      - name: smollm2-135m
-      - name: org-llm
+      - name: defect-detector
 ```
 
-</FlavorYaml>
+Attach the model to the node first, so the node downloads it before the microservice needs it, then check the node's status:
 
-<CliBlock>{`{{CLI_NAME}} deploy -f patch-models.yaml --patch-model -n my-ecn`}</CliBlock>
+```bash
+potctl attach model defect-detector edge-1 -n prod
+potctl describe agent edge-1 -n prod
+```
 
-Catalog item changes may or may not rebuild the container. The Controller decides.
+To change only the models or knowledge of a running microservice, deploy a file that holds just that `Microservice` with `--patch-model` or `--patch-knowledge`. potctl patches models first, then knowledge. See the [model catalog](/learn/config/ai-model-catalog) and [knowledge catalog](/learn/config/ai-knowledge-catalog).
 
-Node limits, the engine URL, and NATS leaf settings belong on `Agent` or `AgentConfig`. On a microservice, `agent` is the name only.
+## Run WebAssembly {/* #v39-container-models-and-knowledge */}
 
-## Supplemental groups {/* #supplemental-groups */}
+A microservice can run a WebAssembly module instead of a container. Set `container.platform: wasi/wasm`, and set `container.runtime` to a runtime handler that you attached to the node as a [runtime class](/learn/config/runtime-classes):
 
-`container.supplementalGroups` lists extra host group IDs. `runAsGroup` stays the primary GID. A non-root process can join the group that owns a device node without `isPrivileged: true`.
+```yaml title="wasm.yaml"
+apiVersion: datasance.com/v3
+kind: Application
+metadata:
+  name: wasm
+spec:
+  microservices:
+    - name: hello
+      agent:
+        name: edge-1
+      images:
+        registry: remote
+        amd64: ghcr.io/spinframework/containerd-shim-spin/examples/spin-rust-hello:v0.22.0
+        arm64: ghcr.io/spinframework/containerd-shim-spin/examples/spin-rust-hello:v0.22.0
+      container:
+        platform: wasi/wasm
+        runtime: spin
+        commands:
+          - "/"
+        ports:
+          - internal: 80
+            external: 8080
+            protocol: tcp
+```
 
-The list holds at most 16 unique whole numbers from 0 through 4294967295. Names, duplicates, negatives, and non-integers are rejected. The Controller stores the ids sorted ascending.
+## Use a device without privileged mode {/* #supplemental-groups */}
 
-On an update, leave the key out to keep the stored list. Set `[]` to clear it. `describe` prints the key, including an empty list, so the next apply matches the Controller. A changed list recreates that container.
-
-<FlavorYaml title="device-group.yaml">
+A process that doesn't run as root can still use a device, such as a camera or a serial port, if it belongs to the group that owns the device file. Add that group with `container.supplementalGroups`, and leave `isPrivileged` off:
 
 ```yaml
 container:
@@ -136,133 +150,10 @@ container:
     - 44
 ```
 
-</FlavorYaml>
+`runAsGroup` stays the primary group. The list takes up to 16 numeric group IDs. On an update, leave the key out to keep the stored list, or set `[]` to clear it. Changing the list recreates the container. The EdgeOps Console shows the list as Supplemental Groups on the microservice's detail panel.
 
-The field table is on [Microservice fields](/reference/yaml/microservice#supplemental-groups). EdgeOps Console **v1.1.2** edits this list in the microservice YAML tab and shows **Supplemental Groups** on the detail panel, separate from **Run As Group**.
+## Next steps
 
-## Bridge DNS {/* #bridge-dns */}
-
-Two microservices on the **same** Edgelet node can reach each other by name when they use the bridge (`container.hostNetworkMode: false`). Host-network containers do not get these names.
-
-The default zone is `svc.bridge.local`.
-
-For application `myapp` and microservice `worker`:
-
-| Form | Name |
-| ---- | ---- |
-| Short name on the bridge | `myapp.worker` |
-| FQDN | `myapp.worker.svc.bridge.local` |
-
-Reserved names on that same bridge are `router.default.svc.bridge.local`, `nats.default.svc.bridge.local`, and `edgelet.default.svc.bridge.local`.
-
-The engine, the resolver, Docker and Podman aliases, and `extraHosts` are documented on [DNS](/reference/edgelet/dns).
-
-## Models, knowledge, and runtime classes {/* #fleet-models-knowledge-and-runtime-classes */}
-
-`spec.models` and `spec.knowledge` bind fleet catalog rows into the container. `container.runtime` selects a runtime handler. The field shapes are on [Microservice fields](/reference/yaml/microservice). Catalog rows are [AI Model Catalog](/learn/config/ai-model-catalog), [AI Knowledge Catalog](/learn/config/ai-knowledge-catalog), and [Runtime classes](/learn/config/runtime-classes).
-
-### `spec.models` and `spec.knowledge` {/* #specmodels-and-specknowledge */}
-
-Each item names a catalog row. `bindPath` is the mount inside the container. `permissions` is `ro` or `rw`.
-
-### Container models and knowledge {/* #v39-container-models-and-knowledge */}
-
-`container.runtime` is the handler name from a runtime class attached to the Edgelet node. `container.platform` is the OCI platform, such as `wasi/wasm`.
-
-Attach the blobs to the Edgelet node before the microservice expects them:
-
-<CliBlock>{`{{CLI_NAME}} attach model MODEL_NAME AGENT_NAME -n my-ecn
-{{CLI_NAME}} attach knowledge KNOWLEDGE_NAME AGENT_NAME -n my-ecn
-{{CLI_NAME}} attach runtimeclass RUNTIME_CLASS AGENT_NAME -n my-ecn`}</CliBlock>
-
-Confirm `modelStatus`, `activeModels`, `knowledgeStatus`, `activeKnowledge`, and runtime class status with `describe agent`.
-
-## Examples
-
-### Minimal service
-
-Application `myapp` must already exist, or sit above this document in the same file. Edgelet node `edge-01` must already be registered.
-
-<FlavorYaml title="minimal.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
-kind: Microservice
-metadata:
-  name: api
-  namespace: my-ecn
-spec:
-  application: myapp
-  agent:
-    name: edge-01
-  images:
-    registry: remote
-    amd64: {{REGISTRY}}/example/api:1.0.0
-    arm64: {{REGISTRY}}/example/api:1.0.0
-  container:
-    ports:
-      - internal: 8080
-        external: 8080
-        protocol: tcp
-  config: {}
-  natsConfig:
-    natsAccess: false
-```
-
-</FlavorYaml>
-
-### Template, model, and runtime
-
-The template `inference-ms` is on [Microservice templates](/learn/workloads/microservice-templates). The model `smollm2-135m` is a fleet catalog row attached to `edge-01`. `container.runtime: spin` needs that handler on the node.
-
-<FlavorYaml title="template-and-models.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
-kind: Microservice
-metadata:
-  name: inference
-  namespace: my-ecn
-spec:
-  application: myapp
-  template:
-    name: inference-ms
-    variables:
-      - key: agent-name
-        value: edge-01
-      - key: model1
-        value: smollm2-135m
-  agent:
-    name: edge-01
-  models:
-    bindPath: /models
-    permissions: ro
-    items:
-      - name: smollm2-135m
-  images:
-    registry: remote
-    amd64: {{REGISTRY}}/inference:1.0.0
-  container:
-    runtime: spin
-    platform: wasi/wasm
-    ports:
-      - internal: 8080
-        external: 8080
-        protocol: tcp
-```
-
-</FlavorYaml>
-
-## Console
-
-Running microservices are in [EdgeOps Console → Workloads](/get-started/edgeops-console/workloads). Logs and shells are on [Logs and exec](/guides/operate/workload-logs-and-exec). Node daemon logs stay on [Node logs and exec](/guides/operate/node-logs-and-exec).
-
-## Related
-
-- [Microservice fields](/reference/yaml/microservice)
-- [Applications](/learn/workloads/applications)
-- [NATS access](/learn/workloads/nats-access)
-- [DNS](/reference/edgelet/dns)
-- [Applications and microservices](/guides/workloads/applications)
-
-<EditPageAdmonition />
+- [NATS access](/learn/workloads/nats-access) to let the microservice use the message bus.
+- [Logs and exec](/guides/operate/workload-logs-and-exec) to look inside it.
+- [Microservice fields](/reference/yaml/microservice) for every setting.

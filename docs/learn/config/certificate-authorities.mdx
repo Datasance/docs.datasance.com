@@ -4,13 +4,6 @@ description: kind CertificateAuthority is namespace PKI. It signs leaf certifica
 keywords: [certificate authority, pki, self-signed, ca, tls, namespace]
 ---
 
-import Link from '@docusaurus/Link';
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import CliName from '@site/src/components/flavor/CliName';
-import { CLI_DOCS_DIR, CLI_NAME } from '@site/src/config/distribution';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Certificate authorities
 
 A **certificate authority** registers a CA in the namespace PKI catalog. Leaf [certificates](/learn/config/certificates) are signed by that CA, or a leaf can set `ca.type: self-signed` on itself.
@@ -33,14 +26,14 @@ There is no update. If the name exists, deploy fails. Delete the CA and create i
 
 ## What deploy does
 
-<CliBlock>{`{{CLI_NAME}} deploy -f ca.yaml -n my-ecn`}</CliBlock>
+```bash
+potctl deploy -f ca.yaml -n my-ecn
+```
 
 Deploy calls create. The API name comes from `metadata.name`.
 
-<FlavorYaml title="ca.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="ca.yaml"
+apiVersion: datasance.com/v3
 kind: CertificateAuthority
 metadata:
   name: ecn-root-ca
@@ -51,8 +44,6 @@ spec:
   expiration: 3650
 ```
 
-</FlavorYaml>
-
 Bring-your-own PEM: Secret (`type: tls`, base64 `data`), then CertificateAuthority (`type: direct`), then a leaf Certificate.
 
 ## How a leaf uses it
@@ -61,11 +52,13 @@ A microservice does not name the CA. A leaf `kind: Certificate` sets `ca.type: d
 
 ## CLI
 
-<CliBlock>{`{{CLI_NAME}} get certificates -n my-ecn
-{{CLI_NAME}} describe certificate ecn-root-ca -n my-ecn
-{{CLI_NAME}} delete certificate ecn-root-ca -n my-ecn`}</CliBlock>
+```bash
+potctl get certificates -n my-ecn
+potctl describe certificate ecn-root-ca -n my-ecn
+potctl delete certificate ecn-root-ca -n my-ecn
+```
 
-There is no separate certificate-authority subcommand. <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_describe_certificate`}>describe certificate</Link> prints the CA as `kind: CertificateAuthority`, including the private key. <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_delete_certificate`}>delete certificate</Link> detects a CA and prompts before delete. There is no `attach`.
+There is no separate certificate-authority subcommand. [`potctl describe certificate`](/reference/cli/potctl/potctl_describe_certificate) prints the CA as `kind: CertificateAuthority`, including the private key. [`potctl delete certificate`](/reference/cli/potctl/potctl_delete_certificate) detects a CA and prompts before delete. There is no `attach`.
 
 ## Console
 
@@ -77,5 +70,3 @@ There is no separate certificate-authority subcommand. <Link to={`/${CLI_DOCS_DI
 - [Secrets](/learn/config/secrets)
 - [Securing the cluster](/learn/security/securing-cluster)
 - [Configuration](/learn/config)
-
-<EditPageAdmonition />

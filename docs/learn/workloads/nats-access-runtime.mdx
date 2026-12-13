@@ -1,12 +1,9 @@
 ---
 title: NATS runtime
 description: Signing chain, credential mount, NATS_CREDS_PATH, NATS_SERVER_URL, and resolver bundles after natsAccess is enabled.
-keywords: [nats, credentials, jwt, resolver, volume mount, nats server url, v3.9]
+keywords: [nats, credentials, jwt, resolver, volume mount, nats server url]
 slug: /learn/workloads/nats-access-runtime
 ---
-
-import CliName from '@site/src/components/flavor/CliName';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 # NATS runtime
 
@@ -28,7 +25,7 @@ A creds file is the user JWT plus the user seed. The secret data key is `{accoun
 
 When no rule name is set, the application uses `default-account` and the microservice uses `default-user`.
 
-Inspect accounts with <CliName /> `get nats-accounts` and `describe nats-account APP`.
+Inspect accounts with potctl `get nats-accounts` and `describe nats-account APP`.
 
 ## What the microservice receives
 
@@ -87,5 +84,3 @@ After an account JWT changes, the Controller enqueues NATS reconcile and refresh
 NATS rereads the resolver directory on its configured interval. User creds are not in the bundle. They are only on the workload, via the secret mount.
 
 How NATS servers and leaves are provisioned is on [NATS fabric](/learn/edgelet-nodes/nats-fabric) and [Networking](/learn/edgelet-nodes/networking).
-
-<EditPageAdmonition />
