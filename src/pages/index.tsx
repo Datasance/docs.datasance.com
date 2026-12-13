@@ -16,7 +16,8 @@ function HomepageHeader(): React.JSX.Element {
   const fields = siteConfig.customFields as SiteCustomFields;
 
   return (
-    <header className={styles.hero}>
+    // A section, not a header: the page already has the site header as its banner landmark.
+    <section className={styles.hero}>
       <div className={styles.heroInner}>
         <p className="ds-label-sm">Documentation</p>
         <h1 className={styles.heroTitle}>{fields.productName} documentation</h1>
@@ -30,7 +31,7 @@ function HomepageHeader(): React.JSX.Element {
           </Link>
         </div>
       </div>
-    </header>
+    </section>
   );
 }
 
@@ -40,8 +41,8 @@ export default function Home(): React.JSX.Element {
 
   return (
     <Layout title={`${fields.productName} documentation`} description={fields.siteTagline}>
-      <HomepageHeader />
       <main>
+        <HomepageHeader />
         <HomepageFeatures />
       </main>
     </Layout>

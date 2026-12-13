@@ -9,10 +9,10 @@ export type ApiDocPair = {
 
 export const API_DOC_PAIRS: Record<ApiDocVersionKey, ApiDocPair> = {
   current: {
-    controllerRoute: '/api/v3.9.0/controller',
-    edgeletRoute: '/api/v1.1.0/edgelet',
-    controllerLabel: 'Controller API (v3.9.0)',
-    edgeletLabel: 'Edgelet API (v1.1.0)',
+    controllerRoute: '/api/controller',
+    edgeletRoute: '/api/edgelet',
+    controllerLabel: 'Controller API',
+    edgeletLabel: 'Edgelet API',
   },
   'v3.8.0': {
     // Frozen archive pages (D8.1b): load them from the server, not the app router.

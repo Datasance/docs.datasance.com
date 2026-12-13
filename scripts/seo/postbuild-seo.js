@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Post-build SEO: split sitemap (current vs legacy), generate llms.txt and llms-full.txt.
+ * Post-build SEO: split sitemap (current vs legacy), generate llms.txt and llms-full.txt,
+ * and write a Markdown copy of every docs page next to it (<page>.md, decision D10).
  */
 
 const fs = require('fs');
@@ -13,6 +14,7 @@ const {
   PRODUCT_NAME,
   docLink,
   loadDocContent,
+  mdxToPlainMarkdown,
 } = require('./doc-utils');
 
 function sitePath(pathname) {
@@ -117,14 +119,14 @@ function getLlmsSections() {
         {
           docId: '__url__',
           title: 'Controller API',
-          note: 'Interactive Controller API docs (v3.9.0).',
-          url: sitePath('/api/v3.9.0/controller'),
+          note: 'Interactive Controller API docs (OpenAPI).',
+          url: sitePath('/api/controller'),
         },
         {
           docId: '__url__',
           title: 'Edgelet API',
-          note: 'Interactive Edgelet API docs (v1.1.0).',
-          url: sitePath('/api/v1.1.0/edgelet'),
+          note: 'Interactive Edgelet API docs (OpenAPI).',
+          url: sitePath('/api/edgelet'),
         },
       ],
     },
@@ -185,19 +187,18 @@ function splitSitemap() {
     path.join(BUILD_DIR, 'sitemap-current.xml'),
     sitemapItemsToXml(current),
   );
-  fs.writeFileSync(
-    path.join(BUILD_DIR, 'sitemap-legacy.xml'),
-    sitemapItemsToXml(legacy),
-  );
+  // Archived versions are noindex (scripts/archive), so the legacy sitemap is usually empty:
+  // write it, and list it in the index, only when it has URLs.
   const sitemapPrefix = DOCS_BASE_PATH.replace(/\/$/, '') || '';
-  fs.writeFileSync(
-    SITEMAP_PATH,
-    sitemapIndexXml(SITE_URL, [
-      `${sitemapPrefix}/sitemap-current.xml`,
-      `${sitemapPrefix}/sitemap-legacy.xml`,
-    ]),
-  );
-
+  const sitemaps = [`${sitemapPrefix}/sitemap-current.xml`];
+  const legacyPath = path.join(BUILD_DIR, 'sitemap-legacy.xml');
+  if (legacy.length) {
+    fs.writeFileSync(legacyPath, sitemapItemsToXml(legacy));
+    sitemaps.push(`${sitemapPrefix}/sitemap-legacy.xml`);
+  } else if (fs.existsSync(legacyPath)) {
+    fs.unlinkSync(legacyPath);
+  }
+  fs.writeFileSync(SITEMAP_PATH, sitemapIndexXml(SITE_URL, sitemaps));
   console.log(
     `postbuild-seo: sitemap split - current=${current.length}, legacy=${legacy.length}`,
   );
@@ -232,6 +233,9 @@ function generateLlmsTxt() {
     'The web UI is EdgeOps Console, embedded in the Controller image. Authentication defaults to embedded OIDC.',
     '',
     `Full corpus: [llms-full.txt](${sitePath('/llms-full.txt')}).`,
+    '',
+    'Every docs page also has a Markdown copy: add `.md` to its URL, for example',
+    `${sitePath('/get-started/welcome.md')}.`,
     '',
   ];
 
@@ -279,10 +283,48 @@ function generateLlmsFullTxt() {
   console.log(`postbuild-seo: wrote llms-full.txt (${output.length} bytes)`);
 }
 
+/**
+ * Docs metadata written by the docs plugin during the build: one JSON file per page, with
+ * its source file and its permalink. Every docs page, the generated reference included.
+ */
+function listBuiltDocs() {
+  const dir = path.resolve(__dirname, '..', '..', '.docusaurus', 'docusaurus-plugin-content-docs', 'default');
+  if (!fs.existsSync(dir)) {
+    throw new Error(`Missing ${dir}. Run docusaurus build first.`);
+  }
+  return fs
+    .readdirSync(dir)
+    .filter((name) => name.startsWith('site-docs-') && name.endsWith('.json'))
+    .map((name) => JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')))
+    .filter((doc) => doc.permalink && doc.source && doc.source.startsWith('@site/'));
+}
+
+/** <page>.md beside each page: /learn/network -> build/learn/network.md, / -> build/index.md. */
+function writeMarkdownCopies() {
+  let count = 0;
+  for (const doc of listBuiltDocs()) {
+    const sourcePath = path.resolve(__dirname, '..', '..', doc.source.replace(/^@site\//, ''));
+    if (!fs.existsSync(sourcePath)) {
+      throw new Error(`Missing source for ${doc.permalink}: ${doc.source}`);
+    }
+    const permalink = doc.permalink.replace(/\/$/, '') || '/index';
+    const target = path.join(BUILD_DIR, `${permalink}.md`);
+    const body = mdxToPlainMarkdown(fs.readFileSync(sourcePath, 'utf8'));
+    // Most sources open with their own "# Title"; add one only when they don't.
+    const lines = body.startsWith('# ') ? [] : [`# ${doc.title}`, ''];
+    lines.push(`Source: ${sitePath(doc.permalink)}`, '', body, '');
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, lines.join('\n'));
+    count += 1;
+  }
+  console.log(`postbuild-seo: wrote ${count} Markdown page copies`);
+}
+
 function main() {
   splitSitemap();
   generateLlmsTxt();
   generateLlmsFullTxt();
+  writeMarkdownCopies();
 }
 
 if (require.main === module) {

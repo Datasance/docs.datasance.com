@@ -37,6 +37,9 @@ const ARCHIVED_VERSIONS: [string, string][] = [
 ];
 
 const legacyManualRedirects = [
+  // API pages had a second, patch-named route until D8.5 (D4).
+  { from: '/api/v3.9.0/controller', to: '/api/controller' },
+  { from: '/api/v1.1.0/edgelet', to: '/api/edgelet' },
   { from: '/ECN-Viewer/', to: '/get-started/edgeops-console' },
   { from: '/edgeops-console', to: '/get-started/edgeops-console' },
   { from: '/agent-management', to: '/guides/nodes' },
@@ -272,6 +275,15 @@ const referenceMovedRedirects = toClientRedirects().filter((entry) => !learnMigr
  */
 const IOFOG_REDIRECT_SCRIPT = `(function(){var p=location.pathname;if(p!=='/iofog'&&p.indexOf('/iofog/')!==0)return;var n=p.slice(6)||'/';n=n.replace(/iofogctl(?=_|\\/|$)/g,'potctl');location.replace(n+location.search+location.hash);})();`;
 
+/**
+ * Redoc (the API pages) bundles the global prismjs, which highlights every
+ * `code[class*=language-]` on page load unless `Prism.manual` is set. On docs pages that
+ * rewrites the code blocks before React hydrates them, so hydration fails (React #418) on
+ * every page with code. Docusaurus replaces `window.Prism` while the bundle loads, so a plain
+ * flag is lost: this setter marks each Prism object as manual. Redoc calls Prism directly.
+ */
+const PRISM_MANUAL_SCRIPT = `(function(){var v;Object.defineProperty(window,'Prism',{configurable:true,get:function(){return v},set:function(x){if(x&&typeof x==='object'){try{x.manual=true}catch(e){}}v=x}});})();`;
+
 const config: Config = {
   // Google Analytics loads only after the visitor accepts it in the cookie banner
   // (src/theme/Root.tsx, src/consent/); this module sends a page_view on each
@@ -279,6 +291,7 @@ const config: Config = {
   clientModules: [require.resolve('./src/consent/route-analytics.ts')],
   headTags: [
     { tagName: 'script', attributes: {}, innerHTML: IOFOG_REDIRECT_SCRIPT },
+    { tagName: 'script', attributes: {}, innerHTML: PRISM_MANUAL_SCRIPT },
     // dds favicon set, as on datasance.com (static/dds/logo/favicon).
     { tagName: 'link', attributes: { rel: 'icon', type: 'image/svg+xml', href: '/dds/logo/favicon/favicon.svg' } },
     { tagName: 'link', attributes: { rel: 'apple-touch-icon', sizes: '180x180', href: '/dds/logo/favicon/apple-touch-icon.png' } },
@@ -386,19 +399,12 @@ const config: Config = {
           path: 'openapi',
           routeBasePath: '/api',
         },
-        // Plugin Options for loading OpenAPI files
+        // Plugin Options for loading OpenAPI files. One unversioned route per API (D4: no patch
+        // names in URLs); the old /api/v3.9.0/controller and /api/v1.1.0/edgelet redirect.
         specs: [
           {
             spec: 'components/controller/docs/swagger.yaml',
-            route: '/api/v3.9.0/controller',
-          },
-          {
-            spec: 'components/controller/docs/swagger.yaml',
             route: '/api/controller',
-          },
-          {
-            spec: 'components/edgelet/docs/edgelet/edgelet-api-v1-openapi.yaml',
-            route: '/api/v1.1.0/edgelet',
           },
           {
             spec: 'components/edgelet/docs/edgelet/edgelet-api-v1-openapi.yaml',

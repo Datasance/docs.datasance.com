@@ -147,6 +147,7 @@ function loadDocContent(docId) {
 }
 
 module.exports = {
+  mdxToPlainMarkdown,
   SITE_URL,
   DOCS_BASE_PATH,
   CLI_NAME,

@@ -1,18 +1,16 @@
 import React from 'react';
 import Admonition from '@theme/Admonition';
 import GithubIcon from '@site/static/images/icos/ico-github.svg';
-import { useLocation } from '@docusaurus/router';
+import { useDoc } from '@docusaurus/plugin-content-docs/client';
 
+const EDIT_BASE_URL = 'https://github.com/Datasance/docs.datasance.com/edit/main';
+
+// The edit link comes from the page's source file, not its URL: a slug such as
+// /reference or a folder index (index.mdx) does not map to a file name.
 const EditPageAdmonition = () => {
-  const location = useLocation();
-  const baseUrl = "https://github.com/Datasance/docs.datasance.com/edit/main";
-
-  // Remove version segment from the pathname
-  const filePath = location.pathname
-    .replace(/^\/(v\d+\.\d+\.\d+\/)?/, '') // Remove version segment like "v1.4.5/"
-    .replace(/\/$/, '') + '.mdx';          // Ensure the file ends with .mdx
-
-  const editLink = `${baseUrl}/docs/${filePath}`;
+  const { metadata } = useDoc();
+  const filePath = metadata.source.replace(/^@site\//, '');
+  const editLink = `${EDIT_BASE_URL}/${filePath}`;
 
   return (
     <Admonition
