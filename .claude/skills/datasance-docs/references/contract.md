@@ -58,9 +58,13 @@ sections:
 
 | Key | Rule |
 | --- | --- |
-| `route` | The URL path under `/reference/` for the section's pages, written in full, lower case. Default: the component name. A route outside `/reference/<component>/` is for URLs that the website already links to, such as the potctl command reference. |
+| `route` | The URL path under `/reference/` for the section's pages, written in full, lower case. Default: the component name. A route outside `/reference/<component>/` is for URLs that the website already links to, such as the potctl command reference. A route that starts with `/` is a full site path in the learning path (`/get-started/`, `/learn/`, `/guides/` or `/tutorials/`). It is for a component guide that keeps a learning-path URL, such as the EdgeOps Console user guide at `/get-started/edgeops-console/`. |
 | `index` | A page served at `/reference/<route>/`. On the docs site it is also the section's sidebar page. |
 | `glob` | A pattern for generated pages. `*` and `?` work in the file name only. Matches are sorted by file name and come after any `pages`. |
+
+A leading number and hyphen in a file name, such as `03-nodes.md`, orders pages for readers on GitHub. It is left out of the URL, so `03-nodes.md` publishes at `<route>/nodes/`. Order on the site still comes from the manifest.
+
+A manifest whose sections all use learning-path routes needs no top-level `index`. Such a component gets no category in the Reference sidebar; the docs repo places its pages in the learning-path sidebar.
 
 File names must be unique within one route, so `modules/edgeguard.md` and `edgeguard.md` can both publish when they sit in different routes. The import fails when two pages of any components would get the same URL.
 - Renaming a listed page changes its URL, so the docs repo needs a redirect in the same release (`scripts/url-migration-map.yaml`). Moving it to another folder does not.
@@ -153,7 +157,7 @@ The docs repo runs the same check, plus the site build and its link check, when 
 - reads `docs/docs.yaml`, or `components/overrides/<repo>/docs.yaml` in the docs repo while the component has none yet, and expands any section `glob`;
 - writes the listed pages to `docs/reference/<component>/` (generated, not committed), one folder per section;
 - reads them as CommonMark (it adds `mdx: {format: md}` to the front matter);
-- gives each page its URL from its section's `route` (section 2);
+- gives each page its URL from its section's `route`, without a number prefix (section 2);
 - rewrites links: listed pages to their site URL, the OpenAPI spec to `/api/<component>`, any other repo file to GitHub at the pinned commit;
 - copies images and points the "Edit this page" link at the component repo's `develop` branch;
 - fills a missing title or description from the page's H1 and first paragraph and reports it as a contract gap. `--strict` fails on any gap (used at launch, D8.5).

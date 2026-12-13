@@ -18,3 +18,7 @@
 	path = components/go-sdk
 	url = https://github.com/Datasance/iofog-go-sdk
 	branch = develop
+[submodule "components/edgeops-console"]
+	path = components/edgeops-console
+	url = https://github.com/Datasance/edgeops-console
+	branch = develop
