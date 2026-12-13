@@ -39,7 +39,7 @@ The file you write and the object the operator watches are different kinds.
 
 The custom resource name is fixed: **`pot`**.
 
-Field-by-field user YAML is on [KubernetesControlPlane fields](/reference/yaml/kubernetes-control-plane). The object the operator reconciles is the [ControlPlane CRD](/learn/control-plane/kubernetes-crd). Workload behavior for the images is on [Operator](/learn/platform-components/operator), [Router](/learn/platform-components/router), and [NATS Server](/learn/platform-components/nats-server).
+Field-by-field user YAML is on [KubernetesControlPlane fields](/reference/yaml/kubernetes-control-plane). The object the operator reconciles is the [ControlPlane CRD](/learn/control-plane/kubernetes-crd). Workload behavior for the images is on [Operator](/learn/platform-components/operator), [Router](/reference/router/), and [NATS Server](/reference/nats-server/).
 
 ## What `deploy -f` does
 
@@ -326,7 +326,7 @@ Mounts: site and MQTT certificates under `/etc/nats/certs/`, `server.conf` at `/
 
 `server.conf` is rewritten on every NATS reconcile so replica routes stay current. Cluster routes are `nats://nats-<i>.nats-headless:6222` for each replica, plus any non-ordinal routes already in the ConfigMap (routes the Controller added for Edgelet NATS servers). Operator ordinals are replaced. Routes that contain `nats-headless` stay when the Controller patches Edgelet servers in.
 
-The resolver directory is `/home/runner/nats/jwt`, interval 2 minutes. ConfigMap `iofog-nats-jwt-bundle` starts as the system-account JWT. The operator creates it when it is missing and does not replace an existing ConfigMap. The Controller fills application account keys afterward. See [NATS JWT authentication](/security/nats-jwt-authentication) and [NATS Server](/learn/platform-components/nats-server).
+The resolver directory is `/home/runner/nats/jwt`, interval 2 minutes. ConfigMap `iofog-nats-jwt-bundle` starts as the system-account JWT. The operator creates it when it is missing and does not replace an existing ConfigMap. The Controller fills application account keys afterward. See [NATS JWT authentication](/security/nats-jwt-authentication) and [NATS Server](/reference/nats-server/).
 
 After the default router is registered, the operator calls `PUT /api/v3/nats/hub`. The Controller stores one hub record (`isHub: true`, no Edgelet node uuid).
 

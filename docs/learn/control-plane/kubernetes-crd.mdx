@@ -13,7 +13,7 @@ import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 The `ControlPlane` custom resource is the object the operator reconciles. It is not the file you pass to <CliName />. That file is `kind: KubernetesControlPlane`. See [Kubernetes](/learn/control-plane/kubernetes) and [KubernetesControlPlane fields](/reference/yaml/kubernetes-control-plane).
 
-The operator turns this object into a Controller Deployment, a Router Deployment, a NATS StatefulSet, Services, an optional Ingress, Secrets, ConfigMaps, PVCs, and RBAC. Image behavior is on [Operator](/learn/platform-components/operator), [Router](/learn/platform-components/router), and [NATS Server](/learn/platform-components/nats-server).
+The operator turns this object into a Controller Deployment, a Router Deployment, a NATS StatefulSet, Services, an optional Ingress, Secrets, ConfigMaps, PVCs, and RBAC. Image behavior is on [Operator](/learn/platform-components/operator), [Router](/reference/router/), and [NATS Server](/reference/nats-server/).
 
 ## Resource overview
 
@@ -264,7 +264,7 @@ If any of `auditEnabled`, `captureIpAddress`, `retentionDays`, or `cleanupInterv
 | `jetStream.memoryStoreSize` | 1G in `server.conf` | |
 | `jetStream.storageClassName` | cluster default | Optional PVC `storageClassName` |
 
-Kubernetes names: StatefulSet `nats`, headless Service `nats-headless`, Services `nats` and `nats-server`, ConfigMaps `iofog-nats-config` and `iofog-nats-jwt-bundle`. See [NATS Server](/learn/platform-components/nats-server).
+Kubernetes names: StatefulSet `nats`, headless Service `nats-headless`, Services `nats` and `nats-server`, ConfigMaps `iofog-nats-config` and `iofog-nats-jwt-bundle`. See [NATS Server](/reference/nats-server/).
 
 ### `spec.vault` {/* #specvault */}
 

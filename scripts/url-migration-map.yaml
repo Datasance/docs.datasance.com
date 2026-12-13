@@ -64,6 +64,13 @@ redirects:
   - legacy_path: /security/introduction
     canonical_path: /learn/security/securing-cluster
     phase: migrate
+  # D8.3: the Router and NATS pages moved to the component reference (submodules).
+  - legacy_path: /learn/platform-components/router
+    canonical_path: /reference/router
+    phase: migrate
+  - legacy_path: /learn/platform-components/nats-server
+    canonical_path: /reference/nats-server
+    phase: migrate
 
 new_canonical_only:
   - /learn/config/ai-model-catalog
