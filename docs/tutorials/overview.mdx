@@ -5,8 +5,6 @@ keywords: [tutorials, edge ai, wafer defect, onnx inference server, acme smart p
 slug: /tutorials
 ---
 
-import Link from '@docusaurus/Link';
-
 # Tutorials
 
 Each tutorial deploys a small, realistic system on PoT, step by step. They stand on their own, so you can start with any one.
@@ -19,18 +17,3 @@ Each tutorial deploys a small, realistic system on PoT, step by step. They stand
 | [Plant data stack](/tutorials/plant-data-stack) | Running open-source images (OPC UA simulator, Telegraf, InfluxDB, Grafana) with a secret, config maps, volumes and service names | One Edgelet node: **site-a** |
 | [ONNX server from the catalog](/tutorials/onnx-from-catalog) | Adding catalog items for each accelerator, writing a microservice template, and deploying from potctl or the EdgeOps Console | One Edgelet node: **edge-c**, and a model in the catalog |
 | [Reach a node through a site gateway](/tutorials/chained-nodes) | Chaining a node behind an interior Router and a NATS leaf, and publishing a service on the gateway | Two Edgelet nodes: **site-gw** and **line-1** |
-
-If you deploy both, an optional last step links the plant dashboard to the wafer gallery: [Fab gallery link](/tutorials/acme-smart-plant/fab-gallery-link).
-
-Each step page shows its YAML with a file name. Save the block under that name and deploy it with `potctl deploy -f`. Images are `ghcr.io/datasance/pot-edge-patterns/<service>:1.3.0`. You can change the node names with `agent.name`.
-
-No cluster yet? Start with the [local quick start](/get-started/quick-start-local) or [Deploy PoT](/guides/deploy).
-
-<div className="margin-bottom--lg">
-  <Link className="button button--primary button--lg margin-right--md" to="/tutorials/edge-ai-wafer-defect">
-    Edge AI wafer defect
-  </Link>
-  <Link className="button button--secondary button--lg" to="/tutorials/acme-smart-plant">
-    Acme Smart Plant
-  </Link>
-</div>
