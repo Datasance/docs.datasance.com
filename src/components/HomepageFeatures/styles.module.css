@@ -1,119 +1,47 @@
+/* Docs home section cards (D8): dds card, tokens only. */
 .features {
-  display: flex;
-  align-items: center;
-  padding: 4rem 0;
-  width: 100%;
-  background: var(--ifm-background-surface-color);
+  padding: var(--ds-space-16) 0 var(--ds-space-20);
+  background: var(--ds-bg);
+}
+
+.inner {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 0 var(--ds-space-6);
 }
 
 .sectionHeader {
-  text-align: center;
-  margin-bottom: 3rem;
+  margin-bottom: var(--ds-space-8);
 }
 
 .sectionHeader h2 {
-  font-size: 2.5rem;
-  margin-bottom: 0.5rem;
-  color: var(--ifm-heading-color);
+  margin-bottom: var(--ds-space-2);
+  font-size: 30px;
+  line-height: 38px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .sectionHeader p {
-  font-size: 1.2rem;
-  color: var(--ifm-color-emphasis-700);
+  margin: 0;
+  color: var(--ds-text-muted);
 }
 
 .docSection {
-  margin-bottom: 2rem;
-}
-
-.docSectionLink {
-  text-decoration: none;
-  color: inherit;
-  display: block;
-  height: 100%;
-}
-
-.docSectionLink:hover {
-  text-decoration: none;
-  color: inherit;
+  margin-bottom: var(--ds-space-6);
 }
 
 .docSectionCard {
-  background: var(--ifm-card-background-color);
-  border: 1px solid var(--ifm-color-emphasis-200);
-  border-radius: 12px;
-  padding: 2rem;
   height: 100%;
-  transition: all 0.3s ease;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .docSectionCard:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 24px color-mix(in srgb, var(--card-accent, var(--ifm-color-primary)) 18%, transparent);
-  border-color: var(--card-accent, var(--ifm-color-primary));
+  text-decoration: none;
+  color: var(--ds-text);
 }
 
 .docSectionIcon {
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--card-accent, var(--ifm-color-primary)) 12%, transparent);
-  color: var(--card-accent, var(--ifm-color-primary));
-  margin-bottom: 1.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.2s ease, transform 0.2s ease;
-}
-
-.docSectionCard:hover .docSectionIcon {
-  background: color-mix(in srgb, var(--card-accent, var(--ifm-color-primary)) 22%, transparent);
-  transform: scale(1.05);
-}
-
-.docSectionTitle {
-  font-size: 1.5rem;
-  margin-bottom: 0.75rem;
-  color: var(--ifm-heading-color);
-}
-
-.docSectionDescription {
-  flex: 1;
-  font-size: 1rem;
-  line-height: 1.6;
-  color: var(--ifm-color-emphasis-700);
-  margin-bottom: 1rem;
-}
-
-.docSectionArrow {
-  font-size: 1.5rem;
-  color: var(--card-accent, var(--ifm-color-primary));
-  font-weight: bold;
-  transition: transform 0.2s ease;
-}
-
-.docSectionCard:hover .docSectionArrow {
-  transform: translateX(4px);
-}
-
-@media screen and (max-width: 996px) {
-  .features {
-    padding: 3rem 0;
-  }
-
-  .sectionHeader h2 {
-    font-size: 2rem;
-  }
-
-  .sectionHeader p {
-    font-size: 1rem;
-  }
-
-  .docSectionCard {
-    padding: 1.5rem;
-  }
+  display: inline-flex;
+  margin-bottom: var(--ds-space-2);
+  color: var(--ds-accent-strong);
 }

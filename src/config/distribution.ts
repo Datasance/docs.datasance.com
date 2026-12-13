@@ -58,11 +58,6 @@ export const PLATFORM_TRAIN_LABEL = 'PoT platform';
 /** Docusaurus `baseUrl` (trailing slash). */
 export const BASE_PATH = '/';
 
-export const NAVBAR_LOGO = {
-  src: 'img/logo.svg',
-  srcDark: 'img/logo-white.svg',
-};
-
 /** Light wordmarks for the marketing homepage hero (not the navbar marks). */
 export const HERO_LOGO = {
   src: 'img/logo-white.svg',
@@ -91,24 +86,10 @@ export function getSiteCustomFields() {
   } as const;
 }
 
-export const FAVICON = 'img/favicon.ico';
+export const FAVICON = 'dds/logo/favicon/favicon.ico';
 
 /** Open Graph / Twitter card. PNG so link unfurlers can render it. */
 export const SOCIAL_CARD_IMAGE = 'img/datasance-logo.png';
 
 export const SITE_KEYWORDS = 'edge computing, edgeops, distributed edge computing, datasance pot, pot, fog computing, kubernetes edge, iofog, iot platform, edge orchestration';
 
-export const LINKEDIN_URL = 'https://www.linkedin.com/company/datasance';
-
-export const TRIAL_URL = 'https://www.datasance.com/trial';
-
-export const SHOW_TRIAL_CTA = true;
-
-export const SHOW_LINKEDIN = true;
-
-export const COPYRIGHT_HREF = 'https://www.datasance.com';
-
-export const COPYRIGHT_LABEL = 'Datasance';
-
-/** Footer copyright line. */
-export const FOOTER_COPYRIGHT = 'Copyright © 2026 Datasance Built with Docusaurus.';

@@ -1,40 +1,10 @@
 import React from 'react';
 import DocSidebarNavbarItem from '@theme/NavbarItem/DocSidebarNavbarItem';
-import {
-  RocketIcon,
-  LearnIcon,
-  TutorialsIcon,
-  GuidesIcon,
-  ReferenceIcon,
-  ReleaseNotesIcon,
-} from '@site/src/components/Icons';
 import type {Props} from '@theme/NavbarItem/DocSidebarNavbarItem';
 
-const iconMap: Record<string, React.ComponentType<{width?: number; height?: number}>> = {
-  'Get started': RocketIcon,
-  Learn: LearnIcon,
-  Guides: GuidesIcon,
-  Tutorials: TutorialsIcon,
-  Reference: ReferenceIcon,
-  'Release notes': ReleaseNotesIcon,
-};
-
+// A doc sidebar link in the docs bar. Text only, as dds top-bar links are (D8); the
+// section icons that used to sit next to the labels made the bar overlap at
+// 1024-1280 px.
 export default function CustomDocSidebarNavbarItem(props: Props): React.JSX.Element {
-  const labelText = typeof props.label === 'string' ? props.label : '';
-  const Icon = labelText ? iconMap[labelText] : null;
-
-  const enhancedProps = {
-    ...props,
-    type: 'docSidebar' as const,
-    label: Icon ? (
-      <span style={{display: 'flex', alignItems: 'center', gap: '0.5rem'}}>
-        <Icon width={20} height={20} />
-        <span>{labelText}</span>
-      </span>
-    ) : (
-      props.label
-    ),
-  };
-
-  return <DocSidebarNavbarItem {...enhancedProps} />;
+  return <DocSidebarNavbarItem {...props} type="docSidebar" />;
 }
