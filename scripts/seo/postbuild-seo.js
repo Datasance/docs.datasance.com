@@ -54,7 +54,7 @@ function getLlmsSections() {
         { docId: 'get-started/edgelet-nodes/introduction' },
         { docId: 'get-started/workloads/overview' },
         { docId: 'get-started/cli/introduction' },
-        { docId: 'get-started/edgeops-console/shell' },
+        { docId: 'reference/edgeops-console/01-edgeops-console/index' },
         { docId: 'get-started/edgeops-console/hosting' },
       ],
     },

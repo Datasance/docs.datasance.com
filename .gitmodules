@@ -22,3 +22,7 @@
 	path = components/nats-server
 	url = https://github.com/Datasance/nats-server
 	branch = develop
+[submodule "components/edgeops-console"]
+	path = components/edgeops-console
+	url = https://github.com/Datasance/edgeops-console
+	branch = develop

@@ -24,6 +24,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// Section routes that keep a learning-path URL (contract, section 2).
+const LEARNING_ROUTE = /^\/(get-started|learn|guides|tutorials)(\/[a-z0-9-]+)+$/;
 const AUDIENCES = ['operator', 'developer', 'contributor'];
 const VERSION_EXEMPT = /(^|\/)(CHANGELOG|RELEASE[_-]NOTES)[^/]*\.mdx?$|(^|\/)release-notes\/|support-matrix/i;
 
@@ -334,7 +336,7 @@ export function lintManifest(file, opts) {
   if (!man.component) add('M2-component', '', 'docs.yaml needs "component".', 'Add the repo name in lower case.');
   const seen = new Map();
   for (const sec of man.sections) {
-    if (sec.route && !/^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(sec.route)) add('M7-route', sec.route, 'route must be a lower-case path under /reference/.', 'For example edgelet/modules or cli/potctl.');
+    if (sec.route && !/^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(sec.route) && !LEARNING_ROUTE.test(sec.route)) add('M7-route', sec.route, 'route must be a lower-case path under /reference/, or a learning-path path that starts with /get-started/, /learn/, /guides/ or /tutorials/.', 'For example edgelet/modules, cli/potctl or /get-started/edgeops-console.');
     if (!sec.glob) continue;
     const found = expandGlob(base, sec.glob);
     if (!found) { add('M4-missing', sec.glob, 'The glob names a missing folder.', 'Fix the path.'); continue; }
@@ -344,14 +346,14 @@ export function lintManifest(file, opts) {
   }
   if (!man.pages.length) add('M3-pages', '', 'docs.yaml lists no pages.', 'List the pages to publish under sections.');
   const pages = man.index ? [{ path: man.index, type: 'page', index: true }, ...man.pages] : man.pages;
-  if (!man.index) add('M5-index', '', 'docs.yaml has no index page.', 'Set index: to the page served at /reference/<component>/.', 'should');
+  if (!man.index && man.sections.some((sec) => !sec.route || !sec.route.startsWith('/'))) add('M5-index', '', 'docs.yaml has no index page.', 'Set index: to the page served at /reference/<component>/.', 'should');
   const toLint = [];
   for (const p of pages) {
     const abs = path.join(base, p.path);
     if (!fs.existsSync(abs)) { add('M4-missing', p.path, 'Listed file does not exist.', 'Fix the path or remove the entry.'); continue; }
     if (!p.index && !p.sectionIndex) {
       const route = (p.section && p.section.route) || man.component;
-      const key = `${route}/${path.basename(p.path).replace(/\.(md|ya?ml|json)$/, '').toLowerCase()}`;
+      const key = `${route}/${path.basename(p.path).replace(/\.(md|ya?ml|json)$/, '').replace(/^\d+-(?=.)/, '').toLowerCase()}`;
       if (seen.has(key)) add('M6-duplicate-name', p.path, `File name clashes with ${seen.get(key)}: both map to /reference/${key}/.`, 'Rename one of them, or give one section its own route.');
       else seen.set(key, p.path);
     }
