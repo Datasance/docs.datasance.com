@@ -1,41 +1,24 @@
 ---
-title: Release Notes
-description: Platform train release notes and upgrade guides for Datasance PoT.
-keywords: [release notes, whats new, upgrade, v3.9, v3.8, platform train]
+title: Release notes
+description: What changed in each PoT platform train, how to upgrade between supported releases, and which component versions belong together.
+keywords: [release notes, whats new, upgrade, support matrix, platform train]
 slug: /release-notes
 ---
 
-import Link from '@docusaurus/Link';
 import GettingSupport from '@site/src/components/flavor/GettingSupport';
 
-import { CLI_NAME, PRODUCT_NAME } from '@site/src/config/distribution';
+# Release notes
 
-# Release Notes
+PoT ships as a platform train: one version for the Controller, potctl, the operator and the Router, with matching Edgelet, NATS and EdgeOps Console versions. These docs follow the latest patch of the current train, <PlatformTrain />.
 
-Use this section when you need **what changed** in a platform train or **how to upgrade** between supported releases.
-
-| You need… | Start here |
-| --------- | ---------- |
-| **v3.9.3 highlights** | [What's New](/release-notes/whats-new) |
-| **Upgrade v3.9.2, v3.9.1, v3.9.0, or v3.8.0 → v3.9.3** | [Upgrading to v3.9](/release-notes/upgrading-to-v3-9) and [Upgrade the platform train](/learn/control-plane#upgrade-the-platform-train) |
-| **Greenfield move to v3.8.0** | [Migrating to v3.8.0](/release-notes/migrating-to-v3-8) (from v3.7.x or older) |
-| **Older documentation trees** | [Documentation archive](/reference/documentation-archive) |
-
-The navbar **version dropdown** shows **v3.9** (current) and links to the frozen archive of **v3.8.0** and older. The docs follow the latest patch of each train; the exact versions are on [Welcome](/get-started/welcome).
-
-## Supported documentation releases
-
-| Docs label | Platform train | Notes |
-| ---------- | -------------- | ----- |
-| **v3.9.3** (current) | Controller **v3.9.3**, Edgelet **v1.1.3**, {CLI_NAME} **v3.9.3** | In-place upgrade from v3.9.2, v3.9.1, v3.9.0, or v3.8.0. Adds `supplementalGroups`. |
-| **v3.9.2** | Controller **v3.9.2**, Edgelet **v1.1.2**, {CLI_NAME} **v3.9.2** | Snapshot of the previous patch |
-| **v3.9.0** | Controller **v3.9.0**, Edgelet **v1.1.0**, {CLI_NAME} **v3.9.0** | Snapshot of the v3.9.0 train |
-| **v3.8.0** | Controller **v3.8.0**, Edgelet **v1.0.0** | Greenfield from v3.7.x; snapshot keeps migration warnings |
-
-OpenAPI references follow the docs version you select: [Controller API](/api/v3.9.0/controller) and [Edgelet API](/api/v1.1.0/edgelet) for the current train.
+| You need | Read |
+| --- | --- |
+| What changed in the current train | [What's new](/release-notes/whats-new) |
+| Which component versions belong together | [Support matrix](/release-notes/support-matrix) |
+| To upgrade a v3.8 or v3.9 cluster in place | [Upgrading to v3.9](/release-notes/upgrading-to-v3-9), then [How upgrades work](/learn/control-plane#upgrade-the-platform-train) |
+| To move from v3.7 or older | [Migrating to v3.8.0](/release-notes/migrating-to-v3-8). There is no in-place upgrade. |
+| Docs for v3.8.0 and older | The version menu in the top bar, or the [documentation archive](/reference/documentation-archive) |
 
 ## Getting support
 
 <GettingSupport />
-
-For day-to-day tasks, use [Get Started](/get-started/welcome) or the [Learn](/learn) hub.

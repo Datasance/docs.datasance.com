@@ -1,13 +1,9 @@
 ---
 title: Upgrading to v3.9
-description: In-place upgrade to platform train v3.9.3 from v3.9.2, v3.9.1, v3.9.0, or v3.8.0. Same Controller database. Supplemental groups column, Edgelet v1.1.3, and NATS 2.15.2.
+description: Upgrade in place to platform train v3.9.3 from v3.9.2, v3.9.1, v3.9.0 or v3.8.0, on the same Controller database.
 keywords: [upgrade, v3.9.3, v3.9.2, v3.9.1, v3.9.0, v3.8, edgelet, supplementalGroups, nats, in-place]
 slug: /release-notes/upgrading-to-v3-9
 ---
-
-import CliBlock from '@site/src/components/CliBlock';
-
-import { CLI_NAME, PRODUCT_NAME } from '@site/src/config/distribution';
 
 # Upgrading to v3.9
 
@@ -39,7 +35,7 @@ Default pins are on [Control plane](/learn/control-plane#default-image-pins-v390
 
 | Component | v3.9.3 pin |
 | --------- | ---------- |
-| {CLI_NAME} | v3.9.3 |
+| potctl | v3.9.3 |
 | Controller | image `3.9.3` |
 | Operator (Kubernetes) | image `3.9.3` (Helm chart `3.9.3`) |
 | Router | image `3.9.3` |
@@ -62,13 +58,15 @@ Container image tags omit the `v` prefix. The CLI binary and the Edgelet binary 
 
 ## Recommended order
 
-Keep **Controller**, **Operator** (Kubernetes), **Router**, **NATS**, system **Edgelet** on Controller hosts, fleet **Edgelet** nodes, and **{CLI_NAME}** on **v3.9.3**.
+Keep **Controller**, **Operator** (Kubernetes), **Router**, **NATS**, system **Edgelet** on Controller hosts, fleet **Edgelet** nodes, and **potctl** on **v3.9.3**.
 
-1. **Upgrade {CLI_NAME}** on your workstation to **v3.9.3**.
+1. **Upgrade potctl** on your workstation to **v3.9.3**.
 2. **Bump image tags and the Edgelet pin** in control plane YAML (`Controller`, `Router`, `NATS`, `spec.systemAgent`). Use the table above. Replace a NATS tag of `2.15.1-1` with `2.15.2`.
 3. **Re-apply control plane YAML**:
 
-<CliBlock>{`{{CLI_NAME}} deploy -f controlplane.yaml`}</CliBlock>
+```bash
+potctl deploy -f controlplane.yaml
+```
 
 On Kubernetes, upgrade the operator or Helm chart to **3.9.3**, then apply the updated `KubernetesControlPlane` manifest. A Helm values file from chart 3.9.1 will not apply. Rewrite it to the flat keys in [Kubernetes with Helm](/guides/deploy/kubernetes-helm) first. If you want the old chart's private NATS Service, set `services.nats.type: ClusterIP` in the new file.
 
@@ -98,26 +96,24 @@ Details: [What's New](/release-notes/whats-new), [Registries](/learn/config/regi
 
 ## Verify
 
-<CliBlock>{`{{CLI_NAME}} describe controlplane
-{{CLI_NAME}} describe controller CONTROLLER_NAME
-{{CLI_NAME}} get agents`}</CliBlock>
+```bash
+potctl describe controlplane
+potctl describe controller CONTROLLER_NAME
+potctl get agents
+```
 
 The console Overview shows control plane status. The API tab loads **Scalar** for the Controller API. Microservice describe includes `container.supplementalGroups`, including an empty list.
 
 ## Rollback
 
-Redeploy the previous control plane tags and Edgelet pin, then downgrade fleet nodes with [upgrade agent](/guides/nodes/upgrade-rollback) aimed at the prior Edgelet version. From **v3.9.3** that prior pin is **v1.1.2** if you came from **v3.9.2**, **v1.1.1** if you came from **v3.9.1**, **v1.1.0** if you came from **v3.9.0**, or **v1.0.0** if you came from **v3.8.0**. Test rollback in a lab ECN before you change production.
+Redeploy the previous control plane tags and Edgelet pin, then downgrade fleet nodes with [upgrade agent](/guides/nodes/upgrade-rollback) aimed at the prior Edgelet version. From **v3.9.3** that prior pin is **v1.1.2** if you came from **v3.9.2**, **v1.1.1** if you came from **v3.9.1**, **v1.1.0** if you came from **v3.9.0**, or **v1.0.0** if you came from **v3.8.0**. Test rollback in a lab cluster before you change production.
 
 ## Related guides
 
-- [What's New in {PRODUCT_NAME}](/release-notes/whats-new)
+- [What's new](/release-notes/whats-new)
 - [Upgrade the platform train](/learn/control-plane#upgrade-the-platform-train)
 - [Edgelet nodes](/learn/edgelet-nodes)
 - [Microservices](/learn/workloads/microservices#supplemental-groups)
 - [Registries](/learn/config/registries)
 - [AI Model Catalog](/learn/config/ai-model-catalog)
 - [AI Knowledge Catalog](/learn/config/ai-knowledge-catalog)
-
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
-<EditPageAdmonition />

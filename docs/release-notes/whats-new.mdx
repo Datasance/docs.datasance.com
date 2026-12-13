@@ -1,15 +1,10 @@
 ---
-title: What's New
+title: What's new
 description: Platform train v3.9.3. Supplemental groups on microservices, Edgelet v1.1.3, NATS 2.15.2, EdgeOps Console v1.1.2, and interactive exec.
 keywords: [pot v3.9, release notes, whats new, v3.9.3, supplementalGroups, edgelet 1.1.3, nats 2.15.2, edgeops console 1.1.2]
 ---
 
-import ProductName from '@site/src/components/flavor/ProductName';
-import CliName from '@site/src/components/flavor/CliName';
-
-import { CLI_NAME } from '@site/src/config/distribution';
-
-# What's New in <ProductName />
+# What's new
 
 :::info[Upgrade from v3.9.2, v3.9.1, v3.9.0, or v3.8.0]
 
@@ -25,7 +20,7 @@ See [Upgrading to v3.9.3](/release-notes/upgrading-to-v3-9). **v3.7.x and older*
 
 :::
 
-**v3.9.3** adds host group IDs on microservices and refreshes the component pins. Pair **Controller v3.9.3**, **{CLI_NAME} v3.9.3**, **Edgelet v1.1.3**, **Operator v3.9.3**, **Router v3.9.3**, **NATS 2.15.2**, **EdgeOps Console v1.1.2**, and **Go SDK v3.9.3**.
+**v3.9.3** adds host group IDs on microservices and refreshes the component pins. Pair **Controller v3.9.3**, **potctl v3.9.3**, **Edgelet v1.1.3**, **Operator v3.9.3**, **Router v3.9.3**, **NATS 2.15.2**, **EdgeOps Console v1.1.2**, and **Go SDK v3.9.3**.
 
 - [**Platform train v3.9.3**](#platform-train-v393) lists the pins.
 - [**Supplemental groups**](#supplemental-groups) let a non-root process join the group that owns a device node.
@@ -43,7 +38,7 @@ See [Upgrading to v3.9.3](/release-notes/upgrading-to-v3-9). **v3.7.x and older*
 | --------- | -------------- |
 | Platform | **v3.9.3** |
 | Controller | v3.9.3 |
-| {CLI_NAME} | v3.9.3 |
+| potctl | v3.9.3 |
 | Operator | v3.9.3 (Helm chart `3.9.3`) |
 | Router (wrapper image) | v3.9.3 (Skupper **3.5.3** inside) |
 | NATS (wrapper image) | **2.15.2** (upstream NATS Server **2.15.2**) |
@@ -81,7 +76,7 @@ See [Microservices](/learn/workloads/microservices#supplemental-groups) and [Mic
 
 ## Interactive exec
 
-<CliName /> **v3.9.3** forwards stdin to the remote PTY. Ctrl+C, Ctrl+D, `exit`, and `logout` go to the remote shell. The local session ends when the remote side closes, or when local stdin reaches EOF.
+potctl **v3.9.3** forwards stdin to the remote PTY. Ctrl+C, Ctrl+D, `exit`, and `logout` go to the remote shell. The local session ends when the remote side closes, or when local stdin reaches EOF.
 
 The CLI sends the terminal size when the session starts. On Unix it sends a new size when the window changes. Windows sends the size once.
 
@@ -131,7 +126,7 @@ See [Edgelet nodes](/learn/edgelet-nodes), [Edgelet introduction](/reference/edg
 
 Shell tabs use the remote terminal size. The visible tab owns that size, and a resize updates the session.
 
-Open with <code>{CLI_NAME} view</code> or **`controller.consoleUrl`**.
+Open with <code>potctl view</code> or **`controller.consoleUrl`**.
 
 See [EdgeOps Console](/get-started/edgeops-console), [Console features](/get-started/edgeops-console/overview), and [Workloads](/get-started/edgeops-console/workloads).
 
@@ -192,12 +187,8 @@ New to the platform? Start with [Welcome](/), [Learn](/learn), and the [Acme Sma
 
 ## CLI and Go SDK
 
-**{CLI_NAME} v3.9.3** passes `container.supplementalGroups` through on deploy and describe for Application, Microservice, and MicroserviceTemplate YAML. Interactive exec uses the remote PTY, as described above. Config directory remains **`~/.iofog/v3`**.
+**potctl v3.9.3** passes `container.supplementalGroups` through on deploy and describe for Application, Microservice, and MicroserviceTemplate YAML. Interactive exec uses the remote PTY, as described above. Config directory remains **`~/.iofog/v3`**.
 
 **Go SDK v3.9.3** adds `supplementalGroups` on the microservice container. GET returns an array (`[]` when there are none). On YAML, omit the key to leave the stored list unchanged. An empty list clears it.
 
-See [CLI introduction](/get-started/cli/introduction), [{CLI_NAME} getting familiar](/guides/potctl/getting-familiar), and [Go SDK](/reference/go-sdk/).
-
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
-<EditPageAdmonition />
+See [CLI introduction](/get-started/cli/introduction), [potctl getting familiar](/guides/potctl/getting-familiar), and [Go SDK](/reference/go-sdk/).
