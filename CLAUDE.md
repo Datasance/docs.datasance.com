@@ -30,3 +30,4 @@ static/                   images and static files
 - v3.8.0 and older are a frozen static archive on the orphan `archive` branch, rebuilt only with `scripts/archive/build-archive.sh` (see its header). Deploys copy it into `build/` without overwriting live files. Don't edit the archive by hand.
 - Product names: PoT, Edgelet, potctl, EdgeOps Console. Don't use "ECN Viewer" or "Agent" for current releases.
 - Describe only released behaviour. Planned features don't go in the docs.
+- Docs skill pack (decision D12): `.claude/skills/datasance-docs*`. Use the `datasance-docs` skill for any page change and run `npm run lint:docs -- <files>` on the pages you touch. The pack is edited here only; `npm run sync:skills -- <component-repo>` copies it into a component repo (`--check` reports a stale copy). `references/contract.md` is the component docs contract.
