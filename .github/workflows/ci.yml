@@ -34,6 +34,9 @@ jobs:
         run: npm run typecheck
       - name: URL migration redirects
         run: npm run check:url-redirects
+      # The dds files in src/dds and static/dds match the pinned dds commit (D8).
+      - name: dds snapshot
+        run: npm run check:dds
       # Tests of the docs linter in the shared skill pack (.claude/skills, D8.2).
       - name: Docs skill pack tests
         run: npm run test:skills

@@ -1,0 +1,48 @@
+{
+  "$comment": "Written by scripts/dds/sync-dds.mjs; do not edit. npm run check:dds compares every file with its sha256.",
+  "repository": "Datasance/dds",
+  "commit": "8894c725b25f926a42532dca4e8d0ade1940bc08",
+  "committed": "2026-12-12T15:39:01+03:00",
+  "files": [
+    {
+      "from": "tokens/tokens.css",
+      "to": "src/dds/tokens.css",
+      "sha256": "109d04639f0392ffba77be15bed03140fcc827f7dd5693dfe459033d402a362f"
+    },
+    {
+      "from": "components/dds.css",
+      "to": "src/dds/dds.css",
+      "sha256": "4b9ba89f7a7610a219f54430bed0f4681b7ece643c2a3bfbce0d11def529ddcd"
+    },
+    {
+      "from": "diagrams/archify/fonts/Geist-Variable.woff2",
+      "to": "static/dds/fonts/Geist-Variable.woff2",
+      "sha256": "3626eba547294501c8a4d662c7d9ea3b49734409a4c5a1ccf12fa86429b1687e"
+    },
+    {
+      "from": "diagrams/archify/fonts/GeistMono-Variable.woff2",
+      "to": "static/dds/fonts/GeistMono-Variable.woff2",
+      "sha256": "5d93ee62680bbec1abc5405c2658311f9396f6f9a821ef8551ec463887e600d4"
+    },
+    {
+      "from": "diagrams/archify/fonts/OFL.txt",
+      "to": "static/dds/fonts/OFL.txt",
+      "sha256": "930853ee1daa68554d9e35c8a9175affb74f699fad9a5da6ee5ebe76379d9137"
+    },
+    {
+      "from": "logo/favicon/favicon.svg",
+      "to": "static/dds/logo/favicon/favicon.svg",
+      "sha256": "3471a8832c7d00348c378f9070afb0f9c1b0bd9ee00873eab8b84ad581fcbeab"
+    },
+    {
+      "from": "logo/favicon/favicon.ico",
+      "to": "static/dds/logo/favicon/favicon.ico",
+      "sha256": "5e4f859e031f52873f4ba3a860c533a5b2d93f6b5ce3be146526b25d64a01b94"
+    },
+    {
+      "from": "logo/favicon/apple-touch-icon.png",
+      "to": "static/dds/logo/favicon/apple-touch-icon.png",
+      "sha256": "f37c52bd5113b22e5dae000337f12493547267b0e6a6a437f527c7fa1caa0473"
+    }
+  ]
+}

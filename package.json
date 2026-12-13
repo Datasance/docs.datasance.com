@@ -20,7 +20,9 @@
     "lint:docs": "node .claude/skills/datasance-docs/scripts/docs-lint.mjs",
     "test:skills": "node --test .claude/skills/datasance-docs/scripts/docs-lint.test.mjs",
     "sync:skills": "node scripts/skills/sync-docs-skills.js",
-    "import:components": "node scripts/components/import-components.js"
+    "import:components": "node scripts/components/import-components.js",
+    "dds:sync": "node scripts/dds/sync-dds.mjs",
+    "check:dds": "node scripts/dds/sync-dds.mjs --check"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",

@@ -6,18 +6,11 @@ import path from 'path';
 import { createRequire } from 'node:module';
 import {
   BASE_PATH,
-  FOOTER_COPYRIGHT,
   FAVICON,
-  GITHUB_ORG_URL,
   SITE_KEYWORDS,
-  LINKEDIN_URL,
-  NAVBAR_LOGO,
   PRODUCT_NAME,
-  SHOW_LINKEDIN,
-  SHOW_TRIAL_CTA,
   SITE_TAGLINE,
   SOCIAL_CARD_IMAGE,
-  TRIAL_URL,
   getSiteCustomFields,
   DOCS_VERSION_LABEL,
 } from './src/config/distribution';
@@ -279,7 +272,14 @@ const referenceMovedRedirects = toClientRedirects().filter((entry) => !learnMigr
 const IOFOG_REDIRECT_SCRIPT = `(function(){var p=location.pathname;if(p!=='/iofog'&&p.indexOf('/iofog/')!==0)return;var n=p.slice(6)||'/';n=n.replace(/iofogctl(?=_|\\/|$)/g,'potctl');location.replace(n+location.search+location.hash);})();`;
 
 const config: Config = {
-  headTags: [{ tagName: 'script', attributes: {}, innerHTML: IOFOG_REDIRECT_SCRIPT }],
+  headTags: [
+    { tagName: 'script', attributes: {}, innerHTML: IOFOG_REDIRECT_SCRIPT },
+    // dds favicon set, as on datasance.com (static/dds/logo/favicon).
+    { tagName: 'link', attributes: { rel: 'icon', type: 'image/svg+xml', href: '/dds/logo/favicon/favicon.svg' } },
+    { tagName: 'link', attributes: { rel: 'apple-touch-icon', sizes: '180x180', href: '/dds/logo/favicon/apple-touch-icon.png' } },
+    // Geist, the dds typeface, self-hosted (static/dds/fonts, SIL OFL).
+    { tagName: 'link', attributes: { rel: 'preload', href: '/dds/fonts/Geist-Variable.woff2', as: 'font', type: 'font/woff2', crossorigin: 'anonymous' } },
+  ],
   // Docusaurus v4 behaviour now, so the v4 upgrade is small (D7).
   future: {
     v4: true,
@@ -363,7 +363,8 @@ const config: Config = {
         },
         blog: false,
         theme: {
-          customCss: './src/css/custom.css',
+          // dds tokens and components first (src/dds, pinned by scripts/dds/dds-sync.json; D8).
+          customCss: ['./src/dds/tokens.css', './src/dds/dds.css', './src/css/custom.css'],
         },
         sitemap: {
           lastmod: 'date',
@@ -409,7 +410,7 @@ const config: Config = {
         // Theme Options for modifying how redoc renders them
         theme: {
           // Change with your site colors
-          primaryColor: '#1890ff',
+          primaryColor: '#006764', // dds teal-700 (--ds-link)
         },
       },
     ] satisfies Redocusaurus.PresetEntry,
@@ -460,15 +461,9 @@ const config: Config = {
       //... other Algolia params
     },
     navbar: {
-      title: '',
-      logo: {
-        alt: PRODUCT_NAME,
-        src: NAVBAR_LOGO.src,
-        srcDark: NAVBAR_LOGO.srcDark,
-        href: BASE_PATH,
-        width: 120,
-        height: 32,
-      },
+      // Row 2 of the D8 header: "Docs" links to the docs home; the Datasance brand
+      // and the website links are in row 1 (src/theme/Navbar/Layout, SiteHeader).
+      title: 'Docs',
       items: [
         {
           type: 'custom-docSidebar',
@@ -526,96 +521,13 @@ const config: Config = {
             label: `${label} (archive)`,
           })),
         },
-        {
-          href: GITHUB_ORG_URL,
-          label: 'GitHub',
-          position: 'right',
-        },
-        ...(SHOW_LINKEDIN
-          ? [
-              {
-                href: LINKEDIN_URL,
-                label: 'LinkedIn',
-                position: 'right' as const,
-              },
-            ]
-          : []),
-        ...(SHOW_TRIAL_CTA
-          ? [
-              {
-                href: TRIAL_URL,
-                label: 'Trial Request',
-                position: 'right' as const,
-                className: 'button button--primary button--small',
-              },
-            ]
-          : []),
       ],
     },
-    footer: {
-      style: 'dark',
-      links: [
-        {
-          title: 'Documentation',
-          items: [
-            { label: 'Get started', to: '/get-started/welcome' },
-            { label: 'Learn', to: '/learn' },
-            { label: 'Guides', to: '/guides/deploy' },
-            { label: 'Tutorials', to: '/tutorials' },
-            { label: 'Reference', to: '/reference' },
-            { label: 'Release notes', to: '/release-notes' },
-            { label: 'Controller API', to: '/api/v3.9.0/controller' },
-            { label: 'Edgelet API', to: '/api/v1.1.0/edgelet' },
-          ],
-        },
-        {
-          title: 'Community',
-          items: [
-            {
-              label: 'Eclipse ioFog Community',
-              href: 'https://iofog.org/community.html/',
-            },
-            {
-              label: 'Visit the ioFog Discussion Forum',
-              href: 'https://discuss.iofog.org/',
-            },
-            {
-              label: 'Eclipse ioFog Slack',
-              href: 'https://iofog.slack.com/join/shared_invite/enQtNTQxMDczNjE0Mjc5LTRhMTE2YjgwNmRhOTg5ZmI3MGQ5OGM0N2E1MDg0OTJmMWYxZTgxZjE2MjA3NzY2MTFlZmEyYzc3OGQ5NmM4ZjI',
-            },
-          ],
-        },
-        {
-          title: 'More',
-          items: [
-            {
-              label: 'GitHub',
-              href: GITHUB_ORG_URL,
-            },
-            ...(SHOW_LINKEDIN
-              ? [
-                  {
-                    label: 'LinkedIn',
-                    href: LINKEDIN_URL,
-                  },
-                ]
-              : []),
-            ...(SHOW_TRIAL_CTA
-              ? [
-                  {
-                    label: 'Trial request',
-                    href: TRIAL_URL,
-                  },
-                ]
-              : []),
-          ],
-        },
-      ],
-      copyright: FOOTER_COPYRIGHT,
-    },
+    // The footer is the datasance.com footer as dds markup (src/theme/Footer, D8).
     prism: {
       additionalLanguages: ['yaml'],
-      theme: prismThemes.github,
+      // dds code blocks are dark in both themes (--ds-code-bg), so one dark Prism theme.
+      theme: prismThemes.oneDark,
       darkTheme: prismThemes.oneDark,
     },
   } satisfies Preset.ThemeConfig,

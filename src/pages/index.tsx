@@ -1,48 +1,32 @@
 import React from 'react';
-import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import HomepageFeatures from '@site/src/components/HomepageFeatures';
-import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './index.module.css';
 
 type SiteCustomFields = {
   productName: string;
-  heroLogoSrc: string;
   siteTagline: string;
 };
 
+// Docs home hero in dds (D8): light ground, text left, one primary action.
 function HomepageHeader(): React.JSX.Element {
   const {siteConfig} = useDocusaurusContext();
   const fields = siteConfig.customFields as SiteCustomFields;
-  const heroLogo = useBaseUrl(fields.heroLogoSrc);
 
   return (
-    <header
-      className={clsx(
-        'hero',
-        styles.heroBanner,
-        styles.heroBanner_datasance,
-      )}>
-      <div className="container">
-        <img
-          src={heroLogo}
-          alt={fields.productName}
-          className={clsx(styles.heroLogo, styles.heroLogo_datasance)}
-        />
-        <h1 className={clsx('hero__title', styles.heroTitle)}>
-          {fields.productName} documentation
-        </h1>
-        <p className={clsx('hero__subtitle', styles.heroSubtitle)}>{fields.siteTagline}</p>
+    <header className={styles.hero}>
+      <div className={styles.heroInner}>
+        <p className="ds-label-sm">Documentation</p>
+        <h1 className={styles.heroTitle}>{fields.productName} documentation</h1>
+        <p className={styles.heroLead}>{fields.siteTagline}</p>
         <div className={styles.buttons}>
-          <Link
-            className={clsx('button button--lg', styles.heroCta, styles.heroCtaPrimary)}
-            to="/get-started/welcome">
+          <Link className="ds-btn ds-btn--primary ds-btn--lg" to="/get-started/welcome">
             Get started
           </Link>
-          <Link className={clsx('button button--lg', styles.heroCta, styles.heroCtaSecondary)} to="/learn">
-            Learn
+          <Link className="ds-btn ds-btn--secondary ds-btn--lg" to="/learn">
+            Learn how PoT works
           </Link>
         </div>
       </div>
