@@ -33,7 +33,7 @@ When **potctl** or **iofog-operator** update `docs/operators/controlplane` or `d
 npm run sync:controlplane-docs
 ```
 
-This needs sibling clones at `../potctl` and `../iofog-operator`, the same layout as `sync:cli`.
+This needs sibling clones at `../potctl` and `../iofog-operator`.
 
 ## Deployment
 
