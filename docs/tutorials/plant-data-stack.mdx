@@ -1,0 +1,313 @@
+---
+title: Build a plant data stack
+description: Run an OPC UA PLC simulator, Telegraf, InfluxDB and Grafana as one PoT application on an Edgelet node, with a secret, two config maps and persistent volumes.
+keywords: [tutorial, opc ua, telegraf, influxdb, grafana, secret, config map, volume mount, edgelet]
+slug: /tutorials/plant-data-stack
+---
+
+# Build a plant data stack
+
+In this tutorial you run a small plant data stack on one Edgelet node, using well-known open-source images:
+
+- **opcplc**, an OPC UA server that simulates a PLC.
+- **telegraf** reads four PLC values every 5 seconds and writes them to InfluxDB.
+- **influxdb** stores the values.
+- **grafana** shows them in a dashboard.
+
+You'll pass a password through a secret and ship config files through config maps. You'll keep data on volumes, and let microservices find each other by name. No AI or NATS knowledge is needed.
+
+```mermaid
+flowchart LR
+  subgraph node [site-a, application plant]
+    plc[opcplc] -->|OPC UA 50000| tg[telegraf]
+    tg -->|HTTP 8086| db[influxdb]
+    db -->|Flux| gf[grafana]
+  end
+  you[Your browser] -->|3000| gf
+```
+
+## Before you begin
+
+- A PoT cluster and potctl connected to it. No cluster yet? Start with the [local quick start](/get-started/quick-start-local) or [Deploy PoT](/guides/deploy).
+- One Edgelet node, amd64 or arm64, with internet access to pull from Docker Hub and `mcr.microsoft.com`. This tutorial names it **site-a**. With another name, change `agent.name`.
+- About 1 GB of free memory on the node.
+
+The microservices find each other by name: `plant.opcplc`, `plant.influxdb`. That name is the application name, a dot, and the microservice name. See [Edgelet DNS](/reference/edgelet/dns).
+
+## Add the secret
+
+The secret holds the InfluxDB admin password and its API token. InfluxDB uses both on first start. Telegraf and Grafana use the token.
+
+```yaml title="plant-secret.yaml"
+apiVersion: datasance.com/v3
+kind: Secret
+metadata:
+  name: plant-influxdb
+spec:
+  type: Opaque
+data:
+  password: CHANGE_ME_PASSWORD
+  token: CHANGE_ME_TOKEN
+```
+
+Replace `CHANGE_ME_PASSWORD` with a password of at least 8 characters, and `CHANGE_ME_TOKEN` with a long random string, for example the output of `openssl rand -hex 32`.
+
+```bash
+potctl deploy -f plant-secret.yaml
+```
+
+## Add the config files
+
+Two config maps hold the Telegraf config and the Grafana data source. Each key becomes a file. A volume mount publishes each config map so a microservice can mount it.
+
+```yaml title="plant-config.yaml"
+apiVersion: datasance.com/v3
+kind: ConfigMap
+metadata:
+  name: plant-telegraf
+data:
+  telegraf.conf: |
+    [agent]
+      interval = "5s"
+      flush_interval = "5s"
+
+    [[inputs.opcua]]
+      name = "plc"
+      endpoint = "opc.tcp://plant.opcplc:50000"
+      security_policy = "None"
+      security_mode = "None"
+      auth_method = "Anonymous"
+      nodes = [
+        {name = "step_up", namespace = "3", identifier_type = "s", identifier = "StepUp"},
+        {name = "slow_1", namespace = "3", identifier_type = "s", identifier = "SlowUInt1"},
+        {name = "fast_1", namespace = "3", identifier_type = "s", identifier = "FastUInt1"},
+        {name = "spike", namespace = "3", identifier_type = "s", identifier = "SpikeData"},
+      ]
+
+    [[outputs.influxdb_v2]]
+      urls = ["http://plant.influxdb:8086"]
+      token = "${INFLUX_TOKEN}"
+      organization = "plant"
+      bucket = "telemetry"
+---
+apiVersion: datasance.com/v3
+kind: ConfigMap
+metadata:
+  name: plant-grafana
+data:
+  influxdb.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: InfluxDB
+        type: influxdb
+        access: proxy
+        url: http://plant.influxdb:8086
+        isDefault: true
+        jsonData:
+          version: Flux
+          organization: plant
+          defaultBucket: telemetry
+        secureJsonData:
+          token: $INFLUX_TOKEN
+---
+apiVersion: datasance.com/v3
+kind: VolumeMount
+metadata:
+  name: plant-telegraf
+spec:
+  configMapName: plant-telegraf
+---
+apiVersion: datasance.com/v3
+kind: VolumeMount
+metadata:
+  name: plant-grafana
+spec:
+  configMapName: plant-grafana
+```
+
+Neither file holds the token. Telegraf and Grafana read it from the `INFLUX_TOKEN` environment variable, which the application fills from the secret.
+
+```bash
+potctl deploy -f plant-config.yaml
+potctl get volume-mounts
+```
+
+## Deploy the application
+
+```yaml title="plant.yaml"
+apiVersion: datasance.com/v3
+kind: Application
+metadata:
+  name: plant
+spec:
+  microservices:
+    - name: opcplc
+      agent:
+        name: site-a
+      images:
+        registry: remote
+        amd64: mcr.microsoft.com/iotedge/opc-plc:2.15.16
+        arm64: mcr.microsoft.com/iotedge/opc-plc:2.15.16
+      container:
+        commands:
+          - --pn=50000
+          - --autoaccept
+          - --ut
+          - --sph
+          - --sn=5
+          - --sr=5
+          - --st=uint
+          - --fn=5
+          - --fr=1
+          - --ft=uint
+
+    - name: influxdb
+      agent:
+        name: site-a
+      images:
+        registry: remote
+        amd64: influxdb:2.10.3
+        arm64: influxdb:2.10.3
+      container:
+        env:
+          - key: DOCKER_INFLUXDB_INIT_MODE
+            value: setup
+          - key: DOCKER_INFLUXDB_INIT_USERNAME
+            value: admin
+          - key: DOCKER_INFLUXDB_INIT_PASSWORD
+            valueFromSecret: plant-influxdb/password
+          - key: DOCKER_INFLUXDB_INIT_ADMIN_TOKEN
+            valueFromSecret: plant-influxdb/token
+          - key: DOCKER_INFLUXDB_INIT_ORG
+            value: plant
+          - key: DOCKER_INFLUXDB_INIT_BUCKET
+            value: telemetry
+        volumes:
+          - type: volume
+            hostDestination: influxdb-data
+            containerDestination: /var/lib/influxdb2
+            accessMode: rw
+
+    - name: telegraf
+      agent:
+        name: site-a
+      images:
+        registry: remote
+        amd64: telegraf:1.40.4
+        arm64: telegraf:1.40.4
+      container:
+        commands:
+          - telegraf
+          - --config
+          - /etc/telegraf/plant/telegraf.conf
+        env:
+          - key: INFLUX_TOKEN
+            valueFromSecret: plant-influxdb/token
+        volumes:
+          - type: volumeMount
+            hostDestination: plant-telegraf
+            containerDestination: /etc/telegraf/plant
+            accessMode: ro
+
+    - name: grafana
+      agent:
+        name: site-a
+      images:
+        registry: remote
+        amd64: grafana/grafana-oss:13.0.2
+        arm64: grafana/grafana-oss:13.0.2
+      container:
+        runAsUser: "472"
+        env:
+          - key: INFLUX_TOKEN
+            valueFromSecret: plant-influxdb/token
+          - key: GF_SECURITY_ADMIN_PASSWORD
+            valueFromSecret: plant-influxdb/password
+        ports:
+          - internal: 3000
+            external: 3000
+            protocol: tcp
+        volumes:
+          - type: volume
+            hostDestination: grafana-data
+            containerDestination: /var/lib/grafana
+            accessMode: rw
+          - type: volumeMount
+            hostDestination: plant-grafana
+            containerDestination: /etc/grafana/provisioning/datasources
+            accessMode: ro
+```
+
+A few fields to note:
+
+- `commands` are the arguments to the image's entrypoint. For **opcplc** they turn on 5 slow and 5 fast changing values and allow clients without certificates.
+- `--ut` turns on the unsecured OPC UA transport. Keep it to a lab or a closed network.
+- `hostDestination` on a `volumeMount` is the volume mount name, not the config map name.
+- Grafana runs as user 472, so `runAsUser: "472"` lets Edgelet create its data directory with the right owner.
+
+```bash
+potctl deploy -f plant.yaml
+potctl get microservices
+```
+
+All four microservices reach `RUNNING` on **site-a**. InfluxDB runs its first-start setup once. Later restarts keep the data in `influxdb-data`.
+
+## Check that it works
+
+Check that Telegraf reads the PLC and writes without errors:
+
+```bash
+potctl logs microservice plant/telegraf
+```
+
+The log lists `Loaded inputs: opcua` and `Loaded outputs: influxdb_v2`, and shows no `E!` lines after start. A warning `Failed to load certificate: open /etc/telegraf/cert.pem` is expected, because the connection uses no security.
+
+Open `http://NODE_HOST:3000` and sign in as `admin` with the password from the secret. Under **Connections**, **Data sources**, open **InfluxDB** and select **Save & test**. You should see `datasource is working`.
+
+To see values, open **Explore**, pick **InfluxDB**, and run:
+
+```text
+from(bucket: "telemetry")
+  |> range(start: -15m)
+  |> filter(fn: (r) => r._measurement == "plc")
+```
+
+`step_up` keeps climbing. `spike` jumps now and then. Save the query to a dashboard if you want to keep it.
+
+## Reach Grafana from other nodes (optional)
+
+To open Grafana from a microservice or node on the Router network, without its host port, add a service:
+
+```yaml title="plant-grafana-service.yaml"
+apiVersion: datasance.com/v3
+kind: Service
+metadata:
+  name: plant-grafana
+spec:
+  type: microservice
+  resource: plant/grafana
+  targetPort: 3000
+  defaultBridge: default-router
+```
+
+```bash
+potctl deploy -f plant-grafana-service.yaml
+potctl describe service plant-grafana
+```
+
+Use `http://router.default.svc.bridge.local:<bridgePort>` with the `bridgePort` from `describe`. See [Services](/learn/network/services).
+
+## Common mistakes
+
+| What you see | What to check |
+| --- | --- |
+| Telegraf logs `lookup plant.influxdb` errors | The application is named `plant`, and both microservices run on the same node. |
+| Telegraf logs `401` from InfluxDB | The secret's `token` changed after InfluxDB's first start. InfluxDB keeps the first token. Remove the `influxdb-data` volume or set the old token back. |
+| Grafana restarts with a permission error on `/var/lib/grafana` | `runAsUser: "472"` is missing, or the volume was created before you added it. |
+| The data source test fails | The `plant-grafana` volume mount is not mounted at `/etc/grafana/provisioning/datasources`, or `INFLUX_TOKEN` is missing on **grafana**. |
+
+## Next steps
+
+- [Secrets](/learn/config/secrets), [Config maps](/learn/config/config-maps) and [Volume mounts](/learn/config/volume-mounts): how each object reaches a node
+- [Volumes](/learn/config/volumes): private and shared volumes, and how to reclaim them
+- [Acme Smart Plant](/tutorials/acme-smart-plant): stream telemetry over NATS between two nodes
