@@ -15,7 +15,7 @@ This page covers the host-based kind. On Kubernetes you get the same result with
 
 <DdsDiagram id="t2b-remote-control-plane" />
 
-Every host runs Edgelet, a Controller with the same settings, and a system node with a Router and, when NATS is on, a NATS server. The first host in the list runs the default Router and the NATS hub. The other hosts connect their Router and NATS server to them.
+A load balancer in front of the hosts carries the Controller API. Every host runs Edgelet, a Controller with the same settings, and a system node with a Router and, when NATS is on, a NATS server. The first host in the list runs the default Router and the NATS hub. The other hosts connect their Router and NATS server to them.
 
 Plan the order. The first host stays the default Router and NATS hub for the life of the cluster. Adding hosts later doesn't change that.
 
@@ -28,7 +28,11 @@ Plan the order. The first host stays the default Router and NATS hub for the lif
 
 potctl rejects a file with several controllers and no external database. Every Controller uses the same `database` settings. How the database itself stays available is up to you: run it with the replication or managed service you trust.
 
-Set `endpoint` and `controller.publicUrl` to an address that reaches a working Controller, such as a load balancer in front of the hosts. potctl waits on `endpoint`, and the Edgelet nodes use `publicUrl`. When you set both, they must match.
+## The load balancer
+
+With two or more hosts, put the Controller API behind a load balancer, and set `endpoint` and `controller.publicUrl` to its address. potctl sends every API call to `endpoint`, and the Edgelet nodes use `publicUrl`. When you set both, they must match. If they point at one host instead, potctl and every Edgelet node depend on that host alone.
+
+Only the Controller API goes behind the load balancer, on port 51121. The Router and NATS don't: Edgelet nodes connect straight to the default Router and the NATS hub on the first host, at the addresses the Controller gives them.
 
 ## The order hosts come up in
 

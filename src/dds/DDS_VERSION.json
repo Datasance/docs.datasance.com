@@ -1,8 +1,8 @@
 {
   "$comment": "Written by scripts/dds/sync-dds.mjs; do not edit. npm run check:dds compares every file with its sha256.",
   "repository": "Datasance/dds",
-  "commit": "8894c725b25f926a42532dca4e8d0ade1940bc08",
-  "committed": "2026-12-12T15:39:01+03:00",
+  "commit": "9632d5bb9c6e962f4b6144ec8a1b32a16fa2fbfe",
+  "committed": "2026-12-14T00:34:08+03:00",
   "files": [
     {
       "from": "tokens/tokens.css",
@@ -67,12 +67,12 @@
     {
       "from": "diagrams/technical/t2b-remote-control-plane/t2b-remote-control-plane-light.svg",
       "to": "static/dds/diagrams/t2b-remote-control-plane-light.svg",
-      "sha256": "a7eb783cc3ccd18e9792b707d54e5fcb689ff21ba5e5c7c45f7a72818c3aecf3"
+      "sha256": "31653b83eb7d6aaf49cdbb4e0b5f6a752f57371148349cd48299b0b3ea9ca7f6"
     },
     {
       "from": "diagrams/technical/t2b-remote-control-plane/t2b-remote-control-plane-dark.svg",
       "to": "static/dds/diagrams/t2b-remote-control-plane-dark.svg",
-      "sha256": "e6426abf8fb42ee62e6527ff5a9a2fdfe3317bf53a842e6d08600cddb8108e84"
+      "sha256": "9a11d40444a164d657611f8b5b43451d18e1a4fa078e6eae1fc9b90a4e1c97df"
     },
     {
       "from": "diagrams/technical/t3-inside-edgelet/t3-inside-edgelet-light.svg",

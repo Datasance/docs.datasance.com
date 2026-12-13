@@ -54,9 +54,9 @@ export const DDS_DIAGRAMS: Record<DdsDiagramId, DdsDiagram> = {
     code: 'T2b',
     title: 'PoT control plane on VMs or bare metal',
     width: 1588,
-    height: 550,
+    height: 660,
     minWidth: 820,
-    alt: 'PoT control plane on VMs or bare metal. potctl installs Edgelet on each controller host over SSH. On the first host, Edgelet runs and registers the Controller, the interior Router and the NATS server. Optional extra hosts run the same parts: their Router connects to the first Router on inter-router port 55671, and their NATS server joins the first one as a cluster. All Controllers share one external database. Edge nodes connect to the first host: the Controller over HTTPS on port 51121, the Router over AMQPS with mutual TLS on port 45671, and NATS over mutual TLS on port 7422.',
+    alt: 'PoT control plane on VMs or bare metal. potctl installs Edgelet on each controller host over SSH, and calls the Controller API through a load balancer. On the first host, Edgelet runs and registers the Controller, the interior Router and the NATS server. Optional extra hosts run the same parts: their Router connects to the first Router on inter-router port 55671, and their NATS server joins the first one as a cluster. All Controllers share one external database. The load balancer forwards to every Controller. Edge nodes reach the Controller API through the load balancer over HTTPS on port 51121, and connect straight to the first host: the Router over AMQPS with mutual TLS on port 45671, and NATS over mutual TLS on port 7422.',
   },
   't3-inside-edgelet': {
     code: 'T3',

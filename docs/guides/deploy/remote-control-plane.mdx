@@ -19,7 +19,7 @@ You describe it in one `kind: ControlPlane` file. Settings for the whole control
 - Passwordless **sudo** on remote hosts
 - SSH key access: `ssh.user`, `ssh.keyFile`, optional `ssh.port` (default 22)
 - **`spec.controllers[].systemAgent`** on every controller (may be `{}` for defaults)
-- **`spec.endpoint`** or **`spec.controller.publicUrl`** for API wait and Edgelet configuration
+- **`spec.endpoint`** or **`spec.controller.publicUrl`** for API wait and Edgelet configuration. With two or more controller hosts, point both at a load balancer in front of the Controller API: see [Several controllers](/learn/control-plane/remote-ha#the-load-balancer)
 
 Details: [Prepare remote hosts](/guides/deploy/prepare-your-remote-hosts).
 
