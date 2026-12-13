@@ -14,3 +14,7 @@
 	path = components/ai-inference-onnx
 	url = https://github.com/Datasance/ai-inference-onnx
 	branch = develop
+[submodule "components/go-sdk"]
+	path = components/go-sdk
+	url = https://github.com/Datasance/iofog-go-sdk
+	branch = develop
