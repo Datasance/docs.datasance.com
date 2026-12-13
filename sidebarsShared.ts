@@ -54,28 +54,7 @@ export function buildEdgeOpsConsoleCategoryV39(): SidebarItem {
 }
 
 export function buildLearnPlatformComponentsCategory(): SidebarItem {
-  return {
-    type: 'category',
-    label: 'Platform components',
-    link: {type: 'doc', id: 'learn/platform-components/overview'},
-    items: [
-      {
-        type: 'category',
-        label: 'Operator',
-        link: {type: 'doc', id: 'learn/platform-components/operator'},
-        items: [
-          {type: 'link', label: 'How the operator works', href: '/reference/operator/how-it-works'},
-          {type: 'link', label: 'ControlPlane CRD', href: '/reference/operator/controlplane-crd'},
-          {type: 'link', label: 'Router and NATS', href: '/reference/operator/router-and-nats'},
-          {type: 'link', label: 'Securing the cluster', href: '/reference/operator/securing-cluster'},
-          {type: 'link', label: 'Helm chart', href: '/reference/operator/helm/'},
-        ],
-      },
-      {type: 'link', label: 'Router', href: '/reference/router/'},
-      {type: 'link', label: 'NATS Server', href: '/reference/nats-server/'},
-      {type: 'link', label: 'Go SDK', href: '/reference/go-sdk/'},
-    ],
-  };
+  return {type: 'doc', label: 'Platform components', id: 'learn/platform-components/overview'};
 }
 
 export function buildLearnSecurityCategory(): SidebarItem {
@@ -131,12 +110,10 @@ export function buildLearnConfigureOperateItems(includeV39Only: boolean): Sideba
           label: 'Control plane',
           link: {type: 'doc', id: 'learn/control-plane/overview'},
           items: [
-            {type: 'doc', label: 'Kubernetes', id: 'learn/control-plane/kubernetes'},
-            {type: 'link', label: 'ControlPlane CRD', href: '/reference/operator/controlplane-crd'},
-            {type: 'doc', label: 'Remote', id: 'learn/control-plane/remote'},
-            {type: 'doc', label: 'Multi-controller HA', id: 'learn/control-plane/remote-ha'},
-            {type: 'doc', label: 'Controller add-on', id: 'learn/control-plane/controller-add-on'},
-            {type: 'doc', label: 'Local', id: 'learn/control-plane/local'},
+            {type: 'doc', label: 'On Kubernetes', id: 'learn/control-plane/kubernetes'},
+            {type: 'doc', label: 'On hosts', id: 'learn/control-plane/remote'},
+            {type: 'doc', label: 'Several controllers', id: 'learn/control-plane/remote-ha'},
+            {type: 'doc', label: 'On one machine', id: 'learn/control-plane/local'},
           ],
         },
         {

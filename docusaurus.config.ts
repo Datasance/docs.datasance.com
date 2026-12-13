@@ -141,7 +141,7 @@ const v39SectionRedirects = [
   { from: '/learn/platform/control-plane-remote-ha', to: '/learn/control-plane/remote-ha' },
   {
     from: '/learn/platform/control-plane-controller-add-on',
-    to: '/learn/control-plane/controller-add-on',
+    to: '/learn/control-plane/remote-ha',
   },
   { from: '/learn/platform/control-plane-local-guide', to: '/learn/control-plane/local' },
   { from: '/learn/platform/control-plane-local-schema', to: '/reference/yaml/local-control-plane' },
@@ -179,7 +179,8 @@ const v39SectionRedirects = [
   { from: '/learn/access-control/nats-user-rules', to: '/learn/message-bus/user-rules' },
   { from: '/learn/operate/access-control', to: '/learn/access-control' },
   { from: '/platform-components', to: '/learn/platform-components' },
-  { from: '/platform-components/operator', to: '/learn/platform-components/operator' },
+  { from: '/platform-components/operator', to: '/reference/operator/' },
+  { from: '/learn/platform-components/operator', to: '/reference/operator/' },
   { from: '/learn/control-plane/kubernetes-crd', to: '/reference/operator/controlplane-crd' },
   { from: '/learn/platform-components/operator/how-it-works', to: '/reference/operator/how-it-works' },
   { from: '/learn/platform-components/operator/controlplane-crd', to: '/reference/operator/controlplane-crd' },
