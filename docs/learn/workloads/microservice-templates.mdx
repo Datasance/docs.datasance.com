@@ -1,16 +1,9 @@
 ---
 title: Microservice templates
-description: kind MicroserviceTemplate is a reusable blueprint for one service. Instantiate it with spec.template on kind Microservice.
-keywords: [microservice template, yaml, variables, deploy, v3.9]
+description: How a microservice template stores a reusable microservice shape with variables, and how a microservice fills them in.
+keywords: [microservice template, yaml, variables, deploy]
 slug: /learn/workloads/microservice-templates
 ---
-
-import Link from '@docusaurus/Link';
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import CliName from '@site/src/components/flavor/CliName';
-import { CLI_DOCS_DIR, CLI_NAME } from '@site/src/config/distribution';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 # Microservice templates
 
@@ -28,18 +21,18 @@ The stored template omits instance identity (`name`, `uuid`, and a nested `templ
 
 ## What `deploy -f` does
 
-<CliBlock>{`{{CLI_NAME}} deploy -f ms-template.yaml -n my-ecn`}</CliBlock>
+```bash
+potctl deploy -f ms-template.yaml -n my-ecn
+```
 
-<Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_deploy`}>deploy</Link> parses `spec` in non-strict mode and creates or updates the template on the Controller. Deploy the same `metadata.name` again to update.
+[`potctl deploy`](/reference/cli/potctl/potctl_deploy) parses `spec` in non-strict mode and creates or updates the template on the Controller. Deploy the same `metadata.name` again to update.
 
 ## Examples
 
 ### Image and port
 
-<FlavorYaml title="nginx-edge.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="nginx-edge.yaml"
+apiVersion: datasance.com/v3
 kind: MicroserviceTemplate
 metadata:
   name: nginx-edge
@@ -67,14 +60,10 @@ spec:
           protocol: tcp
 ```
 
-</FlavorYaml>
-
 Deploy an instance. Omit variables that match a `defaultValue`. `variables` may be a list of `{key, value}` or a map.
 
-<FlavorYaml title="web-zebra-1.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="web-zebra-1.yaml"
+apiVersion: datasance.com/v3
 kind: Microservice
 metadata:
   name: web-zebra-1
@@ -93,16 +82,12 @@ spec:
         value: edge-gateway
 ```
 
-</FlavorYaml>
-
 ### Fleet model bind
 
 Attach the model to the Edgelet node before the microservice starts. See [AI Model Catalog](/learn/config/ai-model-catalog).
 
-<FlavorYaml title="inference-ms.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="inference-ms.yaml"
+apiVersion: datasance.com/v3
 kind: MicroserviceTemplate
 metadata:
   name: inference-ms
@@ -125,7 +110,7 @@ spec:
       name: "{{agent-name}}"
     images:
       registry: remote
-      amd64: {{REGISTRY}}/inference:1.0.0
+      amd64: ghcr.io/datasance/inference:1.0.0
     models:
       bindPath: /models
       permissions: ro
@@ -138,15 +123,15 @@ spec:
           protocol: tcp
 ```
 
-</FlavorYaml>
-
 A microservice that points at this template is in [Microservices](/learn/workloads/microservices).
 
 ## Commands
 
-<CliBlock>{`{{CLI_NAME}} get microservice-templates -n my-ecn
-{{CLI_NAME}} describe microservice-template inference-ms -n my-ecn
-{{CLI_NAME}} delete microservice-template inference-ms -n my-ecn`}</CliBlock>
+```bash
+potctl get microservice-templates -n my-ecn
+potctl describe microservice-template inference-ms -n my-ecn
+potctl delete microservice-template inference-ms -n my-ecn
+```
 
 ## Related
 
@@ -154,5 +139,3 @@ A microservice that points at this template is in [Microservices](/learn/workloa
 - [Microservices](/learn/workloads/microservices)
 - [Application templates](/learn/workloads/application-templates)
 - [Templates](/guides/workloads/templates)
-
-<EditPageAdmonition />

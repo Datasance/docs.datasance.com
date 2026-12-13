@@ -4,13 +4,6 @@ description: kind VolumeMount publishes one Secret or one ConfigMap onto Edgelet
 keywords: [volume mount, secret, config map, attach, edgelet node]
 ---
 
-import Link from '@docusaurus/Link';
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import CliName from '@site/src/components/flavor/CliName';
-import { CLI_DOCS_DIR, CLI_NAME } from '@site/src/config/distribution';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Volume mounts
 
 A **volume mount** binds one Secret or one ConfigMap to a Controller object. Edgelet nodes receive the files when the mount is linked. A microservice then uses `type: volumeMount`.
@@ -27,14 +20,14 @@ Use `attach volume-mount` when the node should hold the files before any microse
 
 ## What deploy does
 
-<CliBlock>{`{{CLI_NAME}} deploy -f volume-mount.yaml -n my-ecn`}</CliBlock>
+```bash
+potctl deploy -f volume-mount.yaml -n my-ecn
+```
 
 Deploy creates the VolumeMount or updates it when the name exists. Deploy does not copy files by itself. Linking does.
 
-<FlavorYaml title="volume-mount.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="volume-mount.yaml"
+apiVersion: datasance.com/v3
 kind: VolumeMount
 metadata:
   name: app-config
@@ -43,18 +36,14 @@ spec:
   configMapName: app-settings
 ```
 
-</FlavorYaml>
-
 A secret-backed mount sets `spec.secretName` instead, and leaves `configMapName` unset.
 
 ## How a microservice uses it
 
 `hostDestination` is the volume mount `metadata.name`, not the Secret or ConfigMap name. `type` is `volumeMount`.
 
-<FlavorYaml title="mount.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="mount.yaml"
+apiVersion: datasance.com/v3
 kind: Microservice
 metadata:
   name: line-monitor/reader
@@ -69,19 +58,19 @@ spec:
         accessMode: ro
 ```
 
-</FlavorYaml>
-
 Deploy the VolumeMount before that microservice, in an earlier file or earlier in the same file. The mapping table is on [Microservice fields](/reference/yaml/microservice).
 
 ## CLI
 
-<CliBlock>{`{{CLI_NAME}} get volume-mounts -n my-ecn
-{{CLI_NAME}} describe volume-mount app-config -n my-ecn
-{{CLI_NAME}} attach volume-mount app-config edge-01 -n my-ecn
-{{CLI_NAME}} detach volume-mount app-config edge-01 -n my-ecn
-{{CLI_NAME}} delete volume-mount app-config -n my-ecn`}</CliBlock>
+```bash
+potctl get volume-mounts -n my-ecn
+potctl describe volume-mount app-config -n my-ecn
+potctl attach volume-mount app-config edge-01 -n my-ecn
+potctl detach volume-mount app-config edge-01 -n my-ecn
+potctl delete volume-mount app-config -n my-ecn
+```
 
-<Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_describe_volume-mount`}>describe volume-mount</Link> shows the backing name. <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_attach_volume-mount`}>attach volume-mount</Link> and <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_detach_volume-mount`}>detach volume-mount</Link> take the mount name and Edgelet node names. Linked mounts also appear on `describe agent`.
+[`potctl describe volume-mount`](/reference/cli/potctl/potctl_describe_volume-mount) shows the backing name. [`potctl attach volume-mount`](/reference/cli/potctl/potctl_attach_volume-mount) and [`potctl detach volume-mount`](/reference/cli/potctl/potctl_detach_volume-mount) take the mount name and Edgelet node names. Linked mounts also appear on `describe agent`.
 
 ## Console
 
@@ -93,5 +82,3 @@ Deploy the VolumeMount before that microservice, in an earlier file or earlier i
 - [Secrets](/learn/config/secrets)
 - [Volumes](/learn/config/volumes)
 - [Configuration](/learn/config)
-
-<EditPageAdmonition />

@@ -4,11 +4,6 @@ description: kind OfflineImage pulls images on the operator machine, copies them
 keywords: [offline image, airgap, catalog, local registry, remote edgelet node]
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import CliName from '@site/src/components/flavor/CliName';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Offline images
 
 An **offline image** pulls container images on the operator machine, copies them to remote Edgelet nodes, and creates or updates a [catalog item](/learn/config/catalog-microservices) on registry id 2 (`local`).
@@ -25,7 +20,9 @@ The operator machine needs a path to the registry for the first pull, unless the
 
 ## What deploy does
 
-<CliBlock>{`{{CLI_NAME}} deploy -f offline.yaml -n my-ecn --transfer-pool 4`}</CliBlock>
+```bash
+potctl deploy -f offline.yaml -n my-ecn --transfer-pool 4
+```
 
 The run validates the name, at least one architecture image, and at least one remote node. It pulls or reuses the cache under `~/.iofog/v3`, transfers to the nodes, then upserts the catalog item with registry id 2.
 
@@ -36,23 +33,19 @@ The run validates the name, at least one architecture image, and at least one re
 
 If a catalog item with `spec.name` already exists, deploy asks before it overwrites the images.
 
-<FlavorYaml title="offline.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="offline.yaml"
+apiVersion: datasance.com/v3
 kind: OfflineImage
 metadata:
   name: reader
   namespace: my-ecn
 spec:
   name: reader
-  amd64: {{REGISTRY}}/reader:1.0.0
-  arm64: {{REGISTRY}}/reader:1.0.0
+  amd64: ghcr.io/datasance/reader:1.0.0
+  arm64: ghcr.io/datasance/reader:1.0.0
   agent:
     - edge-01
 ```
-
-</FlavorYaml>
 
 `metadata.name` and `spec.name` should match. `spec.name` is lowercase alphanumeric. Each node receives the image that matches its `arch`. A missing arch field for that node fails the run.
 
@@ -64,7 +57,9 @@ spec:
 
 There is no `get offline-image`, `describe`, `attach`, or `detach` for this kind. Confirm the catalog row:
 
-<CliBlock>{`{{CLI_NAME}} get catalog -n my-ecn`}</CliBlock>
+```bash
+potctl get catalog -n my-ecn
+```
 
 Re-running `deploy -f` repeats the transfer.
 
@@ -78,5 +73,3 @@ Offline images are a CLI flow. The console chapter has no OfflineImage screen. A
 - [Registries](/learn/config/registries)
 - [Airgap deployment](/guides/deploy/air-gapped)
 - [Configuration](/learn/config)
-
-<EditPageAdmonition />
