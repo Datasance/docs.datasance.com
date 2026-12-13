@@ -1,28 +1,17 @@
 ---
-title: External OIDC Authentication
-description: Register a confidential OIDC client with your enterprise IdP when embedded OIDC is not enough. Platform train v3.9.
+title: External OIDC
+description: Sign in to PoT through your own identity provider. Register a confidential OIDC client, set the Controller up and check the flows.
 slug: /guides/deploy/external-oidc
-keywords: [external oidc, authentication, keycloak, entra, okta, v3.9]
+keywords: [external oidc, authentication, keycloak, entra, okta]
 ---
 
-import ProductName from '@site/src/components/flavor/ProductName';
-import CliName from '@site/src/components/flavor/CliName';
+# External OIDC
 
-# External OIDC Authentication
+PoT uses [embedded OIDC](/guides/deploy/embedded-oidc) by default. Use this page when your organization needs its own identity provider, such as Okta, Microsoft Entra ID, Keycloak or any OIDC provider.
 
-:::info[Appendix - not the default path]
+External mode sets `AUTH_MODE=external`. The Controller uses one confidential OIDC client for both the EdgeOps Console and potctl. Your identity provider issues the access and refresh tokens. The Controller checks each access token against the issuer's JWKS and maps its claims to [access control](/learn/access-control) roles.
 
-**<ProductName /> v3.9** ships with [Embedded OIDC Authentication](/guides/deploy/embedded-oidc) enabled by default. Use this page when your organization requires a dedicated identity provider (Okta, Microsoft Entra ID, Keycloak, or any OIDC-compliant IdP).
-
-:::
-
-:::note[Agent routes]
-
-**Edgelet agent routes** (`/api/v3/agent/*`) use fog-token auth. OIDC does **not** apply to field agents.
-
-:::
-
-External mode sets **`AUTH_MODE=external`**. Controller uses one **confidential** OIDC client for browser (EdgeOps Console) and CLI (<CliName />) authentication. Access and refresh tokens are **issued by the IdP**. Controller validates **access** JWTs via the issuer JWKS and maps claims to RBAC.
+OIDC is for people. Edgelet nodes don't use it on their `/api/v3/agent/*` routes.
 
 For default group names, claim order, and per-IdP recipes, see [External OIDC providers](/guides/deploy/external-oidc-providers).
 
@@ -37,7 +26,7 @@ For default group names, claim order, and per-IdP recipes, see [External OIDC pr
 
 ## Minimal Control Plane YAML
 
-Set `auth.mode: external` and point to your IdP issuer. <CliName /> maps these fields to Controller environment variables at deploy time.
+Set `auth.mode: external` and point to your IdP issuer. potctl maps these fields to Controller environment variables at deploy time.
 
 ```yaml
 auth:
@@ -52,7 +41,7 @@ controller:
   consoleUrl: https://console.example.com:8008
 ```
 
-`issuerCa` is the standard base64 of a PEM CA or a concatenated PEM bundle. <CliName /> and the operator pass it as `OIDC_ISSUER_TLS_BASE64_CA`. Certificate checks stay on. Embedded mode ignores the field.
+`issuerCa` is the standard base64 of a PEM CA or a concatenated PEM bundle. potctl and the operator pass it as `OIDC_ISSUER_TLS_BASE64_CA`. Certificate checks stay on. Embedded mode ignores the field.
 
 Local Docker installs can set `auth.insecureAllowHttp: true` when `publicUrl` uses `http://`. Production deploys should use HTTPS and valid TLS certificates.
 
@@ -83,12 +72,12 @@ Discovery uses `GET {OIDC_ISSUER_URL}/.well-known/openid-configuration`.
 | Use case | Grant / flow | Controller endpoint |
 | -------- | ------------ | ------------------- |
 | Browser (EdgeOps Console) | Authorization code + PKCE S256 | `GET /api/v3/user/oauth/authorize` → IdP → `GET /api/v3/user/oauth/callback` |
-| CLI (<CliName />) | Resource owner password (direct access) | `POST /api/v3/user/login` |
+| CLI (potctl) | Resource owner password (direct access) | `POST /api/v3/user/login` |
 | Session refresh | Refresh token | `POST /api/v3/user/refresh` |
 | Profile | Bearer access token (+ UserInfo) | `GET /api/v3/user/profile` |
 | User APIs and operator WebSockets | Bearer access JWT | `/api/v3/*` except agent routes |
 
-Browser login uses the OAuth BFF. The Console does not POST passwords directly to the IdP. Legacy browser `POST /user/login` was removed on platform train **v3.8.0**.
+Browser login uses the OAuth BFF. The Console does not POST passwords directly to the IdP. 
 
 In external mode there is **no local `AuthUsers` row** for IdP users. MFA and password policy are owned by the IdP.
 
@@ -111,8 +100,8 @@ Create **one** confidential **Web** client for Controller. Public SPA or native 
 | ---- | ------------ | ----- |
 | Standard flow (authorization code) | Browser Sign in | Required |
 | Refresh token (`offline_access`) | Console/CLI refresh | Required for `POST /api/v3/user/refresh` |
-| Direct access grants (ROPC) | CLI `POST /user/login` | Required if <CliName /> uses password login against the IdP |
-| Implicit flow | — | Off |
+| Direct access grants (ROPC) | CLI `POST /user/login` | Required if potctl uses password login against the IdP |
+| Implicit flow | Not used | Off |
 
 If your organization disabled ROPC (common on Microsoft Entra ID), browser login still works; CLI password login may not.
 
@@ -224,12 +213,8 @@ For multiple Controller replicas with browser login, set **`AUTH_SESSION_STORE_T
 
 | Document | Topic |
 | -------- | ----- |
-| [Embedded OIDC Authentication](/guides/deploy/embedded-oidc) | Default auth mode |
+| [Embedded OIDC](/guides/deploy/embedded-oidc) | Default sign-in |
 | [External OIDC providers](/guides/deploy/external-oidc-providers) | Groups, roles, Keycloak, Entra ID, Okta, Auth0 |
 | [Controller configuration](/reference/controller/controller-config) | Full env var tables |
 | [Controller API](/api/controller) | OAuth and user endpoints |
 | [EdgeOps Console configuration](/get-started/edgeops-console/hosting) | `consoleUrl` and runtime `auth.*` paths |
-
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
-<EditPageAdmonition />

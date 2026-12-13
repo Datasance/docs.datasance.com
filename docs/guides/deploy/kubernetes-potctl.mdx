@@ -1,57 +1,29 @@
 ---
-title: Kubernetes - Deploy Control Plane
-description: Deploy KubernetesControlPlane with the CLI on platform train v3.9. Operator install, ControlPlane CR, and embedded OIDC.
-keywords: [kubernetes control plane, kubernetescontrolplane, operator, deploy, v3.9]
+title: Deploy on Kubernetes with potctl
+description: Deploy the PoT control plane on Kubernetes from a KubernetesControlPlane file with potctl, which installs the operator and the ControlPlane resource.
+keywords: [kubernetes control plane, kubernetescontrolplane, operator, deploy]
 slug: /guides/deploy/kubernetes-potctl
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import CliName from '@site/src/components/flavor/CliName';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
+# Deploy on Kubernetes with potctl
 
-:::tip[Deploy on Linux hosts instead?]
-
-For bare metal or VMs over SSH, use [Remote control plane](/guides/deploy/remote-control-plane). This guide uses **`kind: KubernetesControlPlane`** on a Kubernetes cluster.
-
-:::
-
-# Deploy Control Plane on a Kubernetes with <CliName />
-
-Use **`kind: KubernetesControlPlane`** to install the operator in a namespace, apply a **`ControlPlane`** custom resource, wait until the stack is ready, and register the CLI user against the Controller API.
+With a `kind: KubernetesControlPlane` file, potctl installs the operator in a namespace and creates a `ControlPlane` custom resource. It waits until the control plane is ready, then signs you in to the Controller API. To use Helm instead, see [Kubernetes with Helm](/guides/deploy/kubernetes-helm). For Linux hosts, see [Control plane on hosts](/guides/deploy/remote-control-plane).
 
 | Layer | `kind` | Purpose |
 | ----- | ------ | ------- |
 | CLI deploy YAML | `KubernetesControlPlane` | What you author for `deploy -f` |
 | Cluster custom resource | `ControlPlane` | What the operator reconciles |
 
-The CLI **translates** most of `spec` into the operator CR. Fields such as **`spec.config`**, **`spec.ca`**, and **`spec.iofogUser`** are **CLI-only**. See [Kubernetes deploy guide](/learn/control-plane/kubernetes) and [ControlPlane CRD](/reference/operator/controlplane-crd).
-
-:::info[Field reference]
-
-Full **`KubernetesControlPlane`** fields: [Kubernetes schema](/reference/yaml/kubernetes-control-plane). Production TLS: [Kubernetes TLS (CLI)](/learn/security/control-plane-kubernetes-cli) and [Kubernetes TLS (operator)](/reference/operator/securing-cluster).
-
-:::
+potctl copies most of `spec` into the custom resource. A few fields, such as `spec.config`, `spec.ca` and `spec.iofogUser`, are for potctl only. Every field is on [KubernetesControlPlane fields](/reference/yaml/kubernetes-control-plane). How it works is in [On Kubernetes](/learn/control-plane/kubernetes).
 
 ## Deploy a control plane on Kubernetes
 
-:::info[Authentication]
+Before you write the file:
 
-Set `auth.mode: embedded` in your control plane YAML. See [Embedded OIDC](/guides/deploy/embedded-oidc).
-
-:::
-
-:::warning[NATS replicas]
-
-When NATS is enabled, use at least **2** NATS replicas to initialize the JetStream cluster.
-
-:::
-
-:::warning[External database for HA]
-
-You must configure an external database when **`replicas.controller` is greater than 1**. See [Database installation](/guides/deploy/external-database).
-
-:::
+- **Sign-in.** Set `auth.mode: embedded`. See [Embedded OIDC](/guides/deploy/embedded-oidc).
+- **NATS.** If NATS is on, run at least 2 NATS replicas so the JetStream cluster can start.
+- **Several controllers.** If `replicas.controller` is more than 1, you need an [external database](/guides/deploy/external-database).
+- **TLS.** See [Kubernetes TLS](/learn/security/control-plane-kubernetes-cli) and [operator TLS](/reference/operator/securing-cluster).
 
 ### Prerequisites
 
@@ -61,8 +33,8 @@ You must configure an external database when **`replicas.controller` is greater 
 
 Create `controlplane.yaml`:
 
-<FlavorYaml title="controlplane.yaml">{`---
-apiVersion: {{API_VERSION}}
+```yaml title="controlplane.yaml"
+apiVersion: datasance.com/v3
 kind: KubernetesControlPlane
 metadata:
   name: minimal-k8s-cp
@@ -87,10 +59,10 @@ spec:
     https: true
     secretName: controller-tls
   images:
-    operator: {{REGISTRY}}/operator:{{PLATFORM_TRAIN}}
-    controller: {{REGISTRY}}/controller:{{PLATFORM_TRAIN}}
-    router: {{REGISTRY}}/router:{{PLATFORM_TRAIN}}
-    nats: {{REGISTRY}}/nats:2.15.2
+    operator: ghcr.io/datasance/operator:{{PLATFORM_TRAIN}}
+    controller: ghcr.io/datasance/controller:{{PLATFORM_TRAIN}}
+    router: ghcr.io/datasance/router:{{PLATFORM_TRAIN}}
+    nats: ghcr.io/datasance/nats:2.15.2
   services:
     controller:
       type: LoadBalancer
@@ -100,13 +72,15 @@ spec:
     enabled: true
     jetStream:
       storageSize: 10Gi
-`}</FlavorYaml>
+```
 
 Set **`spec.config`** to your kubeconfig path. Use a dedicated namespace in production.
 
 Deploy:
 
-<CliBlock>{`{{CLI_NAME}} deploy -f controlplane.yaml -n iofog`}</CliBlock>
+```bash
+potctl deploy -f controlplane.yaml -n iofog
+```
 
 Check cluster objects:
 
@@ -116,16 +90,14 @@ kubectl get all -n iofog
 
 ## Verify the deployment
 
-<CliBlock>{`{{CLI_NAME}} describe controlplane`}</CliBlock>
+```bash
+potctl describe controlplane
+```
 
-<CliBlock>{`{{CLI_NAME}} get controllers`}</CliBlock>
+```bash
+potctl get controllers
+```
 
-For ingress patterns (B1/B2), vault, and service overrides, see [Kubernetes schema](/reference/yaml/kubernetes-control-plane) and [Operator TLS guide](/reference/operator/securing-cluster).
+For Ingress options, vault and Service overrides, see [Kubernetes schema](/reference/yaml/kubernetes-control-plane) and [Operator TLS guide](/reference/operator/securing-cluster).
 
-:::tip[Next step]
-
-Go to [Set up Edgelet nodes](/guides/nodes/add-edgelet-nodes) to provision **Edgelet v<EdgeletVersion />** on edge hosts.
-
-:::
-
-<EditPageAdmonition />
+Next, [add Edgelet nodes](/guides/nodes/add-edgelet-nodes).

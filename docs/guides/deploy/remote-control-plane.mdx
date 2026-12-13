@@ -1,44 +1,18 @@
 ---
-title: Remote Control Plane
-description: Deploy a remote SSH control plane on platform train v3.9 with embedded OIDC and optional TLS.
-keywords: [remote control plane, ssh deploy, controller, embedded oidc, tls, v3.9]
+title: Deploy the control plane on hosts
+description: Deploy the PoT control plane on Linux hosts over SSH with potctl, with embedded OIDC and optional TLS.
+keywords: [remote control plane, ssh deploy, controller, embedded oidc, tls]
 slug: /guides/deploy/remote-control-plane
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import CliName from '@site/src/components/flavor/CliName';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
+# Deploy the control plane on hosts
 
-:::tip[Want to deploy on Kubernetes instead?]
+This guide deploys the control plane on a Linux host over SSH. potctl installs Edgelet on the host as the system node, then runs the Controller, Router and NATS on it. For Kubernetes, see [Prepare a Kubernetes cluster](/guides/deploy/kubernetes-prepare-cluster).
 
-Remote and Kubernetes are the two control plane deployment models. This guide deploys a **remote** control plane on a single Linux host over SSH. For Kubernetes, start at [Kubernetes - Prepare a cluster](/guides/deploy/kubernetes-prepare-cluster).
+You describe it in one `kind: ControlPlane` file. Settings for the whole control plane, such as auth, database, images and TLS, appear once. Each host is an entry under `spec.controllers[]`. Every field is on [ControlPlane fields](/reference/yaml/remote-control-plane). How this works is in [On hosts](/learn/control-plane/remote).
 
-:::
-
-# Deploy Control Plane on Remote Hosts
-
-Use **`kind: ControlPlane`** (not `RemoteControlPlane`) to run the control plane on one or more SSH-accessible hosts via **Edgelet**. Global settings (auth, database, images, TLS) are declared once; each host is listed under **`spec.controllers[]`**.
-
-See the [remote deploy guide](/learn/control-plane/remote) for multi-host orchestration and [multi-controller HA](/learn/control-plane/remote-ha) when you add hosts.
-
-:::info[YAML resources for <CliName />]
-
-Procedures below use YAML that **<CliName />** applies. Field reference: [Remote ControlPlane schema](/reference/yaml/remote-control-plane).
-
-:::
-
-:::info[Authentication]
-
-Set `auth.mode: embedded` in your control plane YAML. See [Embedded OIDC](/guides/deploy/embedded-oidc) for bootstrap credentials and console URLs.
-
-:::
-
-:::tip[Production TLS]
-
-Enable **Controller HTTPS** with **`spec.tls`** (cert, key, optional ca) or **`controllers[].tls`** per host. For bring-your-own Router and NATS CAs, set the four global CA blocks; the CLI uploads them after the Controller API is up. See [Securing remote control plane](/learn/security/control-plane-remote).
-
-:::
+- **Sign-in.** Set `auth.mode: embedded`. See [Embedded OIDC](/guides/deploy/embedded-oidc) for the bootstrap user.
+- **TLS.** Turn on Controller HTTPS with `spec.tls`, or `controllers[].tls` per host. To use your own Router and NATS CAs, set the four CA blocks. potctl uploads them once the API is up. See [Remote TLS](/learn/security/control-plane-remote).
 
 ## Prerequisites
 
@@ -53,8 +27,8 @@ Details: [Prepare remote hosts](/guides/deploy/prepare-your-remote-hosts).
 
 Create `controlplane.yaml` (single-host example):
 
-<FlavorYaml title="controlplane.yaml">{`---
-apiVersion: {{API_VERSION}}
+```yaml title="controlplane.yaml"
+apiVersion: datasance.com/v3
 kind: ControlPlane
 metadata:
   name: edge-prod
@@ -68,7 +42,7 @@ spec:
     consoleUrl: http://203.0.113.10:80
     logLevel: info
     package:
-      image: {{REGISTRY}}/controller:{{PLATFORM_TRAIN}}
+      image: ghcr.io/datasance/controller:{{PLATFORM_TRAIN}}
   auth:
     mode: embedded
     bootstrap:
@@ -76,15 +50,15 @@ spec:
       password: RemoteTest12!
   systemMicroservices:
     router:
-      amd64: {{REGISTRY}}/router:{{PLATFORM_TRAIN}}
-      arm64: {{REGISTRY}}/router:{{PLATFORM_TRAIN}}
-      arm: {{REGISTRY}}/router:{{PLATFORM_TRAIN}}
-      riscv64: {{REGISTRY}}/router:{{PLATFORM_TRAIN}}
+      amd64: ghcr.io/datasance/router:{{PLATFORM_TRAIN}}
+      arm64: ghcr.io/datasance/router:{{PLATFORM_TRAIN}}
+      arm: ghcr.io/datasance/router:{{PLATFORM_TRAIN}}
+      riscv64: ghcr.io/datasance/router:{{PLATFORM_TRAIN}}
     nats:
-      amd64: {{REGISTRY}}/nats:2.15.2
-      arm64: {{REGISTRY}}/nats:2.15.2
-      arm: {{REGISTRY}}/nats:2.15.2
-      riscv64: {{REGISTRY}}/nats:2.15.2
+      amd64: ghcr.io/datasance/nats:2.15.2
+      arm64: ghcr.io/datasance/nats:2.15.2
+      arm: ghcr.io/datasance/nats:2.15.2
+      riscv64: ghcr.io/datasance/nats:2.15.2
   nats:
     enabled: true
   events:
@@ -101,32 +75,34 @@ spec:
         config:
           arch: amd64
           host: 203.0.113.10
-`}</FlavorYaml>
+```
 
 Edit `host`, `ssh`, URLs, and architecture keys for your environment.
 
 Deploy:
 
-<CliBlock>{`{{CLI_NAME}} deploy -f controlplane.yaml -n prod`}</CliBlock>
+```bash
+potctl deploy -f controlplane.yaml -n prod
+```
 
 ## Verify the deployment
 
-<CliBlock>{`{{CLI_NAME}} get controllers`}</CliBlock>
+```bash
+potctl get controllers
+```
 
-<CliBlock>{`{{CLI_NAME}} describe controller ctrl-1`}</CliBlock>
+```bash
+potctl describe controller ctrl-1
+```
 
-<CliBlock>{`{{CLI_NAME}} describe controlplane`}</CliBlock>
+```bash
+potctl describe controlplane
+```
 
 :::tip[Add another controller host later?]
 
-You need a **full** remote ControlPlane record in namespace config (includes `auth` and `controller`). Use initial **`deploy -f`** or **`connect -f`** with the same YAML. See [Controller add-on](/learn/control-plane/controller-add-on).
+potctl needs the full ControlPlane record, with `auth` and `controller`, in its namespace config. It has it after `deploy -f`, or after `connect -f` with the same YAML. See [Several controllers](/learn/control-plane/remote-ha#controller-add-on).
 
 :::
 
-:::tip[Next step]
-
-With the control plane running, go to [Set up Edgelet nodes](/guides/nodes/add-edgelet-nodes) to provision **Edgelet v<EdgeletVersion />** on your edge hosts.
-
-:::
-
-<EditPageAdmonition />
+Next, [add Edgelet nodes](/guides/nodes/add-edgelet-nodes).

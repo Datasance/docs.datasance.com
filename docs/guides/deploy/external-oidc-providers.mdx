@@ -1,18 +1,15 @@
 ---
-title: External OIDC Providers
+title: External OIDC providers
 description: Map IdP groups and roles to Controller RBAC and configure Keycloak, Entra ID, Okta, or Auth0 for external OIDC.
 slug: /guides/deploy/external-oidc-providers
 keywords: [external oidc, rbac, keycloak, entra id, okta, auth0, groups, roles]
 ---
 
-import FlavorYaml from '@site/src/components/FlavorYaml';
-
 # External OIDC providers
 
-**Audience:** IdP and platform administrators  
-**Controller mode:** `AUTH_MODE=external`
+This page is for the people who run your identity provider. It applies when the Controller runs with `AUTH_MODE=external`.
 
-Register the OIDC **client** first using [External OIDC Authentication](/guides/deploy/external-oidc) (confidential client, PKCE S256, redirect URI, scopes, access-token `aud`).
+Register the OIDC client first, as described in [External OIDC](/guides/deploy/external-oidc). That covers the confidential client, PKCE S256, the redirect URI, scopes and the access token `aud`.
 
 ## Default groups and roles
 
@@ -56,8 +53,8 @@ User subject (first match): `preferred_username` → `username` → `email` → 
 
 ### RoleBinding when names differ
 
-<FlavorYaml title="RoleBinding (custom group name)">{`---
-apiVersion: {{API_VERSION}}
+```yaml title="RoleBinding (custom group name)"
+apiVersion: datasance.com/v3
 kind: RoleBinding
 metadata:
   name: platform-admins-admin
@@ -67,7 +64,7 @@ subjects:
 roleRef:
   kind: Role
   name: admin
-`}</FlavorYaml>
+```
 
 User binding when groups cannot be put in the token: bind a **User** subject that matches the JWT user claim (`email` vs `preferred_username` depends on the IdP).
 
@@ -166,7 +163,3 @@ After [client-setup verification](/guides/deploy/external-oidc#verification):
 | [Roles](/learn/access-control/roles) | System and custom roles |
 | [Role bindings](/learn/access-control/role-bindings) | Group and User subjects |
 | [Controller configuration](/reference/controller/controller-config) | Auth env vars |
-
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
-<EditPageAdmonition />

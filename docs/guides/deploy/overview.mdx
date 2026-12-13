@@ -1,82 +1,37 @@
 ---
 slug: /guides/deploy
-title: Platform Deployment Guide
-description: Deploy the control plane on remote hosts or Kubernetes and connect Edgelet nodes. Step-by-step ECN setup with embedded OIDC.
-keywords: [platform deployment, kubernetes edge, remote deployment, edge compute network, ecn setup, edgelet, embedded oidc, v3.9]
+title: Deploy PoT
+description: Deploy the PoT control plane on Linux hosts or on Kubernetes, then connect Edgelet nodes. The order of steps and which guide to follow.
+keywords: [deploy, control plane, kubernetes, remote hosts, edgelet, embedded oidc]
 ---
 
-import ProductName from '@site/src/components/flavor/ProductName';
-import CliName from '@site/src/components/flavor/CliName';
-import { CLI_NAME } from '@site/src/config/distribution';
+# Deploy PoT
 
-:::info[Authentication first]
+These guides take you from empty hosts to a running cluster: a control plane and the Edgelet nodes it manages. To try PoT on one machine first, use the [local quick start](/get-started/quick-start-local).
 
-**<ProductName /> v3.9** uses [embedded OIDC](/guides/deploy/embedded-oidc) by default. You do not need an external IdP for a new lab deploy. Set `auth.mode: embedded` and bootstrap credentials in your Control Plane YAML before you deploy.
+You need potctl on your own machine. See [Install potctl](/get-started/cli/introduction).
 
-Upgrading from **v3.8.0**? See [Upgrading to v3.9.0](/release-notes/upgrading-to-v3-9). Greenfield from **v3.7.x or older** starts at [Migrating to v3.8.0](/release-notes/migrating-to-v3-8).
+## Pick where the control plane runs
 
-:::
+| Control plane | Use it when | Guide |
+| --- | --- | --- |
+| On Linux hosts | You run the Controller on one or more servers that potctl reaches over SSH | [Control plane on hosts](/guides/deploy/remote-control-plane) |
+| On Kubernetes | You already run Kubernetes and want the operator to manage the Controller, Router and NATS | [Kubernetes with Helm](/guides/deploy/kubernetes-helm) or [Kubernetes with potctl](/guides/deploy/kubernetes-potctl) |
 
-:::tip[New to {CLI_NAME}?]
+[Control plane](/learn/control-plane) in Learn compares the options in more depth. Edgelet nodes always run on hosts, whichever you pick.
 
-Install potctl first: see [Install potctl](/get-started/cli/introduction).
+## Steps
 
-:::
+1. **Choose sign-in.** The control plane uses [embedded OIDC](/guides/deploy/embedded-oidc) by default, so you don't need your own identity provider. To use one, see [External OIDC](/guides/deploy/external-oidc). You set this in the control plane YAML before you deploy.
+2. **Open the network.** Allow the ports in [Prepare your network](/guides/deploy/prepare-your-network).
+3. **Prepare the hosts.** Set up SSH keys and passwordless sudo, as described in [Prepare remote hosts](/guides/deploy/prepare-your-remote-hosts). On Kubernetes, also [prepare the cluster](/guides/deploy/kubernetes-prepare-cluster).
+4. **Deploy the control plane.** Follow the guide for [hosts](/guides/deploy/remote-control-plane) or [Kubernetes](/guides/deploy/kubernetes-helm).
+5. **Add Edgelet nodes.** See [Add Edgelet nodes](/guides/nodes/add-edgelet-nodes).
 
-:::tip[Deployed a local ECN first?]
+## Options
 
-Try the [Quick Start Guide](/get-started/quick-start-local) before this guide. It covers the same <CliName /> workflows on a single machine.
+- **External database.** The Controller uses SQLite by default. For production or several controllers, use [an external database](/guides/deploy/external-database).
+- **No internet access.** For hosts that can't reach the internet or a registry, see [Air-gapped install](/guides/deploy/air-gapped).
+- **TLS.** Who sets up certificates depends on where the control plane runs. See [Securing the cluster](/learn/security/securing-cluster).
 
-:::
-
-# Introduction
-
-An **Edge Compute Network (ECN)** has two main parts: a **Control Plane** (Controller, Router, optional NATS) and **Edgelet nodes** at the edge.
-
-<CliName /> deploys and manages both from YAML manifests. This guide walks through a distributed ECN on remote hosts or a Kubernetes cluster.
-
-For architecture context, see [Welcome to PoT](/get-started/welcome).
-
-## Deployment path
-
-Follow these steps in order:
-
-1. **[Embedded OIDC](/guides/deploy/embedded-oidc)** - Set `auth.mode: embedded` and bootstrap credentials in your Control Plane YAML. For a corporate IdP, see [External OIDC](/guides/deploy/external-oidc).
-2. **[Prepare your network](/guides/deploy/prepare-your-network)** - Open firewall ports for Controller, Router, NATS, and EdgeOps Console.
-3. **[Prepare remote hosts](/guides/deploy/prepare-your-remote-hosts)** - SSH keys and passwordless sudo for <CliName />.
-4. **Deploy the Control Plane** - Choose [remote](/guides/deploy/remote-control-plane) or [Kubernetes](/guides/deploy/kubernetes-prepare-cluster) (<CliName /> or [Helm](/guides/deploy/kubernetes-helm)).
-5. **[Setup Edgelet nodes](/guides/nodes/add-edgelet-nodes)** - Install Edgelet **v<EdgeletVersion />** on edge hosts (platform train **v3.9**).
-
-## Deployment options
-
-### Remote Control Plane
-
-Deploy the Controller on one or more Linux hosts over SSH. Prepare the Controller host and each Edgelet node host. See [Remote Control Plane](/guides/deploy/remote-control-plane).
-
-### Kubernetes Control Plane
-
-Deploy the Controller, Operator, Router, and NATS on a Kubernetes cluster. You only need remote hosts for Edgelet nodes. Start at [Kubernetes - Prepare A Cluster](/guides/deploy/kubernetes-prepare-cluster).
-
-## TLS and trust by deploy path
-
-| Layer | Kubernetes | Local quick start | Remote SSH |
-| ----- | ---------- | ----------------- | ---------- |
-| Controller HTTPS | Operator pod TLS or Ingress | CLI `spec.tls` on Edgelet | `spec.tls` or `controllers[].tls` |
-| Router / NATS CAs | Operator Secrets | YAML validated; BYO upload on remote only today | CLI uploads global CA blocks after API is up |
-| CLI API trust | `spec.ca` in namespace trust store | Same | Same |
-
-Start at [Securing the cluster](/learn/security/securing-cluster), then open the guide for your path (Kubernetes, remote, or local).
-
-## Air-gapped networks
-
-For hosts that cannot reach the internet or container registries, see [Airgap Deployment](/guides/deploy/air-gapped). That page covers Edgelet image bundles, multi-arch offline transfer, and [Offline images in Learn](/learn/config/offline-images) for microservice images.
-
-:::tip[Where to go from here?]
-
-Start with [Embedded OIDC Authentication](/guides/deploy/embedded-oidc), then [Prepare your network](/guides/deploy/prepare-your-network).
-
-:::
-
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
-<EditPageAdmonition />
+Upgrading an existing cluster? See [Release notes](/release-notes).

@@ -1,30 +1,27 @@
-import { CLI_NAME } from '@site/src/config/distribution';
+---
+title: Prepare a Kubernetes cluster
+description: What a Kubernetes cluster needs before you deploy the PoT control plane on it, including a kubeconfig and RBAC permissions.
+keywords: [kubernetes, kubeconfig, rbac, gke, control plane]
+slug: /guides/deploy/kubernetes-prepare-cluster
+---
 
-:::tip[Not interested in using Kubernetes?]
-  <p>There are two flavours of Control Plane deployments - Remote and Kubernetes. This guide will focus on deploying a Control Plane on a Kubernetes cluster. Go to <a href="/guides/deploy/remote-control-plane">Remote - Deploy Control Plane</a> to deploy the Control Plane on a Linux host instead. Keep in mind that in such case, it will be necessary to prepare the host for Controller as well.</p>
-:::
+# Prepare a Kubernetes cluster
 
-# Prepare your Kubernetes Cluster
+On Kubernetes, the PoT operator runs the Controller, Router and NATS for you. Edgelet nodes still run on hosts outside the cluster. To run the control plane on hosts instead, see [Control plane on hosts](/guides/deploy/remote-control-plane).
 
-Some components of an Edge Compute Network ('ECN') can be deployed on Kubernetes. These components include Controllers. <code>{CLI_NAME}</code> will also install the PoT Operator to assist in the Kubernetes deployed Control Plane. Resources for routing will also be deployed.
+Managed clusters such as EKS, GKE and AKS work, and so does Minikube. MicroK8s and K3s are not fully supported, because they don't assign addresses to `LoadBalancer` Services.
 
-The platform can be installed easily on a managed Kubernetes Cluster provided by e.g. AWS, GCP, or Azure. Minikube is supported as well.
+## Kubeconfig
 
-Using lightweight Kubernetes implementations such as MicroK8s or K3s are not fully supported. They will likely fail because those platforms do not assign host or IP addresses to Load Balancer services.
-
-## Kube Config
-
-If we are familiar with `kubectl`, we will know that it relies on a configuration file typically found in `~/.kube/config` which contains credentials for it to connect to the Kubernetes API Server.
-
-<code>{CLI_NAME}</code> similarly relies on this configuration file. We need to make sure it is present on the host that we intend to use <code>{CLI_NAME}</code> from. The file can be saved anywhere on the host but it is recommended to keep it in `~/.kube/config` because all of this guide's examples assume it to be there.
+potctl and Helm use your kubeconfig, like `kubectl` does. The examples in these guides expect it at `~/.kube/config`.
 
 ## RBAC
 
-In order for <code>{CLI_NAME}</code> or Helm to do its thing with our Kubernetes cluster, we will have to make sure we have the right [RBAC permissions](https://kubernetes.io/docs/reference/access-authn-authz/rbac/).
+potctl and Helm need the right [RBAC permissions](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) on your cluster.
 
-The way we add these permissions will depend on our respective Kubernetes provider. Ultimately, we need the User Account associated with our `~/.kube/config` configuration file to have at least the following permissions:
+How you grant them depends on your provider. The user in your kubeconfig needs at least these permissions:
 
-```yaml
+```text
 Resources                               Verbs
 ---------                               -----
 configmaps                              [*]
@@ -42,20 +39,14 @@ apps.datasance.com                      [list get watch]
 controlplanes.datasance.com             [list get watch]
 ```
 
-If in doubt, we can use the default cluster role `cluster-admin`.
+If in doubt, use the built-in `cluster-admin` role.
 
-## Using Google Kubernetes Engine
+## Google Kubernetes Engine
 
-When using GKE to host our Kubernetes cluster, we need to ensure the [gcloud](https://cloud.google.com/sdk/gcloud/) CLI tool is installed. Once installed, we can connect to our cluster and get the requisite `~/.kube/config` file by running:
+On GKE, install the [gcloud](https://cloud.google.com/sdk/gcloud/) CLI, then fetch the kubeconfig:
 
 ```bash
 gcloud container clusters get-credentials <NAME> --region <REGION>
 ```
 
-:::tip[Where to go from here?]
-  <p>Now that we have the cluster up, we need to deploy the Control Plane onto the cluster. To use {CLI_NAME}, go to <a href="/guides/deploy/kubernetes-potctl">Kubernetes - Deploy Control Plane Using {CLI_NAME}</a>.</p>
-:::
-
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
-<EditPageAdmonition />
+Next, deploy the control plane [with Helm](/guides/deploy/kubernetes-helm) or [with potctl](/guides/deploy/kubernetes-potctl).
