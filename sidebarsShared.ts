@@ -321,6 +321,7 @@ export function buildGuidesSidebarV39(cliName: string): SidebarItem[] {
       items: [
         {type: 'doc', label: 'Applications and microservices', id: 'guides/workloads/applications'},
         {type: 'doc', label: 'Build a microservice', id: 'guides/workloads/build-a-microservice'},
+        {type: 'doc', label: 'Run common open-source apps', id: 'guides/workloads/open-source-apps'},
         {type: 'doc', label: 'Templates', id: 'guides/workloads/templates'},
         {type: 'doc', label: 'Registries and catalog', id: 'guides/workloads/registries'},
         {type: 'doc', label: 'Models and knowledge', id: 'guides/workloads/models-and-knowledge'},
