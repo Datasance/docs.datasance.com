@@ -15,6 +15,8 @@ const DIR_GROUPS_AFTER_REFERENCE_ROOTS = [
   'reference/potctl',
   'reference/controller',
   'reference/operator',
+  'reference/router',
+  'reference/nats-server',
   'release-notes',
 ];
 

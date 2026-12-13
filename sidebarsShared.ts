@@ -162,8 +162,8 @@ export function buildLearnPlatformComponentsCategory(): SidebarItem {
           {type: 'link', label: 'Helm chart', href: '/reference/operator/helm/'},
         ],
       },
-      {type: 'doc', label: 'Router', id: 'learn/platform-components/router'},
-      {type: 'doc', label: 'NATS Server', id: 'learn/platform-components/nats-server'},
+      {type: 'link', label: 'Router', href: '/reference/router/'},
+      {type: 'link', label: 'NATS Server', href: '/reference/nats-server/'},
       {
         type: 'category',
         label: 'Go SDK',

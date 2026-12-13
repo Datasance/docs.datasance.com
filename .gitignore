@@ -33,5 +33,7 @@ zz_materials
 /docs/reference/controller/
 /docs/reference/potctl/
 /docs/reference/ai-inference-onnx/
+/docs/reference/router/
+/docs/reference/nats-server/
 /docs/reference/operator/
 /docs/reference/edgeops-console/

@@ -14,6 +14,14 @@
 	path = components/ai-inference-onnx
 	url = https://github.com/Datasance/ai-inference-onnx
 	branch = develop
+[submodule "components/router"]
+	path = components/router
+	url = https://github.com/Datasance/router
+	branch = develop
+[submodule "components/nats-server"]
+	path = components/nats-server
+	url = https://github.com/Datasance/nats-server
+	branch = develop
 [submodule "components/iofog-operator"]
 	path = components/iofog-operator
 	url = https://github.com/Datasance/iofog-operator

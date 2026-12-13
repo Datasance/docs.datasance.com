@@ -16,7 +16,7 @@ The <ProductName /> message bus is NATS. This section is how an Edgelet node joi
 
 NATS must be enabled on the control plane before any of this works. See [Control plane](/learn/control-plane).
 
-Mounting credentials into a container stays on [NATS access](/learn/workloads/nats-access). The system microservice on the node (`system-<agentName>/nats`, leaf config, upstream servers) stays on [NATS fabric](/learn/edgelet-nodes/nats-fabric). The server binary and reload behavior stay on [NATS Server](/learn/platform-components/nats-server).
+Mounting credentials into a container stays on [NATS access](/learn/workloads/nats-access). The system microservice on the node (`system-<agentName>/nats`, leaf config, upstream servers) stays on [NATS fabric](/learn/edgelet-nodes/nats-fabric). The server binary and reload behavior stay on [NATS Server](/reference/nats-server/).
 
 Deploy rule documents with <CliName /> `deploy -f`. There is no `apply`.
 
@@ -61,7 +61,7 @@ After workloads with NATS access are deployed:
 - [Account rules](/learn/message-bus/account-rules) and [User rules](/learn/message-bus/user-rules)
 - [NATS access](/learn/workloads/nats-access)
 - [NATS fabric](/learn/edgelet-nodes/nats-fabric)
-- [NATS Server](/learn/platform-components/nats-server)
+- [NATS Server](/reference/nats-server/)
 - [NATS JWT authentication](/security/nats-jwt-authentication)
 - Tutorial: [Account export](/tutorials/acme-smart-plant/account-export)
 
