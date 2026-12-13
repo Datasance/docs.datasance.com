@@ -1,16 +1,13 @@
 ---
-title: Attach and Detach Edgelet Nodes
-description: Transfer Edgelet nodes between ECNs and namespaces with detach, attach, and move agent. Delete agent and configure agent for SSH updates.
-keywords: [edgelet node, detach, attach, move agent, delete agent, namespace, ecn, v3.9]
+title: Attach and detach Edgelet nodes
+description: Move Edgelet nodes between clusters and namespaces with detach, attach and move agent. Delete a node, or update its SSH details.
+keywords: [edgelet node, detach, attach, move agent, delete agent, namespace, cluster]
 slug: /guides/nodes/attach-detach
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import { CLI_NAME } from '@site/src/config/distribution';
-
 # Attach and detach
 
-You can transfer an **Edgelet node** from one ECN to another by detaching it and attaching it elsewhere.
+To move an Edgelet node to another cluster, detach it from this one and attach it to the other.
 
 :::warning[Detach stops workloads]
 
@@ -20,23 +17,31 @@ Detaching an Edgelet node deprovisions it on the Controller. Microservices on th
 
 Detach from the current namespace:
 
-<CliBlock>{`{{CLI_NAME}} detach agent zebra-1 -n factory-a`}</CliBlock>
+```bash
+potctl detach agent zebra-1 -n factory-a
+```
 
 If microservices still run on the node, the command fails unless you pass **`--force`**.
 
 List detached resources:
 
-<CliBlock>{`{{CLI_NAME}} get all --detached`}</CliBlock>
+```bash
+potctl get all --detached
+```
 
-Attach to another namespace or ECN:
+Attach it to another namespace or cluster:
 
-<CliBlock>{`{{CLI_NAME}} attach agent zebra-1 -n factory-b`}</CliBlock>
+```bash
+potctl attach agent zebra-1 -n factory-b
+```
 
 Attach expects Edgelet to **still be installed** on the host from before detach. It pushes AgentConfig, runs provision, and restores the namespace cache. If the host was wiped, run **`deploy -f`** with a fresh **`Agent`** manifest instead.
 
 Move between namespaces in one step:
 
-<CliBlock>{`{{CLI_NAME}} move agent zebra-1 factory-b -n factory-a`}</CliBlock>
+```bash
+potctl move agent zebra-1 factory-b -n factory-a
+```
 
 This runs **`detach agent`** in the source namespace (honors **`--force`** when passed) then **`attach agent`** in the destination namespace.
 
@@ -49,7 +54,9 @@ This runs **`detach agent`** in the source namespace (honors **`--force`** when 
 
 Use **`delete agent`** when the node should leave the fleet and the host should be cleaned up.
 
-<CliBlock>{`{{CLI_NAME}} delete agent zebra-1 -n factory-a`}</CliBlock>
+```bash
+potctl delete agent zebra-1 -n factory-a
+```
 
 Unless **`--force`** is set, delete refuses when microservices are still scheduled on the node. **`--force`** skips that check.
 
@@ -61,16 +68,14 @@ If SSH details are missing from namespace config, delete skips deprovision and u
 
 **`configure agent`** updates **`ssh.user`**, **`ssh.keyFile`**, and **`ssh.port`** in namespace or detached config. It does **not** change AgentConfig on the Controller.
 
-<CliBlock>{`{{CLI_NAME}} configure agent zebra-1 --user ubuntu --key ~/.ssh/new_key --port 22`}</CliBlock>
+```bash
+potctl configure agent zebra-1 --user ubuntu --key ~/.ssh/new_key --port 22
+```
 
 Use **`deploy -f`** with **`AgentConfig`** (or agent **`spec.config`**) for runtime limits, router, NATS, and EdgeGuard settings.
 
 ## See also
 
-- [{CLI_NAME} detach agent](/reference/cli/potctl/potctl_detach_agent) - CLI reference
+- [potctl detach agent](/reference/cli/potctl/potctl_detach_agent) - CLI reference
 - [Setup Edgelet Nodes](/guides/nodes/add-edgelet-nodes) - first-time deploy
 - [Upgrade and rollback](/guides/nodes/upgrade-rollback) - version changes while attached
-
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
-<EditPageAdmonition />

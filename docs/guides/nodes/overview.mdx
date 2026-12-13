@@ -1,54 +1,35 @@
 ---
-title: Edgelet Node Management
-description: Day-to-day operations on provisioned Edgelet nodes via potctl or iofogctl. Configuration, EdgeGuard, attach, volumes, pruning, upgrades, and debugging.
-keywords: [edgelet node management, agentconfig, edgelet, fleet operations, logs agent, exec agent, v3.9]
+title: Manage Edgelet nodes
+description: Day-to-day work on Edgelet nodes with potctl. Add nodes, change their configuration, move, upgrade and roll them back, prune images and repair them.
+keywords: [edgelet node management, agentconfig, edgelet, fleet operations, upgrade agent]
 slug: /guides/nodes
 ---
 
-import { CLI_NAME, EDGELET_VERSION, PLATFORM_TRAIN } from '@site/src/config/distribution';
+# Manage Edgelet nodes
 
-# Edgelet node management
+These guides cover the work you do on Edgelet nodes once your control plane runs. You do all of it from your own machine with potctl. In YAML the kind is `Agent`. In these pages we say Edgelet node.
 
-:::tip[Prerequisite: ECN with Edgelet nodes]
+No control plane yet? Start with [Deploy PoT](/guides/deploy).
 
-You need a working Edge Compute Network (ECN) with provisioned **Edgelet nodes**. If you have not deployed nodes yet, start with [Platform Deployment](/guides/deploy) and [Setup Edgelet Nodes](/guides/nodes/add-edgelet-nodes).
+| To do this | Read | Command |
+| --- | --- | --- |
+| Add nodes to the cluster | [Add Edgelet nodes](/guides/nodes/add-edgelet-nodes) | `potctl deploy -f agent.yaml` |
+| Change settings on running nodes | [Change node configuration](/guides/nodes/configuration-updates) | `potctl deploy -f agent-config.yaml` |
+| Detect hardware changes | [EdgeGuard](/guides/nodes/edgeguard) | `potctl deploy -f agent-config.yaml` |
+| Move a node to another namespace or cluster | [Attach and detach](/guides/nodes/attach-detach) | `potctl detach agent`, `potctl attach agent`, `potctl move agent` |
+| Copy host directories to nodes | [Distribute volumes](/guides/nodes/volume-distribution) | `potctl deploy -f volume.yaml` |
+| Free disk space | [Prune images](/guides/nodes/image-pruning) | `potctl prune agent` |
+| Change the Edgelet version | [Upgrade and roll back](/guides/nodes/upgrade-rollback) | `potctl upgrade agent`, `potctl rollback agent` |
+| Repair the Router or NATS on a node | [Reconcile a node](/guides/nodes/reconcile) | `potctl reconcile agent` |
+| Read logs or open a shell | [Debug a node](/guides/operate/debug-a-node) | `potctl logs agent`, `potctl exec agent` |
 
-:::
+Each node runs the Edgelet version that matches the platform train, <EdgeletVersion /> for <PlatformTrain />.
 
-Once Edgelet nodes are registered with the Controller, you run day-to-day operations from the orchestrator with **{CLI_NAME}**. In YAML the resource kind is still **`Agent`**; in prose we say **Edgelet node**.
+## From the control plane or on the node
 
-Platform train **v{PLATFORM_TRAIN}** pairs with **Edgelet v{EDGELET_VERSION}** on every node.
+Make changes through the Controller with potctl whenever you can. The Controller keeps the desired state and pushes it to every node. Change settings on the node itself, with `edgelet config` and `edgelet provision`, only to repair a node or when it can't reach the Controller. See [Edgelet configuration](/reference/edgelet/config).
 
-This section covers fleet operations. For how the Edgelet daemon works on the device, see [Edgelet](/reference/edgelet).
+## Related
 
-## What you can manage
-
-| Topic | Page | Typical command |
-| ----- | ---- | --------------- |
-| Runtime settings pushed from Controller | [Configuration updates](/guides/nodes/configuration-updates) | {CLI_NAME} deploy -f agent-config.yaml |
-| Hardware attestation | [EdgeGuard](/guides/nodes/edgeguard) | {CLI_NAME} deploy -f agent-config.yaml |
-| Move nodes between ECNs or namespaces | [Attach and detach](/guides/nodes/attach-detach) | {CLI_NAME} detach agent, {CLI_NAME} attach agent, {CLI_NAME} move agent |
-| Push host directories to nodes | [Volume distribution](/guides/nodes/volume-distribution) | {CLI_NAME} deploy -f volume.yaml |
-| Reclaim disk on nodes | [Image and disk pruning](/guides/nodes/image-pruning) | {CLI_NAME} prune agent |
-| Fleet Edgelet version changes | [Upgrade and rollback](/guides/nodes/upgrade-rollback) | {CLI_NAME} upgrade agent, {CLI_NAME} rollback agent |
-| Router/NATS platform on a node | [Reconcile platform](/guides/nodes/reconcile) | {CLI_NAME} reconcile agent |
-| Daemon logs and node debug shell | [Debugging](/guides/operate/debug-a-node) | {CLI_NAME} logs agent, {CLI_NAME} exec agent |
-
-## Orchestrator vs on-device changes
-
-| Layer | Tool | Use when |
-| ----- | ---- | -------- |
-| **Controller push** | {CLI_NAME} + AgentConfig | Fleet-wide config from the control plane |
-| **On-device** | edgelet config, edgelet provision | Break-glass or air-gapped node admin |
-
-See [Edgelet configuration](/reference/edgelet/config) and [Configuration reference](/reference/edgelet/config) for on-device keys.
-
-## See also
-
-- [Edgelet nodes in Learn](/learn/edgelet-nodes) - `Agent`, `AgentConfig`, and `spec.config` fields
-- [{CLI_NAME} Getting Familiar](/guides/potctl/getting-familiar) - namespaces, `get`, `describe`, `logs`
-- [Edgelet installation](/reference/edgelet/installation) - manual install and OTA on the host
-
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
-<EditPageAdmonition />
+- [Edgelet nodes](/learn/edgelet-nodes) in Learn: how nodes work, and the `Agent` and `AgentConfig` kinds
+- [Edgelet installation](/reference/edgelet/installation): installing Edgelet by hand
