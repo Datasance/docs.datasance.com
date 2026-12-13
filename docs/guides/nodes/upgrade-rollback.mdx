@@ -1,33 +1,34 @@
 ---
-title: Edgelet Upgrade and Rollback
-description: Upgrade and rollback Edgelet nodes with upgrade agent and rollback agent. Controller-driven OTA versus redeploy with package.version.
-keywords: [edgelet upgrade, rollback, ota, edgelet node, v3.9]
+title: Upgrade and roll back Edgelet
+description: Upgrade Edgelet nodes to the version the Controller expects, or roll them back, with potctl. When to redeploy instead, and what happens to workloads.
+keywords: [edgelet upgrade, rollback, ota, edgelet node]
 slug: /guides/nodes/upgrade-rollback
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import { CLI_NAME, EDGELET_VERSION, PLATFORM_TRAIN } from '@site/src/config/distribution';
+# Upgrade and roll back Edgelet
 
-# Upgrade and rollback
+potctl upgrades Edgelet nodes to the version the Controller expects, and can roll a node back to its previous release. For the current platform train, that is Edgelet <EdgeletVersion /> or later.
 
-{CLI_NAME} upgrades **Edgelet nodes** to the version the Controller expects and can roll back to the previous release on the host.
+## Upgrade with potctl
 
-Platform train **v{PLATFORM_TRAIN}** requires **Edgelet v{EDGELET_VERSION}+** on every node.
-
-## Upgrade from the orchestrator
-
-<CliBlock>{`{{CLI_NAME}} upgrade agent zebra-1`}</CliBlock>
+```bash
+potctl upgrade agent zebra-1
+```
 
 Optional target pin:
 
-<CliBlock>{`{{CLI_NAME}} upgrade agent zebra-1 --semver {{EDGELET_VERSION}}`}</CliBlock>
+```bash
+potctl upgrade agent zebra-1 --semver {{EDGELET_VERSION}}
+```
 
 The Controller schedules an **asynchronous** upgrade on the node. Poll status with **`describe agent`** (`isReadyToUpgrade`, version fields). Upgrade can take several minutes.
 
 Verify:
 
-<CliBlock>{`{{CLI_NAME}} get agents
-{{CLI_NAME}} describe agent zebra-1`}</CliBlock>
+```bash
+potctl get agents
+potctl describe agent zebra-1
+```
 
 If the version does not change, check logs on the host:
 
@@ -43,11 +44,13 @@ tail -f /var/log/edgelet/daemon-startup.log
 | **`upgrade agent`** | Node already enrolled; Controller-driven OTA to the expected train version |
 | **`deploy -f`** with new **`spec.package.version`** or image | Re-run bootstrap install path (for example major jump, broken OTA, or host repair) |
 
-Greenfield migration from legacy Java Agent to Edgelet requires new nodes, not in-place upgrade. See [Migrating to v3.8.0](/release-notes/migrating-to-v3-8).
+Nodes that still run the old Java agent can't be upgraded in place. Replace them with new Edgelet nodes. See [Migrating to v3.8.0](/release-notes/migrating-to-v3-8).
 
-## Rollback from the orchestrator
+## Roll back with potctl
 
-<CliBlock>{`{{CLI_NAME}} rollback agent zebra-1`}</CliBlock>
+```bash
+potctl rollback agent zebra-1
+```
 
 Rollback uses the previous release recorded on the node during the last successful upgrade.
 
@@ -56,7 +59,7 @@ Rollback uses the previous release recorded on the node during the last successf
 Fleet upgrades on linux use **two layers** (thin binary + fat embed). Operators may also run:
 
 ```bash
-sudo sh /usr/share/edgelet/install.sh --upgrade --version=v{EDGELET_VERSION}
+sudo sh /usr/share/edgelet/install.sh --upgrade --version=v{{EDGELET_VERSION}}
 sudo sh /usr/share/edgelet/install.sh --rollback
 ```
 
@@ -66,18 +69,14 @@ See [Edgelet installation](/reference/edgelet/installation) for airgap, controll
 
 | Action | Typical workload impact |
 | ------ | ----------------------- |
-| Thin binary upgrade | Brief control-plane restart; MS may survive with runtime split |
-| Fat bundle upgrade | Restart `edgelet-containerd` then `edgelet`; reconcile recreates MS |
+| Thin binary upgrade | Edgelet restarts briefly. Microservices can keep running with the runtime split. |
+| Fat bundle upgrade | `edgelet-containerd` restarts, then `edgelet`. Edgelet recreates the microservices. |
 | `rollback agent` | Same as upgrade path in reverse |
 
 See [Workload continuity](/reference/edgelet/workload-continuity) for embedded engine restart ordering.
 
 ## See also
 
-- [{CLI_NAME} upgrade agent](/reference/cli/potctl/potctl_upgrade) - CLI reference
+- [potctl upgrade agent](/reference/cli/potctl/potctl_upgrade) - CLI reference
 - [Edgelet installation](/reference/edgelet/installation) - `install.sh` and OTA receipts
 - [Persistence](/reference/edgelet/persistence) - backup before major upgrades
-
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
-<EditPageAdmonition />

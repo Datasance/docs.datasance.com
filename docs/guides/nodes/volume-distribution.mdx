@@ -1,27 +1,24 @@
 ---
-title: Volume Distribution to Edgelet Nodes
+title: Distribute volumes to Edgelet nodes
 description: Push host directories to Edgelet nodes with the Volume YAML kind and potctl deploy. Mount paths for microservice workloads.
 keywords: [volume, edgelet node, potctl, volumemount, edge volumes, deploy]
 slug: /guides/nodes/volume-distribution
 ---
 
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import CliBlock from '@site/src/components/CliBlock';
-import { CLI_NAME } from '@site/src/config/distribution';
+# Distribute volumes to Edgelet nodes
 
-# Volume distribution
+Microservices often need files on the node before their container starts. With a `Volume` file, potctl copies directories from your machine to the nodes you pick.
 
-Microservices often need files on the Edgelet node before a container starts. With {CLI_NAME}, you push directories from your operator machine to selected nodes using the **`Volume`** kind.
-
-This is **orchestrator-driven file distribution**. It is separate from:
+This is different from:
 
 - **`VolumeMount`** (ConfigMap/Secret materialization) - see [Volume mounts in Learn](/learn/config/volume-mounts)
 - On-node **`VOLUME`** mappings - see [Edgelet volumes](/reference/edgelet/volumes)
 
 ## Volume YAML
 
-<FlavorYaml>{`---
-apiVersion: {{API_VERSION}}
+```yaml
+---
+apiVersion: datasance.com/v3
 kind: Volume
 spec:
   name: secret
@@ -31,11 +28,13 @@ spec:
   agents:
     - zebra-1
     - zebra-2
-`}</FlavorYaml>
+```
 
 Deploy:
 
-<CliBlock>{`{{CLI_NAME}} deploy -f volume.yaml`}</CliBlock>
+```bash
+potctl deploy -f volume.yaml
+```
 
 With the example above, everything under `/tmp/` on your operator machine is pushed to `/tmp/secrets/` on **zebra-1** and **zebra-2**.
 
@@ -43,18 +42,16 @@ With the example above, everything under `/tmp/` on your operator machine is pus
 
 After the Volume is deployed, reference the destination path in microservice volume mappings. See [Applications in Learn](/learn/workloads/applications) for mount syntax.
 
-List, describe, and delete Volumes like any other {CLI_NAME} resource:
+List, describe, and delete Volumes like any other potctl resource:
 
-<CliBlock>{`{{CLI_NAME}} get volumes
-{{CLI_NAME}} describe volume secret
-{{CLI_NAME}} delete volume secret`}</CliBlock>
+```bash
+potctl get volumes
+potctl describe volume secret
+potctl delete volume secret
+```
 
 ## See also
 
 - [Volume kind](/reference/yaml/volume) - YAML overview
 - [Edgelet volumes](/reference/edgelet/volumes) - `VOLUME`, `BIND`, and prune behavior on the node
 - [Microservice registry and catalog](/guides/workloads/registries)
-
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
-<EditPageAdmonition />

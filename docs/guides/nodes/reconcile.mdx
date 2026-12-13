@@ -1,22 +1,23 @@
 ---
-title: Reconcile Platform on Edgelet Nodes
-description: Retry router and NATS platform provisioning on an Edgelet node with potctl reconcile agent on PoT v3.8.
+title: Reconcile a node
+description: Retry setting up the Router and NATS on an Edgelet node with potctl reconcile agent, when they didn't become healthy after a deploy or a change.
 keywords: [reconcile, edgelet node, potctl, router, nats, platform]
 slug: /guides/nodes/reconcile
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import { CLI_NAME } from '@site/src/config/distribution';
+# Reconcile a node
 
-# Reconcile platform
+After a deploy or a configuration change, the Controller sets up the Router and NATS system microservices on the node in the background. If they don't become healthy, run `reconcile agent` to try again.
 
-Use **`reconcile agent`** to retry async platform provisioning on an Edgelet node when router or NATS system microservices did not reach a healthy state after deploy or config change.
-
-<CliBlock>{`{{CLI_NAME}} reconcile agent zebra-1`}</CliBlock>
+```bash
+potctl reconcile agent zebra-1
+```
 
 You can also reconcile a **service** (not only the whole agent):
 
-<CliBlock>{`{{CLI_NAME}} reconcile service <SERVICE_NAME>`}</CliBlock>
+```bash
+potctl reconcile service <SERVICE_NAME>
+```
 
 ## When to use
 
@@ -39,10 +40,6 @@ See [Configuration updates](/guides/nodes/configuration-updates) and [Edgelet no
 
 ## See also
 
-- [{CLI_NAME} reconcile agent](/reference/cli/potctl/potctl_reconcile_agent) - CLI reference
+- [potctl reconcile agent](/reference/cli/potctl/potctl_reconcile_agent) - CLI reference
 - [Platform Components](/learn/platform-components) - Router and NATS overview
 - [Edgelet troubleshooting](/reference/edgelet/troubleshooting) - connectivity and MS health
-
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
-<EditPageAdmonition />

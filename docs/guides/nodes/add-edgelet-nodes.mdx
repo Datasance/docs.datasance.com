@@ -1,49 +1,36 @@
 ---
-title: Setup Edgelet Nodes
-description: Deploy remote and local Edgelet nodes with potctl or iofogctl over SSH. Bootstrap, AgentConfig, LocalAgent, and custom install scripts on platform train v3.9.
-keywords: [edgelet node, agent yaml, deploy, ssh, bootstrap, localagent, v3.9]
+title: Add Edgelet nodes
+description: Add Edgelet nodes to your cluster with potctl over SSH, or on your own machine. The Agent file, what potctl runs on the host, and custom install scripts.
+keywords: [edgelet node, agent yaml, deploy, ssh, bootstrap, localagent]
 slug: /guides/nodes/add-edgelet-nodes
 ---
 
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import CliBlock from '@site/src/components/CliBlock';
-import {
-  CLI_NAME,
-  CLI_REPO_EDGELET_ASSETS_URL,
-  EDGELET_VERSION,
-  PLATFORM_TRAIN,
-} from '@site/src/config/distribution';
+# Add Edgelet nodes
 
-:::warning[Make sure your remote hosts are ready for Edgelet installation via {CLI_NAME}!]
-<p>Go to <a href="/guides/deploy/prepare-your-remote-hosts">Prepare your Remote Hosts</a> to find out how to prepare Edgelet node hosts for installation.</p>
-:::
+Edgelet nodes are the hosts at the edge that run your workloads. The control plane can run anywhere, including the cloud. This guide adds nodes to it with potctl.
 
-# Setup Edgelet nodes
-
-The edge of an Edge Compute Network (ECN) is made of **Edgelet nodes**. Controllers can run anywhere, including cloud infrastructure. Edgelet nodes run on standalone hosts at the edge.
-
-Platform train **v{PLATFORM_TRAIN}** requires **Edgelet v{EDGELET_VERSION}** on every node. For manual installs outside {CLI_NAME}, see [Edgelet Installation](/reference/edgelet/installation).
+Prepare each host first, as described in [Prepare remote hosts](/guides/deploy/prepare-your-remote-hosts). potctl installs Edgelet <EdgeletVersion />, the version that matches the platform train. To install Edgelet by hand instead, see [Edgelet installation](/reference/edgelet/installation).
 
 ## Prerequisites
 
 Before you deploy **`kind: Agent`**:
 
 - A **control plane** must exist in the target namespace (`ControlPlane`, `KubernetesControlPlane`, or `LocalControlPlane`).
-- The remote host allows **passwordless sudo** for the SSH user. See [Prepare your Remote Hosts](/guides/deploy/prepare-your-remote-hosts).
+- The remote host allows **passwordless sudo** for the SSH user. See [Prepare remote hosts](/guides/deploy/prepare-your-remote-hosts).
 - Set **`spec.config.arch`** (`amd64`, `arm64`, `arm`, `riscv64`, or `auto`). Required for airgap, WASM shims, and arch-sensitive packages.
 - **`metadata.name`** must be lowercase alphanumeric. The name **`default-router`** is reserved.
 - Do not deploy a non-system **Agent** on the same hostname as the Controller **public URL**. Use the control plane **`systemAgent`** block for Edgelet on Controller hosts.
 
-Disconnected installs: set **`spec.airgap: true`** and pin **`spec.package.version`** (native, recommended) or a container image. See [Airgap Deployment](/guides/deploy/air-gapped).
+Disconnected installs: set **`spec.airgap: true`** and pin **`spec.package.version`** (native, recommended) or a container image. See [Air-gapped install](/guides/deploy/air-gapped).
 
 ## Deploy sequence
 
 When you run **`deploy -f`** with one or more agent documents:
 
-1. **AgentConfig phase** — Explicit **`kind: AgentConfig`** documents run first. For each **`Agent`** or **`LocalAgent`** without a matching AgentConfig, {CLI_NAME} **synthesizes** AgentConfig from **`spec.config`** (matched by **`metadata.name`**).
-2. **Bootstrap** — Embedded scripts (or your **`spec.scripts`** overrides) install Edgelet on the host.
-3. **Provision** — **`edgelet config`** and **`edgelet provision`** register the node with the Controller.
-4. **Namespace cache** — SSH details and agent metadata are stored under **`~/.iofog/v3`**.
+1. **AgentConfig phase.** Explicit **`kind: AgentConfig`** documents run first. For each **`Agent`** or **`LocalAgent`** without a matching AgentConfig, potctl **synthesizes** AgentConfig from **`spec.config`** (matched by **`metadata.name`**).
+2. **Bootstrap.** Embedded scripts (or your **`spec.scripts`** overrides) install Edgelet on the host.
+3. **Provision.** **`edgelet config`** and **`edgelet provision`** register the node with the Controller.
+4. **Namespace cache.** SSH details and agent metadata are stored under **`~/.iofog/v3`**.
 
 **Order in multi-document YAML:** Upstream **`upstreamRouters`** and **`upstreamNatsServers`** values are **agent names**. Those nodes must already exist on the Controller, or appear **earlier** in the same file.
 
@@ -55,8 +42,9 @@ Field reference: [Edgelet nodes in Learn](/learn/edgelet-nodes).
 
 Create `agent.yaml`:
 
-<FlavorYaml>{`---
-apiVersion: {{API_VERSION}}
+```yaml
+---
+apiVersion: datasance.com/v3
 kind: Agent
 metadata:
   name: zebra-1
@@ -81,25 +69,31 @@ spec:
     natsConfig:
       natsMode: leaf
       natsServerPort: 4222
-`}</FlavorYaml>
+```
 
 Edit `host`, `ssh.user`, and `ssh.keyFile` for your remote host.
 
-When you omit `scripts`, {CLI_NAME} runs the embedded Edgelet bootstrap bundle on the host over SSH, writes `config.yaml`, then runs `edgelet config` and `edgelet provision`.
+When you omit `scripts`, potctl runs the embedded Edgelet bootstrap bundle on the host over SSH, writes `config.yaml`, then runs `edgelet config` and `edgelet provision`.
 
 Deploy:
 
-<CliBlock>{`{{CLI_NAME}} deploy -f agent.yaml`}</CliBlock>
+```bash
+potctl deploy -f agent.yaml
+```
 
 ## Verify the deployment
 
-<CliBlock>{`{{CLI_NAME}} get agents`}</CliBlock>
+```bash
+potctl get agents
+```
 
-<CliBlock>{`{{CLI_NAME}} describe agent zebra-1`}</CliBlock>
+```bash
+potctl describe agent zebra-1
+```
 
 ## LocalAgent on the CLI machine
 
-Use **`kind: LocalAgent`** when you need an **extra** Edgelet node on the same machine that runs {CLI_NAME}. A **`LocalControlPlane`** deploy already provisions a **system** node via **`spec.systemAgent`**. Use **`LocalAgent`** only when you need another local node (for example desktop dev with docker).
+Use **`kind: LocalAgent`** when you need an **extra** Edgelet node on the same machine that runs potctl. A **`LocalControlPlane`** deploy already provisions a **system** node via **`spec.systemAgent`**. Use **`LocalAgent`** only when you need another local node (for example desktop dev with docker).
 
 - No SSH block. Bootstrap runs locally with the same layered scripts as remote agents.
 - **`spec.scripts`** overrides work the same way as on **`Agent`**.
@@ -111,8 +105,9 @@ See [LocalAgent fields](/reference/yaml/local-agent).
 
 Set `deploymentType: container` and pin the Edgelet image:
 
-<FlavorYaml>{`---
-apiVersion: {{API_VERSION}}
+```yaml
+---
+apiVersion: datasance.com/v3
 kind: Agent
 metadata:
   name: edge-1
@@ -123,20 +118,20 @@ spec:
     keyFile: ~/.ssh/id_rsa
   package:
     container:
-      image: {{REGISTRY}}/edgelet:{{EDGELET_VERSION}}
+      image: ghcr.io/datasance/edgelet:{{EDGELET_VERSION}}
   config:
     arch: amd64
     deploymentType: container
     containerEngine: docker
-`}</FlavorYaml>
+```
 
 When `containerEngine` is `docker` or `podman`, the bootstrap installs or configures that engine on the host unless you override **`scripts.deps`**. When `containerEngine` is `edgelet` (linux native default), the deps step is a no-op.
 
 ## Default bootstrap (no custom scripts)
 
-{CLI_NAME} installs Edgelet through **embedded shell layers** staged under `/tmp/edgelet-scripts` on the target host, then Go-side configuration and provisioning. The CLI does not call the upstream Edgelet monolith `install.sh` directly at runtime.
+potctl installs Edgelet through **embedded shell layers** staged under `/tmp/edgelet-scripts` on the target host, then Go-side configuration and provisioning. The CLI does not call the upstream Edgelet monolith `install.sh` directly at runtime.
 
-Embedded scripts ship in the CLI repository: <a href={CLI_REPO_EDGELET_ASSETS_URL}>assets/edgelet</a>.
+The embedded scripts are in the potctl repository under [assets/edgelet](https://github.com/Datasance/potctl/tree/develop/assets/edgelet).
 
 | Phase | What runs |
 | ----- | --------- |
@@ -159,7 +154,7 @@ Defaults when omitted: `deploymentType: native`, `containerEngine: edgelet` on l
 
 ## Customize Edgelet installation
 
-{CLI_NAME} can install Edgelet on many Linux distributions out of the box. To support other host environments, supply custom installation scripts for Edgelet and its dependencies.
+potctl can install Edgelet on many Linux distributions out of the box. To support other host environments, supply custom installation scripts for Edgelet and its dependencies.
 
 ### What you can override in YAML
 
@@ -173,13 +168,13 @@ Only three layers are overridable under `spec.scripts`:
 
 **Prerequisites** (`check_prereqs.sh`) is always embedded and always runs on remote hosts. Post-install layers (`install_init_units.sh`, `start_edgelet.sh`, `wait_edgelet_ready.sh`, `bundled.sh`, and others) always run with fixed script names. You cannot point them at alternate entrypoints in YAML.
 
-`scripts.dir` is a directory on the **operator machine**. {CLI_NAME} reads files locally, then stages them to `/tmp/edgelet-scripts` on the target host.
+`scripts.dir` is a directory on the **operator machine**. potctl reads files locally, then stages them to `/tmp/edgelet-scripts` on the target host.
 
 ### Custom install behavior
 
 When you set `scripts.install.entrypoint`, the CLI sets **custom install** mode:
 
-- {CLI_NAME} does **not** inject `package.version` or `package.container.image` into install args. Pass `--version=` or `--image=` in `scripts.install.args`.
+- potctl does **not** inject `package.version` or `package.container.image` into install args. Pass `--version=` or `--image=` in `scripts.install.args`.
 - Embedded `install.sh`, `install_container.sh`, and `lib/*.sh` are not staged. Your `scripts.dir` must contain every script the bootstrap sequence still invokes (detect init, post-install layers, and any libs your install script sources).
 - Airgap binary transfer still works. Include `--airgap` and `--bin-path=` in `scripts.install.args` when needed.
 
@@ -189,8 +184,9 @@ When you override only `scripts.deps.entrypoint`, the full embedded install bund
 
 Use this pattern for a corporate docker mirror or custom engine setup. Embedded install and post-install scripts still run.
 
-<FlavorYaml>{`---
-apiVersion: {{API_VERSION}}
+```yaml
+---
+apiVersion: datasance.com/v3
 kind: Agent
 metadata:
   name: meerkat-1
@@ -212,7 +208,7 @@ spec:
       args:
         - docker
         - native
-`}</FlavorYaml>
+```
 
 Place your custom `install_deps.sh` in `assets/edgelet`.
 
@@ -220,8 +216,9 @@ Place your custom `install_deps.sh` in `assets/edgelet`.
 
 When you set entrypoints for deps, install, and uninstall, `scripts.dir` must contain every script the bootstrap sequence invokes, not just the three entrypoints.
 
-<FlavorYaml>{`---
-apiVersion: {{API_VERSION}}
+```yaml
+---
+apiVersion: datasance.com/v3
 kind: Agent
 metadata:
   name: meerkat-2
@@ -250,7 +247,7 @@ spec:
       entrypoint: uninstall.sh
       args:
         - "--remove-data"
-`}</FlavorYaml>
+```
 
 Example script layout (minimum when install is custom):
 
@@ -273,10 +270,11 @@ Default embedded `install.sh` always receives `--skip-config` and `--skip-start`
 
 ### Example: airgap with custom install args
 
-Set `airgap: true` on the Agent. {CLI_NAME} transfers the binary to the host before bootstrap. With a custom install entrypoint, pass airgap flags explicitly:
+Set `airgap: true` on the Agent. potctl transfers the binary to the host before bootstrap. With a custom install entrypoint, pass airgap flags explicitly:
 
-<FlavorYaml>{`---
-apiVersion: {{API_VERSION}}
+```yaml
+---
+apiVersion: datasance.com/v3
 kind: Agent
 metadata:
   name: airgap-1
@@ -302,7 +300,7 @@ spec:
         - "--version={{EDGELET_VERSION}}"
         - "--skip-config"
         - "--skip-start"
-`}</FlavorYaml>
+```
 
 For default bootstrap airgap (no custom install), see [Airgap Deployment](/guides/deploy/air-gapped).
 
@@ -310,8 +308,9 @@ For default bootstrap airgap (no custom install), see [Airgap Deployment](/guide
 
 Edgelet on a remote Control Plane host uses the same bootstrap during CP deploy. Declare scripts under `controllers[].systemAgent.scripts`:
 
-<FlavorYaml>{`---
-apiVersion: {{API_VERSION}}
+```yaml
+---
+apiVersion: datasance.com/v3
 kind: ControlPlane
 metadata:
   name: cp-1
@@ -329,7 +328,7 @@ spec:
           containerEngine: edgelet
         scripts:
           dir: ./cp-scripts
-`}</FlavorYaml>
+```
 
 Bootstrap runs when the Control Plane host is prepared. Provision runs later when the system agent registers.
 
@@ -349,7 +348,3 @@ Check out the [Edgelet nodes in Learn](/learn/edgelet-nodes) for all fields.
 <p>Manage provisioned nodes in <a href="/guides/nodes">Edgelet node management</a> (configuration, attach, pruning, upgrade).</p>
 <p>Deploy microservices next: <a href="/get-started/quick-start-local">Quick Start With Local Deployment</a> or <a href="/guides/workloads/applications">Microservice Management</a>.</p>
 :::
-
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
-<EditPageAdmonition />

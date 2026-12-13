@@ -1,32 +1,33 @@
 ---
-title: Image and Disk Pruning on Edgelet Nodes
+title: Prune images on Edgelet nodes
 description: Reclaim disk on Edgelet nodes with potctl prune agent, pruningFrequency in AgentConfig, and edgelet system prune on the device.
 keywords: [pruning, edgelet node, potctl prune, pruningFrequency, disk, images]
 slug: /guides/nodes/image-pruning
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import { CLI_NAME } from '@site/src/config/distribution';
+# Prune images on Edgelet nodes
 
-# Image and disk pruning
+Edge hardware has little disk space. Edgelet can remove unused images and orphaned volume data on a schedule, or when you ask.
 
-Disk space on edge hardware is limited. Edgelet supports scheduled and on-demand pruning of unused images and orphaned volume data.
-
-## Prune from the orchestrator
+## Prune from potctl
 
 Trigger an immediate image prune on one Edgelet node:
 
-<CliBlock>{`{{CLI_NAME}} prune agent zebra-1`}</CliBlock>
+```bash
+potctl prune agent zebra-1
+```
 
 Prune using a **detached** agent record:
 
-<CliBlock>{`{{CLI_NAME}} prune agent zebra-1 --detached`}</CliBlock>
+```bash
+potctl prune agent zebra-1 --detached
+```
 
-See [{CLI_NAME} prune agent](/reference/cli/potctl/potctl_prune_agent) for flags.
+See [potctl prune agent](/reference/cli/potctl/potctl_prune_agent) for flags.
 
 ## Scheduled prune via AgentConfig
 
-Set **`pruningFrequency`** in **`AgentConfig`** (hours between cycles). v3.8 uses **`pruningFrequency`**, not legacy `dockerPruningFrequency`.
+Set `pruningFrequency` in `AgentConfig`, in hours between runs. Older files call it `dockerPruningFrequency`.
 
 ```yaml
 spec:
@@ -54,7 +55,3 @@ Orphaned **`VOLUME`** data under `/var/lib/edgelet/volumes/data/` is not removed
 - [AgentConfig fields](/reference/yaml/agent-config) - `pruningFrequency`, `availableDiskThreshold`
 - [Edgelet configuration reference](/reference/edgelet/config) - `pruningFrequency`, `watchdogEnabled`
 - [Troubleshooting](/reference/edgelet/troubleshooting) - disk growth after deletes
-
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
-<EditPageAdmonition />
