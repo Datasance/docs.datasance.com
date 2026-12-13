@@ -2,3 +2,7 @@
 	path = components/edgelet
 	url = https://github.com/Datasance/edgelet
 	branch = develop
+[submodule "components/controller"]
+	path = components/controller
+	url = https://github.com/Datasance/Controller
+	branch = develop

@@ -588,23 +588,6 @@ export function buildReferenceSidebarV39(cliName: string, cliSection: string): S
         },
       ],
     },
-    {
-      type: 'category',
-      label: 'Controller',
-      items: [
-        {type: 'doc', label: 'Configuration', id: 'reference/controller/controller-config'},
-        {type: 'doc', label: 'OIDC', id: 'reference/controller/oidc-configuration'},
-        {type: 'doc', label: 'External OIDC providers', id: 'reference/controller/external-oidc-providers'},
-        {type: 'doc', label: 'External OIDC client', id: 'reference/controller/external-oidc-client-setup'},
-        {type: 'doc', label: 'RBAC', id: 'reference/controller/rbac-reference'},
-        {type: 'doc', label: 'Control plane networking', id: 'reference/controller/networking-topology-controlplane'},
-        {type: 'doc', label: 'Messaging fabric', id: 'reference/controller/networking-topology-messaging-fabric'},
-        {type: 'doc', label: 'Service interconnection topology', id: 'reference/controller/networking-topology-service-interconnection'},
-        {type: 'doc', label: 'Service interconnection', id: 'reference/controller/service-interconnection'},
-        {type: 'doc', label: 'NATS access', id: 'reference/controller/nats-access'},
-        {type: 'doc', label: 'NATS rules', id: 'reference/controller/nats-rules'},
-      ],
-    },
     ...buildComponentReferenceCategories(),
     {
       type: 'category',

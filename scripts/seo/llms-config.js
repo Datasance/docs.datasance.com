@@ -50,11 +50,13 @@ function collectMdxIds(relDir) {
         walk(fullPath);
         continue;
       }
-      if (!entry.isFile() || !entry.name.endsWith('.mdx')) {
+      // .mdx for authored pages; .md for component reference imported from the submodules.
+      const ext = entry.name.endsWith('.mdx') ? '.mdx' : entry.name.endsWith('.md') ? '.md' : null;
+      if (!entry.isFile() || !ext) {
         continue;
       }
       const rel = path.relative(DOCS_DIR, fullPath).split(path.sep).join('/');
-      const docId = rel.slice(0, -'.mdx'.length);
+      const docId = rel.slice(0, -ext.length);
       if (docId.split('/').includes('md')) {
         continue;
       }
