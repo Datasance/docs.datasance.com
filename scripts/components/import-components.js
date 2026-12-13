@@ -11,6 +11,9 @@
  *  - URL: /reference/<route>/<file name>/, where a section's route defaults to the component name;
  *    the manifest's index page is /reference/<component>/, a section's index is /reference/<route>/.
  *    Two pages of any components never share a URL. A section `glob` lists generated pages.
+ *    A route that starts with "/" is a full site path in the learning path (LEARNING_PREFIXES),
+ *    for a component guide that keeps a Get started or Learn URL. A leading number prefix in a
+ *    file name (01-) orders pages on GitHub and is left out of the URL.
  *  - Sidebar: one folder per manifest section (with _category_.json), in manifest order.
  *  - Links: to a listed page -> its site URL; to the OpenAPI spec -> /api/<component>;
  *    to anything else in the repo -> GitHub at the pinned commit. Images are copied.
@@ -33,12 +36,16 @@ const COMPONENTS = path.join(ROOT, 'components');
 const OUT_ROOT = path.join(ROOT, 'docs', 'reference');
 const GITHUB_ORG = 'https://github.com/Datasance';
 const AUDIENCES = ['operator', 'developer', 'contributor'];
+// Learning-path paths a section route may claim with a leading "/" (locked URL map, path rule 1).
+const LEARNING_PREFIXES = ['/get-started/', '/learn/', '/guides/', '/tutorials/'];
 
 const strict = process.argv.includes('--strict');
 const quiet = process.argv.includes('--quiet');
 
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const baseName = (p) => path.basename(p).replace(/\.(md|ya?ml|json)$/i, '').toLowerCase();
+const baseName = (p) => path.basename(p).replace(/\.(md|ya?ml|json)$/i, '').replace(/^\d+-(?=.)/, '').toLowerCase();
+// URL prefix of a section route: /reference/<route> or, for a learning-path route, the route itself.
+const routeBase = (route) => (route.startsWith('/') ? route : `/reference/${route}`);
 
 function parsePage(text) {
   const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
@@ -164,12 +171,12 @@ function importComponent(repo) {
     if (!section) {
       url = `/reference/${comp}/`;
     } else if (asSectionIndex) {
-      url = `/reference/${section.route}/`;
+      url = `${routeBase(section.route)}/`;
     } else {
       const key = `${section.route}/${name}`;
-      if (names.has(key)) throw new Error(`${comp}: ${entry.path} and ${names.get(key)} both map to /reference/${key}/`);
+      if (names.has(key)) throw new Error(`${comp}: ${entry.path} and ${names.get(key)} both map to ${routeBase(section.route)}/${name}/`);
       names.set(key, entry.path);
-      url = `/reference/${key}`;
+      url = `${routeBase(section.route)}/${name}`;
     }
     claim(url.replace(/\/$/, ''), entry.path);
     pageUrls.set(entry.path, url);
@@ -178,7 +185,10 @@ function importComponent(repo) {
   if (man.index) add(man.index, null, 0);
   man.sections.forEach((sec, si) => {
     const route = sec.route || comp;
-    if (!/^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(route)) throw new Error(`${comp}: section "${sec.title}": route must be a lower-case path under /reference/, for example ${comp}/modules`);
+    const learning = route.startsWith('/');
+    const shape = /^\/?[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(route);
+    if (!shape || (learning && !LEARNING_PREFIXES.some((pre) => `${route}/`.startsWith(pre) && route.length > pre.length - 1)))
+      throw new Error(`${comp}: section "${sec.title}": route must be a lower-case path under /reference/, for example ${comp}/modules, or a learning-path path that starts with ${LEARNING_PREFIXES.join(', ')}`);
     const section = { ...sec, index: si, route };
     if (sec.index) add(sec.index, section, 0, true);
     const listed = [...(sec.pages || []), ...expandGlob(repoDir, sec.glob, sec.pages || [], sec.index)];
@@ -232,7 +242,9 @@ function importComponent(repo) {
     fs.writeFileSync(path.join(outDir, outRel), `---\n${yaml.dump(outFm, { lineWidth: -1 })}---\n\n${banner}${rewriteLinks(body, ctx)}`);
     stats.pages += 1;
   }
-  fs.writeFileSync(path.join(outDir, '_import.json'), JSON.stringify({ repo, component: comp, title: man.title || comp, commit, manifest: path.relative(ROOT, manifestFile), apis, stats, gaps }, null, 2) + '\n');
+  // A component whose pages all live in the learning path gets no category in the reference sidebar.
+  const inReference = pages.some((pg) => pg.url.startsWith('/reference/')) || apis.length > 0;
+  fs.writeFileSync(path.join(outDir, '_import.json'), JSON.stringify({ repo, component: comp, title: man.title || comp, commit, manifest: path.relative(ROOT, manifestFile), inReference, apis, stats, gaps }, null, 2) + '\n');
   return { repo, comp, commit, manifest: path.relative(ROOT, manifestFile), stats, gaps };
 }
 

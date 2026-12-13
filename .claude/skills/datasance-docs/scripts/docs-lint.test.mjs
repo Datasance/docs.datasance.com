@@ -87,3 +87,18 @@ test('manifest: routes, section index and glob', () => {
   assert.ok(r.includes('M7-route'));
   assert.ok(r.includes('M8-empty-glob'));
 });
+
+test('manifest: learning-path route and number prefixes', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-lint-'));
+  fs.mkdirSync(path.join(dir, 'guide'));
+  const page = '---\ntitle: Page\ndescription: A page that exists only to test the manifest checks of docs-lint.\naudience: operator\n---\n\n# Page\n\nText.\n';
+  for (const f of ['guide/01-shell.md', 'guide/02-nodes.md', 'guide/03-nodes.md']) fs.writeFileSync(path.join(dir, f), page);
+  // No top-level index is needed when every section keeps a learning-path URL.
+  // 02-nodes.md and 03-nodes.md both map to .../nodes/ once the prefix is dropped.
+  fs.writeFileSync(path.join(dir, 'docs.yaml'), 'contract: 1\ncomponent: x\nsections:\n  - title: Guide\n    route: /get-started/x\n    index: guide/01-shell.md\n    pages:\n      - guide/02-nodes.md\n      - guide/03-nodes.md\n  - title: Bad\n    route: /blog/x\n    pages:\n      - guide/01-shell.md\n');
+  const r = lintManifest(path.join(dir, 'docs.yaml'), { scope: 'component' });
+  const ids = rules(r);
+  assert.ok(!ids.includes('M5-index'), 'no index needed for learning-path sections');
+  assert.ok(ids.includes('M6-duplicate-name'), 'number prefix is left out of the URL');
+  assert.equal(r.filter((f) => f.rule === 'M7-route').length, 1, 'only /blog/x is refused');
+});
