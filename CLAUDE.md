@@ -26,6 +26,7 @@ static/                   images and static files
 - Write flavour-neutral docs. Use `{CLI_NAME}` and `{REGISTRY}` variables, never a hard-coded `potctl`/`iofogctl` or registry. Inside code use JSX `<code>{CLI_NAME}</code>`, not markdown backticks; `npm run fix:flavor-inline-code` converts them and `check:cli-fences` fails otherwise.
 - CLI reference pages are generated: `npm run prepare:cli` (needs sibling clones of potctl). Control-plane pages: `npm run sync:controlplane-docs` (needs potctl and iofog-operator clones). Don't edit generated pages by hand.
 - Moving or renaming a page needs an entry in `scripts/url-migration-map.yaml` so old links redirect.
+- `scripts/website-url-map.yaml` lists every docs URL that datasance.com links to. Don't move or remove one of those pages without updating the map; CI checks it after the build.
 - Don't create a new documentation version without the maintainer's decision.
 - v3.8.0 and older are a frozen static archive on the orphan `archive` branch, rebuilt only with `scripts/archive/build-archive.sh` (see its header). Deploys copy it into `build/` without overwriting live files. Don't edit the archive by hand.
 - Product names: PoT, Edgelet, potctl, EdgeOps Console. Don't use "ECN Viewer" or "Agent" for current releases.
