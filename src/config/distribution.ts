@@ -32,6 +32,15 @@ export const PLATFORM_TRAIN: string = versions.platformTrain;
 /** Edgelet binary and container image tag for the current platform train. Set in versions.json. */
 export const EDGELET_VERSION: string = versions.edgeletVersion;
 
+/** ONNX inference server engine release (git tag v<version>). Set in versions.json. */
+export const ONNX_VERSION: string = versions.onnxVersion;
+
+/** ONNX inference server dashboard release (git tag dashboard/v<version>). Set in versions.json. */
+export const ONNX_DASHBOARD_VERSION: string = versions.onnxDashboardVersion;
+
+/** ONNX Runtime version inside the engine images (the ort token in the image tag). Set in versions.json. */
+export const ONNX_RUNTIME_VERSION: string = versions.onnxRuntimeVersion;
+
 /** Label of the current docs version, such as v3.9 (no patch number). */
 export const DOCS_VERSION_LABEL: string = versions.docsLabel;
 

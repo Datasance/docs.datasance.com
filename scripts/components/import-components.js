@@ -68,6 +68,10 @@ function rewriteLinks(body, ctx) {
     if (i % 2 === 1) return part;
     const code = [];
     let s = part.replace(/`[^`\n]*`/g, (m) => { code.push(m); return `\u0000${code.length - 1}\u0000`; });
+    // A linked image (a badge): [![alt](image)](target). Rewrite the outer target first; the
+    // inner image is handled by the next pattern.
+    s = s.replace(/\[(!\[[^\]]*\]\([^)\s]+\))\]\(([^)\s]+)\)/g, (all, img, target) =>
+      `[${img}](${resolveTarget(target, ctx, false)})`);
     s = s.replace(/(!?)\[([^\]]*)\]\(([^)\s]+)(\s+"[^"]*")?\)/g, (all, bang, text, target, title = '') =>
       `${bang}[${text}](${resolveTarget(target, ctx, !!bang)}${title})`);
     s = s.replace(/(<img\s[^>]*src=")([^"]+)(")/g, (all, a, target, b) => `${a}${resolveTarget(target, ctx, true)}${b}`);
