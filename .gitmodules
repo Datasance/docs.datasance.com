@@ -1,0 +1,4 @@
+[submodule "components/edgelet"]
+	path = components/edgelet
+	url = https://github.com/Datasance/edgelet
+	branch = develop

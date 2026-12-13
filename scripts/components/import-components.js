@@ -1,0 +1,220 @@
+#!/usr/bin/env node
+/**
+ * Import component reference pages from the git submodules in components/ (Phase 8, D8.2 spike;
+ * decisions D5, D6 and R2). Contract: .claude/skills/datasance-docs/references/contract.md.
+ *
+ * For each components/<repo>/ it reads docs/docs.yaml (or, until the component has one,
+ * components/overrides/<repo>/docs.yaml) and writes the listed pages to
+ * docs/reference/<component>/ (generated, git-ignored):
+ *
+ *  - Pages are read as CommonMark: the importer adds `mdx: {format: md}` to the front matter.
+ *  - URL: /reference/<component>/<file name>/; the manifest's index page is /reference/<component>/.
+ *  - Sidebar: one folder per manifest section (with _category_.json), in manifest order.
+ *  - Links: to a listed page -> its site URL; to the OpenAPI spec -> /api/<component>;
+ *    to anything else in the repo -> GitHub at the pinned commit. Images are copied.
+ *  - Pages not in the manifest (internal notes) are never imported.
+ *  - Version variables ({{EDGELET_VERSION}} and the others) are filled by the site's remark plugin.
+ *  - Edit links point at the component repo's develop branch.
+ *
+ * A contract gap (missing front matter, description length, audience) is filled with a fallback
+ * and reported. --strict turns gaps into a failure (for D8.5). Exit 1 on a broken manifest.
+ *
+ * Usage: node scripts/components/import-components.js [--strict] [--quiet]
+ */
+const fs = require('fs');
+const path = require('path');
+const { execSync } = require('child_process');
+const yaml = require('js-yaml');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const COMPONENTS = path.join(ROOT, 'components');
+const OUT_ROOT = path.join(ROOT, 'docs', 'reference');
+const GITHUB_ORG = 'https://github.com/Datasance';
+const AUDIENCES = ['operator', 'developer', 'contributor'];
+
+const strict = process.argv.includes('--strict');
+const quiet = process.argv.includes('--quiet');
+
+const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const baseName = (p) => path.basename(p).replace(/\.(md|ya?ml|json)$/i, '').toLowerCase();
+
+function parsePage(text) {
+  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+  if (!m) return { fm: {}, body: text, hadFrontMatter: false };
+  return { fm: yaml.load(m[1]) || {}, body: text.slice(m[0].length), hadFrontMatter: true };
+}
+
+function firstHeading(body) {
+  const m = body.match(/^#\s+(.+?)\s*#*\s*$/m);
+  return m ? m[1].replace(/`/g, '').trim() : null;
+}
+
+function firstParagraph(body) {
+  const blocks = body.replace(/```[\s\S]*?```/g, '').split(/\n\s*\n/);
+  for (const b of blocks) {
+    const t = b.trim();
+    if (!t || /^(#|\||>|-|\*|\d+\.|<|!\[)/.test(t)) continue;
+    return t.replace(/\s+/g, ' ').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[`*_]/g, '');
+  }
+  return '';
+}
+
+function rewriteLinks(body, ctx) {
+  // Leave fenced code alone; rewrite inline links, images and HTML img src outside code.
+  const parts = body.split(/(^```[\s\S]*?^```[ \t]*$)/m);
+  return parts.map((part, i) => {
+    if (i % 2 === 1) return part;
+    const code = [];
+    let s = part.replace(/`[^`\n]*`/g, (m) => { code.push(m); return `\u0000${code.length - 1}\u0000`; });
+    s = s.replace(/(!?)\[([^\]]*)\]\(([^)\s]+)(\s+"[^"]*")?\)/g, (all, bang, text, target, title = '') =>
+      `${bang}[${text}](${resolveTarget(target, ctx, !!bang)}${title})`);
+    s = s.replace(/(<img\s[^>]*src=")([^"]+)(")/g, (all, a, target, b) => `${a}${resolveTarget(target, ctx, true)}${b}`);
+    return s.replace(/\u0000(\d+)\u0000/g, (m, n) => code[Number(n)]);
+  }).join('');
+}
+
+function resolveTarget(target, ctx, isImage) {
+  if (/^([a-z][a-z0-9+.-]*:|#|\/)/i.test(target)) return target; // absolute URL, anchor, site path
+  const [p, hash = ''] = target.split('#');
+  const anchor = hash ? `#${hash}` : '';
+  const repoRel = path.posix.normalize(path.posix.join(path.posix.dirname(ctx.srcRel), p));
+  if (repoRel.startsWith('..')) return target;
+  const docsRel = repoRel.startsWith('docs/') ? repoRel.slice(5) : null;
+  if (isImage) {
+    const abs = path.join(ctx.repoDir, repoRel);
+    if (fs.existsSync(abs) && fs.statSync(abs).isFile()) {
+      const name = `${slugify(path.dirname(repoRel))}-${path.basename(repoRel)}`;
+      fs.mkdirSync(path.join(ctx.outDir, 'img'), { recursive: true });
+      fs.copyFileSync(abs, path.join(ctx.outDir, 'img', name));
+      ctx.stats.images += 1;
+      return path.posix.relative(path.posix.dirname(ctx.outRel), `img/${name}`) || `img/${name}`;
+    }
+    return target;
+  }
+  if (docsRel && ctx.pageUrls.has(docsRel)) { ctx.stats.siteLinks += 1; return ctx.pageUrls.get(docsRel) + anchor; }
+  if (docsRel && ctx.apiUrls.has(docsRel)) { ctx.stats.siteLinks += 1; return ctx.apiUrls.get(docsRel); }
+  const abs = path.join(ctx.repoDir, repoRel);
+  const kind = fs.existsSync(abs) && fs.statSync(abs).isDirectory() ? 'tree' : 'blob';
+  if (!fs.existsSync(abs)) ctx.gaps.push(`${ctx.srcRel}: link to missing file ${target}`);
+  ctx.stats.githubLinks += 1;
+  return `${GITHUB_ORG}/${ctx.repo}/${kind}/${ctx.commit}/${repoRel}${anchor}`;
+}
+
+function importComponent(repo) {
+  const repoDir = path.join(COMPONENTS, repo);
+  const own = path.join(repoDir, 'docs', 'docs.yaml');
+  const override = path.join(COMPONENTS, 'overrides', repo, 'docs.yaml');
+  const manifestFile = fs.existsSync(own) ? own : fs.existsSync(override) ? override : null;
+  if (!manifestFile) return null;
+  const man = yaml.load(fs.readFileSync(manifestFile, 'utf8'));
+  const errors = [];
+  if (man.contract !== 1) errors.push('contract must be 1');
+  if (!man.component || !/^[a-z0-9-]+$/.test(man.component)) errors.push('component must be a lower-case name');
+  if (!Array.isArray(man.sections) || !man.sections.length) errors.push('sections must list at least one section');
+  if (errors.length) throw new Error(`${path.relative(ROOT, manifestFile)}: ${errors.join('; ')}`);
+
+  const commit = execSync('git rev-parse HEAD', { cwd: repoDir }).toString().trim();
+  const comp = man.component;
+  const outDir = path.join(OUT_ROOT, comp);
+  fs.rmSync(outDir, { recursive: true, force: true });
+  fs.mkdirSync(outDir, { recursive: true });
+
+  // Collect pages and their URLs first, so links between them resolve.
+  const pageUrls = new Map(); // docs-relative path -> site URL
+  const apiUrls = new Map();
+  const names = new Map();
+  const pages = [];
+  const apis = [];
+  const add = (p, section, position) => {
+    const entry = typeof p === 'string' ? { path: p, type: 'page' } : { type: 'page', ...p };
+    if (entry.type === 'openapi') {
+      apiUrls.set(entry.path, `/api/${comp}`);
+      apis.push({ spec: `components/${repo}/docs/${entry.path}`, href: `/api/${comp}`, label: `${man.title || comp} API`, position: section.index + 2 });
+      return;
+    }
+    const name = baseName(entry.path);
+    if (!section) {
+      pageUrls.set(entry.path, `/reference/${comp}/`);
+    } else {
+      if (names.has(name)) throw new Error(`${comp}: ${entry.path} and ${names.get(name)} both map to /reference/${comp}/${name}/`);
+      names.set(name, entry.path);
+      pageUrls.set(entry.path, `/reference/${comp}/${name}`);
+    }
+    pages.push({ ...entry, name, section, position });
+  };
+  if (man.index) add(man.index, null, 0);
+  man.sections.forEach((sec, si) => (sec.pages || []).forEach((p, pi) => add(p, { ...sec, index: si }, pi + 1)));
+
+  const gaps = [];
+  const stats = { pages: 0, siteLinks: 0, githubLinks: 0, images: 0 };
+  man.sections.forEach((sec, si) => {
+    if (!(sec.pages || []).some((p) => typeof p === 'string' || (p.type || 'page') === 'page')) return;
+    const dir = path.join(outDir, `${String(si + 1).padStart(2, '0')}-${slugify(sec.title)}`);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, '_category_.json'), JSON.stringify({ label: sec.title, position: si + 2, collapsed: false }, null, 2) + '\n');
+  });
+
+  for (const pg of pages) {
+    const srcRel = `docs/${pg.path}`;
+    const src = path.join(repoDir, srcRel);
+    if (!fs.existsSync(src)) { gaps.push(`${srcRel}: listed in the manifest but missing`); continue; }
+    const { fm, body, hadFrontMatter } = parsePage(fs.readFileSync(src, 'utf8'));
+    const sub = pg.section ? `${String(pg.section.index + 1).padStart(2, '0')}-${slugify(pg.section.title)}/` : '';
+    const outRel = `${sub}${pg.section ? pg.name : 'index'}.md`;
+    const ctx = { repo, repoDir, commit, srcRel, outDir, outRel, pageUrls, apiUrls, gaps, stats };
+
+    if (!hadFrontMatter) gaps.push(`${srcRel}: no front matter`);
+    const title = fm.title || firstHeading(body) || pg.name;
+    if (!fm.title && hadFrontMatter) gaps.push(`${srcRel}: no title`);
+    let description = fm.description;
+    if (!description || description.length < 50 || description.length > 160) {
+      if (hadFrontMatter) gaps.push(`${srcRel}: description must be 50 to 160 characters`);
+      if (!description) {
+        const para = firstParagraph(body);
+        description = para.length > 160 ? `${para.slice(0, 157).replace(/\s+\S*$/, '')}...` : para;
+      }
+    }
+    if (hadFrontMatter && !AUDIENCES.includes(fm.audience)) gaps.push(`${srcRel}: audience must be one of ${AUDIENCES.join(', ')}`);
+
+    const outFm = {
+      ...fm,
+      title,
+      ...(description ? { description } : {}),
+      mdx: { format: 'md' },
+      slug: pg.section ? `/reference/${comp}/${pg.name}` : `/reference/${comp}/`,
+      sidebar_position: pg.position,
+      ...(pg.section ? {} : { sidebar_label: 'Overview' }),
+      custom_edit_url: `${GITHUB_ORG}/${repo}/edit/develop/${srcRel}`,
+    };
+    delete outFm.audience;
+    const banner = `<!-- Generated by scripts/components/import-components.js from ${repo}@${commit.slice(0, 7)} ${srcRel}. Edit it in the component repo. -->\n\n`;
+    fs.writeFileSync(path.join(outDir, outRel), `---\n${yaml.dump(outFm, { lineWidth: -1 })}---\n\n${banner}${rewriteLinks(body, ctx)}`);
+    stats.pages += 1;
+  }
+  fs.writeFileSync(path.join(outDir, '_import.json'), JSON.stringify({ repo, component: comp, title: man.title || comp, commit, manifest: path.relative(ROOT, manifestFile), apis, stats, gaps }, null, 2) + '\n');
+  return { repo, comp, commit, manifest: path.relative(ROOT, manifestFile), stats, gaps };
+}
+
+function main() {
+  if (!fs.existsSync(COMPONENTS)) return;
+  const repos = fs.readdirSync(COMPONENTS).filter((d) => d !== 'overrides' && fs.statSync(path.join(COMPONENTS, d)).isDirectory());
+  let failed = false;
+  for (const repo of repos) {
+    if (!fs.existsSync(path.join(COMPONENTS, repo, '.git'))) {
+      console.error(`components/${repo} is empty. Run: git submodule update --init`);
+      failed = true;
+      continue;
+    }
+    let r;
+    try { r = importComponent(repo); } catch (e) { console.error(e.message); failed = true; continue; }
+    if (!r) { if (!quiet) console.log(`components/${repo}: no docs.yaml, skipped`); continue; }
+    if (!quiet) {
+      console.log(`components/${repo} @ ${r.commit.slice(0, 7)} (${r.manifest}): ${r.stats.pages} pages, ${r.stats.siteLinks} site links, ${r.stats.githubLinks} GitHub links, ${r.stats.images} images, ${r.gaps.length} contract gaps`);
+      for (const g of r.gaps) console.log(`  gap: ${g}`);
+    }
+    if (strict && r.gaps.length) failed = true;
+  }
+  if (failed) process.exit(1);
+}
+
+main();
