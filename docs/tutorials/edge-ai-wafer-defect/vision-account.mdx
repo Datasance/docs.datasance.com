@@ -10,13 +10,13 @@ keywords: [tutorial, edge ai, nats account rule, service import, inference]
 
 Deploy the account rule for the vision inspection application. It imports `inference.v2.>` and `inference.xfer.>` from the inference account, so wafer-inspector can call the server. `vision.inspections.>` stays inside the vision account.
 
-The file is `deploy/steps/12-nats-account-vision.yaml`.
+Save the YAML below as `vision-account.yaml`.
 
 ## YAML
 
 Replace both `<inference-account-id>` values with the public key you copied in the [inference server](/tutorials/edge-ai-wafer-defect/inference-server) step.
 
-```yaml title="12-nats-account-vision.yaml"
+```yaml title="vision-account.yaml"
 apiVersion: datasance.com/v3
 kind: NatsAccountRule
 metadata:
@@ -56,7 +56,7 @@ spec:
 
 ```bash
 potctl get nats-accounts
-potctl deploy -f deploy/steps/12-nats-account-vision.yaml
+potctl deploy -f vision-account.yaml
 ```
 
 ## What you should see

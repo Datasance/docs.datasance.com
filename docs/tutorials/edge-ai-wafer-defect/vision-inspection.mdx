@@ -15,11 +15,11 @@ Deploy the `vision-inspection` application with two microservices:
 
 Neither one loads the model. Only the inference server holds the weights.
 
-The file is `deploy/steps/13b-application-vision-inspection.yaml`.
+Save the YAML below as `vision-inspection.yaml`.
 
 ## YAML
 
-```yaml title="13b-application-vision-inspection.yaml"
+```yaml title="vision-inspection.yaml"
 apiVersion: datasance.com/v3
 kind: Application
 metadata:
@@ -82,7 +82,7 @@ On a single node, set both `agent.name` values to that node.
 ## Deploy
 
 ```bash
-potctl deploy -f deploy/steps/13b-application-vision-inspection.yaml
+potctl deploy -f vision-inspection.yaml
 ```
 
 ## What you should see

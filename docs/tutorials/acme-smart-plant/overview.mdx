@@ -13,14 +13,12 @@ Four machines (`M001` through `M004`) publish telemetry on **site-a**. Operators
 
 Default Edgelet node names are **site-a** and **ops-b**. You can change `agent.name`.
 
-<span id="demo-image-version-v110"></span>
-
 Service images are `ghcr.io/datasance/pot-edge-patterns/<service>:1.3.0`. Use that tag for every service in this example.
 
-Manifests are in [pot-edge-patterns](https://github.com/Datasance/pot-edge-patterns) under `deploy/steps/`. Deploy from that repo root:
+Each step page shows its YAML with a file name. Save the block under that name, then deploy it:
 
 ```bash
-potctl deploy -f deploy/steps/<file>.yaml
+potctl deploy -f <file>.yaml
 ```
 
 ## Topology
