@@ -21,12 +21,22 @@ One potctl can manage several clusters. It keeps its settings in `~/.iofog/v3`. 
 
 ## Linux
 
-The installer script adds the Datasance package repository. Then install the package for your distribution:
+On Debian or Ubuntu, add the Datasance package repository and its signing key, then install the package:
 
 ```bash
-wget -q -O - https://downloads.datasance.com/potctl_installer.sh | sudo bash
-sudo apt install -y potctl   # Debian, Ubuntu
-sudo yum install -y potctl   # RHEL, CentOS, Fedora
+wget -qO- https://downloads.datasance.com/datasance.gpg | sudo tee /etc/apt/trusted.gpg.d/datasance.gpg >/dev/null
+echo "deb [arch=all signed-by=/etc/apt/trusted.gpg.d/datasance.gpg] https://downloads.datasance.com/deb stable main" | sudo tee /etc/apt/sources.list.d/datasance.list >/dev/null
+sudo apt update
+sudo apt install -y potctl
+```
+
+On RHEL, CentOS or Fedora, add the repository file, then install the package:
+
+```bash
+cd /etc/yum.repos.d
+sudo curl -LO https://downloads.datasance.com/datasance.repo
+sudo yum update
+sudo yum install -y potctl
 ```
 
 Release binaries are built for amd64, arm64, armv6 and armv7.
