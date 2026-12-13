@@ -10,3 +10,7 @@
 	path = components/potctl
 	url = https://github.com/Datasance/potctl
 	branch = develop
+[submodule "components/ai-inference-onnx"]
+	path = components/ai-inference-onnx
+	url = https://github.com/Datasance/ai-inference-onnx
+	branch = develop
