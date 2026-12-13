@@ -18,6 +18,14 @@
 	path = components/go-sdk
 	url = https://github.com/Datasance/iofog-go-sdk
 	branch = develop
+[submodule "components/router"]
+	path = components/router
+	url = https://github.com/Datasance/router
+	branch = develop
+[submodule "components/nats-server"]
+	path = components/nats-server
+	url = https://github.com/Datasance/nats-server
+	branch = develop
 [submodule "components/iofog-operator"]
 	path = components/iofog-operator
 	url = https://github.com/Datasance/iofog-operator

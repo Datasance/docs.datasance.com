@@ -12,7 +12,7 @@ import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 This page is how an Edgelet node joins the message bus. You declare the node and its NATS role. The Controller creates the NATS system microservice, the certificates, and the upstream links.
 
-The system microservice (`system-<agentName>/nats`), leaf config, and upstream servers stay on [NATS fabric](/learn/edgelet-nodes/nats-fabric). The server binary and reload behavior are on [NATS Server](/learn/platform-components/nats-server). How a workload gets an account and a user JWT is on [NATS access](/learn/workloads/nats-access).
+The system microservice (`system-<agentName>/nats`), leaf config, and upstream servers stay on [NATS fabric](/learn/edgelet-nodes/nats-fabric). The server binary and reload behavior are on [NATS Server](/reference/nats-server/). How a workload gets an account and a user JWT is on [NATS access](/learn/workloads/nats-access).
 
 NATS must be enabled on the control plane. See [Control plane](/learn/control-plane).
 

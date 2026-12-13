@@ -227,7 +227,7 @@ The Controller creates `router-site-ca`, `default-router-local-ca`, `nats-site-c
 | Cluster membership | Every server's `server.conf` is rendered again. Growing from one server to many rebuilds the local NATS container. | Change list, and rebuild when the template changes |
 | Host or role change | Certificates reissued, Secrets remounted | Change list, `volumeMounts` |
 
-The Controller owns these objects. There is no operator rewrite to preserve. Image and port behavior for the containers is on [Router](/learn/platform-components/router) and [NATS Server](/learn/platform-components/nats-server).
+The Controller owns these objects. There is no operator rewrite to preserve. Image and port behavior for the containers is on [Router](/reference/router/) and [NATS Server](/reference/nats-server/).
 
 <CliBlock>{`{{CLI_NAME}} get system-microservices -n my-ecn
 {{CLI_NAME}} describe system-microservice system-<controller-agent>/router -n my-ecn

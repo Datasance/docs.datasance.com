@@ -21,8 +21,8 @@ They are not a second control plane guide. Deployment is on [Control plane](/lea
 | Component | Pin | Where it runs |
 | --------- | --- | ------------- |
 | [Operator](/learn/platform-components/operator) | <code>{REGISTRY}/operator:<PlatformTrain /></code> | Kubernetes. Reconciles a `ControlPlane` custom resource. |
-| [Router](/learn/platform-components/router) | <code>{REGISTRY}/router:<PlatformTrain /></code>, embedded Skupper Router **3.5.3** | Kubernetes, and as a system microservice on an Edgelet node. |
-| [NATS Server](/learn/platform-components/nats-server) | <code>{REGISTRY}/nats:2.15.2</code>, upstream `nats-server` **2.15.2**, entrypoint `iofog-nats` | Kubernetes hub, and as a system microservice on an Edgelet node. |
+| [Router](/reference/router/) | <code>{REGISTRY}/router:<PlatformTrain /></code>, with an embedded skupper-router. Versions are in the [release notes](/release-notes/whats-new). | Kubernetes, and as a system microservice on an Edgelet node. |
+| [NATS Server](/reference/nats-server/) | <code>{REGISTRY}/nats</code>, entrypoint `iofog-nats`. The tag is the embedded `nats-server` version, in the [release notes](/release-notes/whats-new). | Kubernetes hub, and as a system microservice on an Edgelet node. |
 | [Go SDK](/reference/go-sdk/) | `github.com/eclipse-iofog/iofog-go-sdk/v3`, the Go version in its `go.mod` or newer | A library. <CliName /> and the operator call it. |
 
 ## Where they run
