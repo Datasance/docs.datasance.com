@@ -25,7 +25,7 @@ The list and the detail panel are [Network](/get-started/edgeops-console/network
 
 `microservice` and `agent` need a router on the backend node. `routerMode: none` is rejected.
 
-`k8s` and `external` require `spec.defaultBridge: default-router`. Omitting `defaultBridge` selects that default. For `microservice` and `agent`, `defaultBridge` may instead be the UUID of an upstream router that node already uses.
+`k8s` and `external` require `spec.defaultBridge: default-router`. Omitting `defaultBridge` selects that default. For `microservice` and `agent`, `defaultBridge` may instead name an interior router that the node's router can reach, by Edgelet node UUID or name. The Controller matches the UUID first, then the name, and stores the UUID. A bridge behind another interior router is accepted; one in a separate part of the network is rejected. A named bridge keeps the listener on that router, and `serviceEndpoint` is its host. On Kubernetes, `k8sType`, `servicePort` and the cluster Service apply only to `default-router`. Changed in Controller 3.9.5.
 
 Tags live on `metadata.tags`, not under `spec`.
 

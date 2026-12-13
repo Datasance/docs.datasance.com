@@ -120,7 +120,9 @@ Pages never type a release number in prose. During a release the number changes 
 
   | Variable | Value |
   | --- | --- |
-  | `{{PLATFORM_TRAIN}}` | Platform release, for example the Controller and potctl train |
+  | `{{PLATFORM_TRAIN}}` | Platform train, for example 3.9.5. Use it in prose-like code, such as a version you print; use the component variables below for image tags |
+  | `{{CONTROLLER_VERSION}}`, `{{POTCTL_VERSION}}`, `{{OPERATOR_VERSION}}`, `{{ROUTER_VERSION}}` | Exact image or binary tag of that component. Equal to the platform train once every component has its final tag; a release candidate tag until then |
+  | `{{NATS_VERSION}}` | NATS image tag |
   | `{{EDGELET_VERSION}}` | Edgelet release |
   | `{{OPERATOR_CHART_VERSION}}` | Operator Helm chart release |
   | `{{ONNX_VERSION}}` | ONNX inference server engine release (git tag `v<version>`) |

@@ -59,15 +59,19 @@ spec:
     https: true
     secretName: controller-tls
   images:
-    operator: ghcr.io/datasance/operator:{{PLATFORM_TRAIN}}
-    controller: ghcr.io/datasance/controller:{{PLATFORM_TRAIN}}
-    router: ghcr.io/datasance/router:{{PLATFORM_TRAIN}}
-    nats: ghcr.io/datasance/nats:2.15.2
+    operator: ghcr.io/datasance/operator:{{OPERATOR_VERSION}}
+    controller: ghcr.io/datasance/controller:{{CONTROLLER_VERSION}}
+    router: ghcr.io/datasance/router:{{ROUTER_VERSION}}
+    nats: ghcr.io/datasance/nats:{{NATS_VERSION}}
   services:
     controller:
       type: LoadBalancer
     router:
       type: LoadBalancer
+    nats:
+      type: LoadBalancer
+    natsServer:
+      type: ClusterIP
   nats:
     enabled: true
     jetStream:

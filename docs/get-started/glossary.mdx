@@ -1,0 +1,66 @@
+---
+title: Glossary
+description: The PoT terms used across these docs, from the control plane to workloads, each with its icon, a one-line meaning and the page that explains it.
+keywords: [glossary, terms, taxonomy, pot, controller, edgelet, router, nats, potctl, edgeops console, microservice]
+slug: /get-started/glossary
+---
+
+# Glossary
+
+The terms these docs use, grouped by where they sit in a cluster. Each one links to the page that explains it. The icons are the same ones the diagrams use.
+
+## The platform
+
+| Term | What it means |
+| --- | --- |
+| PoT | The Datasance platform for running container applications and AI models on edge machines from one control plane. [Welcome](/get-started/welcome) |
+| Cluster | One control plane and the Edgelet nodes connected to it. potctl manages one cluster per namespace. [Learn overview](/learn) |
+| Platform train | The release version that the Controller, potctl, the operator and the Router share, such as <PlatformTrain />. Edgelet and NATS have their own versions. [Support matrix](/release-notes/support-matrix) |
+| Namespace | A potctl namespace holds one cluster on your workstation. On Kubernetes it is also the Kubernetes namespace of the control plane. [Getting familiar with potctl](/guides/potctl/getting-familiar) |
+
+## Control plane
+
+| Term | What it means |
+| --- | --- |
+| <PlatformIcon name="control-plane" />Control plane | The Controller with its Router and NATS hub. It runs on Kubernetes, on Linux hosts, or on one machine. [Control plane](/learn/control-plane) |
+| <PlatformIcon name="controller" />Controller | Stores the desired state, schedules microservices on nodes, issues certificates and serves the REST API. [Control plane](/learn/control-plane) |
+| <PlatformIcon name="edgeops-console" />EdgeOps Console | The web console, built into the Controller. It uses the same API and access rules as potctl. [EdgeOps Console](/get-started/edgeops-console) |
+| <PlatformIcon name="operator" />Operator | Runs the control plane on Kubernetes from a `ControlPlane` resource. potctl or the Helm chart installs it. [On Kubernetes](/learn/control-plane/kubernetes) |
+| <PlatformIcon name="potctl" />potctl | The command-line tool. It deploys the control plane and nodes, and applies your YAML files. [Install potctl](/get-started/cli/introduction) |
+
+## Nodes and networking
+
+| Term | What it means |
+| --- | --- |
+| <PlatformIcon name="edgelet" />Edgelet | The node agent and container runtime in one binary. It pulls its share of the desired state and runs it, also while offline. [Edgelet reference](/reference/edgelet/) |
+| <PlatformIcon name="edgelet-node" />Edgelet node | A machine that runs Edgelet and is registered with the Controller. Its YAML kind is `Agent`. [Edgelet nodes](/learn/edgelet-nodes) |
+| <PlatformIcon name="router" />Router | Connects services across nodes over mutual TLS. Each node runs one by default. [Router fabric](/learn/edgelet-nodes/router-fabric) |
+| <PlatformIcon name="nats" />NATS | The message bus for publish/subscribe and request/reply between microservices. A node runs a leaf or a server. [Message bus](/learn/message-bus) |
+| <PlatformIcon name="system-microservice" />System microservice | A container that the Controller runs on a node for PoT itself, such as the node's Router and NATS. [Networking](/learn/edgelet-nodes/networking) |
+| <PlatformIcon name="service" />Service | A stable address for a microservice, a node or an outside endpoint, reachable from other nodes through the Routers. [Services](/learn/network/services) |
+
+## Workloads
+
+| Term | What it means |
+| --- | --- |
+| <PlatformIcon name="application" />Application | A group of microservices that you deploy and manage together. [Applications](/learn/workloads/applications) |
+| Microservice | One container, Linux or WebAssembly, that runs on one Edgelet node. [Microservices](/learn/workloads/microservices) |
+| Template | A reusable blueprint for an application or a microservice, with variables you fill in at deploy time. [Application templates](/learn/workloads/application-templates) |
+| <PlatformIcon name="onnx-inference-server" />ONNX inference server | A microservice that serves ONNX models on an Edgelet node, over REST, gRPC and NATS. Released separately. [ONNX inference server](/reference/ai-inference-onnx/) |
+| AI Model Catalog | Models that the Controller pulls from OCI registries or Hugging Face and mounts into microservices. [AI Model Catalog](/learn/config/ai-model-catalog) |
+| AI Knowledge Catalog | Datasets and document bundles, delivered and mounted the same way as models. [AI Knowledge Catalog](/learn/config/ai-knowledge-catalog) |
+
+## Configuration and access
+
+| Term | What it means |
+| --- | --- |
+| <PlatformIcon name="config-map" />Config map | Plain configuration values that the Controller delivers to microservices. [Config maps](/learn/config/config-maps) |
+| Secret | Sensitive values, such as passwords and keys, delivered like config maps. [Secrets](/learn/config/secrets) |
+| Registry | Where images and models come from: an OCI registry or Hugging Face. [Registries](/learn/config/registries) |
+| Volume mount | Publishes one secret or config map as files to Edgelet nodes, where microservices mount them. [Volume mounts](/learn/config/volume-mounts) |
+| <PlatformIcon name="certificate" />Certificate | A TLS certificate in the cluster's catalog, signed by a certificate authority there or self-signed. [Certificates](/learn/config/certificates) |
+| <PlatformIcon name="role" />Role | A set of permissions on the Controller API. A role binding gives it to users, groups or service accounts. [Access control](/learn/access-control) |
+
+## Coming from Eclipse ioFog
+
+PoT is built from the same code as Eclipse ioFog, and some names differ. [Coming from Eclipse ioFog](/get-started/eclipse-iofog-users) maps them.

@@ -70,6 +70,16 @@ export const HEADER_ACTIONS = {
   primary: { href: s('/contact'), label: 'Contact us' },
 } as const;
 
+/**
+ * Docs bar only (not on the website header): GitHub and the trial request (founder notes 7
+ * and 8, 2026-12-13). The trial label follows the /trial page heading "Request a guided PoT
+ * trial" (company-knowledge marketing/messaging.md).
+ */
+export const DOCS_BAR_ACTIONS = {
+  github: { href: 'https://github.com/Datasance', label: 'Datasance on GitHub' },
+  trial: { href: s('/trial'), label: 'Request a trial' },
+} as const;
+
 export const SOCIAL = [
   { href: 'https://www.linkedin.com/company/datasance', name: 'LinkedIn', icon: 'linkedin' },
   { href: 'https://github.com/Datasance', name: 'GitHub', icon: 'github' },

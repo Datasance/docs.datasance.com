@@ -289,8 +289,10 @@ body {
   background: var(--ds-bg-subtle);
   text-decoration: none;
 }
+/* The section the reader is in: bold and full-contrast text (founder note 5, 2026-12-13). */
 .dx-docs-bar .navbar__link--active {
-  font-weight: 600;
+  color: var(--ds-text);
+  font-weight: 700;
 }
 .dx-docs-bar .dropdown > .navbar__link::after {
   margin-left: var(--ds-space-2);
@@ -342,6 +344,45 @@ body {
     width: var(--ds-control-md);
     padding: 0;
     justify-content: center;
+  }
+}
+/* GitHub icon and "Request a trial" at the right end of the docs bar (founder notes 7 and 8). */
+.dx-docs-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  margin-left: var(--ds-space-2);
+}
+.dx-docs-actions__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ds-control-md);
+  height: var(--ds-control-md);
+  border-radius: var(--ds-radius-md);
+  color: var(--ds-text-muted);
+}
+.dx-docs-actions__icon:hover {
+  background: var(--ds-bg-subtle);
+  color: var(--ds-text);
+}
+.dx-docs-actions__trial {
+  white-space: nowrap;
+}
+.dx-docs-actions__trial:hover {
+  text-decoration: none;
+}
+/* 997-1279 px: the sections, API and version menus share one line, so the button gets small. */
+@media (max-width: 1279.98px) {
+  .dx-docs-actions {
+    gap: var(--ds-space-1);
+    margin-left: 0;
+  }
+  .dx-docs-actions__trial {
+    height: var(--ds-control-sm);
+    padding: 0 var(--ds-space-3);
+    font-size: 13px;
+    border-radius: var(--ds-radius-sm);
   }
 }
 /* Mobile doc menu (drawer under 997 px). */

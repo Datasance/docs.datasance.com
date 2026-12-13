@@ -6,6 +6,8 @@
 // A consent test on a preview or local build can set
 // window.__DATASANCE_GA_TEST_ID__ to a made-up id to see gtag.js load.
 
+import siteConfig from "@generated/docusaurus.config";
+
 declare global {
   interface Window {
     /** Previews and local builds only: a measurement id a consent test sets. */
@@ -13,12 +15,15 @@ declare global {
   }
 }
 
-/** The docs' GA4 property (public id), the one @docusaurus/plugin-google-gtag used. */
-export const DOCS_GA_ID = "G-KGPCD08K90";
+/**
+ * The docs' GA4 measurement id. A public id, but it comes from the DOCS_GA_ID repository
+ * variable at build time (docusaurus.config.ts customFields), not from the code.
+ */
+export const DOCS_GA_ID: string = (siteConfig.customFields?.gaMeasurementId as string | undefined) ?? "";
 const PRODUCTION_HOST = "docs.datasance.com";
 
 export function gaMeasurementId(): string | null {
   if (typeof window === "undefined") return null;
-  if (window.location.hostname === PRODUCTION_HOST) return DOCS_GA_ID;
+  if (window.location.hostname === PRODUCTION_HOST) return DOCS_GA_ID || null;
   return window.__DATASANCE_GA_TEST_ID__ ?? null;
 }

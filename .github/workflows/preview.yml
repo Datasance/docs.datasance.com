@@ -35,7 +35,13 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: npm run build
+      - name: Build
+        run: npm run build
+        # Public search keys from repository variables (founder note 1). Search-only key.
+        env:
+          ALGOLIA_APP_ID: ${{ vars.ALGOLIA_APP_ID }}
+          ALGOLIA_SEARCH_API_KEY: ${{ vars.ALGOLIA_SEARCH_API_KEY }}
+          ALGOLIA_INDEX_NAME: ${{ vars.ALGOLIA_INDEX_NAME }}
       # Frozen archive of v3.8.0 and older (D8.1b): files from the orphan `archive`
       # branch, copied without overwriting anything the live build made.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
