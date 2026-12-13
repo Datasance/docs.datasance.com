@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "docusaurus": "docusaurus",
-    "start": "docusaurus start",
-    "build": "npm run clear && docusaurus build && node scripts/apply-url-migration-redirects.js && node scripts/write-static-redirects.js && node scripts/seo/postbuild-seo.js",
+    "start": "npm run import:components && docusaurus start",
+    "build": "npm run clear && npm run import:components && docusaurus build && node scripts/apply-url-migration-redirects.js && node scripts/write-static-redirects.js && node scripts/seo/postbuild-seo.js",
     "postbuild:seo": "node scripts/seo/postbuild-seo.js",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
@@ -23,7 +23,8 @@
     "check:website-map": "node scripts/check-website-url-map.js",
     "lint:docs": "node .claude/skills/datasance-docs/scripts/docs-lint.mjs",
     "test:skills": "node --test .claude/skills/datasance-docs/scripts/docs-lint.test.mjs",
-    "sync:skills": "node scripts/skills/sync-docs-skills.js"
+    "sync:skills": "node scripts/skills/sync-docs-skills.js",
+    "import:components": "node scripts/components/import-components.js"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",

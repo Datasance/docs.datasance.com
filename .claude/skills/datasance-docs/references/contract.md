@@ -2,7 +2,7 @@
 
 How a component repo keeps its docs so that the docs site can import them without hand edits. Version 1, Phase 8 (decision D5: each component repo owns its reference; the docs repo owns the learning path).
 
-The docs repo pulls each component repo in as a git submodule. During Phase 8 the submodules on `develop` pin `develop` commits; at release they pin release tags (decisions D6 and R2). The D8.2 submodule spike proves the import against this contract. If the spike changes a rule, this file changes in the same pull request.
+The docs repo pulls each component repo in as a git submodule under `components/`. During Phase 8 the submodules on `develop` pin `develop` commits; at release they pin release tags (decisions D6 and R2). Section 9 says what the docs site does with the pages.
 
 ## 1. Layout
 
@@ -120,3 +120,16 @@ node .claude/skills/datasance-docs/scripts/docs-lint.mjs --scope component --man
 ```
 
 The docs repo runs the same check, plus the site build and its link check, when it bumps the submodule.
+
+## 9. How the docs site imports pages
+
+`scripts/components/import-components.js` in the docs repo runs before every build and start (`npm run import:components`). For each submodule it:
+
+- reads `docs/docs.yaml`, or `components/overrides/<repo>/docs.yaml` in the docs repo while the component has none yet;
+- writes the listed pages to `docs/reference/<component>/` (generated, not committed), one folder per section;
+- reads them as CommonMark (it adds `mdx: {format: md}` to the front matter);
+- rewrites links: listed pages to their site URL, the OpenAPI spec to `/api/<component>`, any other repo file to GitHub at the pinned commit;
+- copies images and points the "Edit this page" link at the component repo's `develop` branch;
+- fills a missing title or description from the page's H1 and first paragraph and reports it as a contract gap. `--strict` fails on any gap (used at launch, D8.5).
+
+The OpenAPI page is rendered from the spec in the submodule, not from a copy.

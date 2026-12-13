@@ -370,11 +370,11 @@ const config: Config = {
             route: '/api/controller',
           },
           {
-            spec: 'openapi/edgelet-api.yaml',
+            spec: 'components/edgelet/docs/edgelet/edgelet-api-v1-openapi.yaml',
             route: '/api/v1.1.0/edgelet',
           },
           {
-            spec: 'openapi/edgelet-api.yaml',
+            spec: 'components/edgelet/docs/edgelet/edgelet-api-v1-openapi.yaml',
             route: '/api/edgelet',
           },
         ],
