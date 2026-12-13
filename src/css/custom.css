@@ -463,6 +463,13 @@ body {
   vertical-align: baseline;
 }
 
+/* Links in body text are underlined, as dds .ds-link: colour alone does not set them
+ * apart from the text around them (WCAG 1.4.1). Cards and heading anchors keep no line. */
+.markdown a:not(.hash-link):not(.card):not([class*='button']) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Code blocks: dds code (navy ground in light, subtle ground in dark). */
 .theme-code-block {
   --prism-background-color: var(--ds-code-bg) !important;
@@ -475,6 +482,13 @@ body {
 }
 .theme-code-block pre {
   background-color: var(--ds-code-bg) !important;
+}
+/* The oneDark comment colour is 3.1:1 on the dds code ground; dds code-muted passes AA. */
+.theme-code-block .token.comment,
+.theme-code-block .token.prolog,
+.theme-code-block .token.doctype,
+.theme-code-block .token.cdata {
+  color: var(--ds-code-muted) !important;
 }
 .theme-code-block pre,
 .theme-code-block code {

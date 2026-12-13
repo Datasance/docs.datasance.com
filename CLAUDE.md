@@ -18,7 +18,7 @@ static/                   images and static files
 - Node: `.nvmrc` (24). `npm ci`.
 - Preview: `npm run start`; `npm run build && npm run serve` for the production layout. Archived versions are not in the local build (see README).
 - CI (`.github/workflows/ci.yml`) runs on every pull request to `develop` or `main` and on pushes to `develop`: type check, URL redirects, build (broken internal links fail it), the website URL map check and the audit gate (`npm run audit:gate`). The gate fails on any npm advisory that is not in `scripts/audit/audit-allowlist.json`. Allowlist only build-time tools whose code never ships to readers, with a reason and an expiry at most 90 days ahead. Never allowlist a package that ends up in the browser bundle.
-- Preview (`.github/workflows/preview.yml`): `develop` and each pull request deploy to Cloudflare Pages (project `datasance-docs`, noindex). `main` deploys production to GitHub Pages (`deploy.yaml`).
+- Preview (`.github/workflows/preview.yml`): `develop` and each pull request deploy to Cloudflare Pages (project `datasance-docs`, noindex). `main` deploys production to GitHub Pages (`deploy.yaml`), after the same gates as CI with the website URL map in `--strict` mode.
 
 ## Rules
 

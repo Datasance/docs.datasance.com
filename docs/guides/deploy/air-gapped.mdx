@@ -23,7 +23,7 @@ Set **`spec.airgap: true`** on the YAML kind, or **`controllers[].airgap`** per 
 
 ## Native vs container on edge hosts
 
-| | **Native + `package.version` (recommended)** | **Container + `package.container.image`** |
+| Setting | **Native + `package.version` (recommended)** | **Container + `package.container.image`** |
 | --- | --- | --- |
 | **Edge host engine** | Embedded **`edgelet`** engine (default) | **docker** or **podman** must exist on the host |
 | **What potctl stages** | Edgelet binary from operator cache (`~/.iofog/v3/airgap-binaries/`) | Container images loaded on the host |
