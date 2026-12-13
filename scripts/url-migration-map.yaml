@@ -364,6 +364,60 @@ redirects:
   - legacy_path: /learn/control-plane/controller-add-on
     canonical_path: /learn/control-plane/remote-ha
     phase: migrate
+  # Phase 8.5 (2026-12-13): live docs.datasance.com URLs with no page on develop.
+  # The cluster-setup and workload-deployments pages were empty on the live site; each
+  # goes to the nearest current page.
+  - legacy_path: /contributing/
+    canonical_path: /contributing/guidelines
+    phase: migrate
+  - legacy_path: /getting-started/
+    canonical_path: /get-started/welcome
+    phase: migrate
+  - legacy_path: /tutorials/cluster-setup/agent-edge-leaf
+    canonical_path: /tutorials/chained-nodes
+    phase: migrate
+  - legacy_path: /tutorials/cluster-setup/agent-interior-server
+    canonical_path: /tutorials/chained-nodes
+    phase: migrate
+  - legacy_path: /tutorials/cluster-setup/agent-wasm
+    canonical_path: /tutorials/webassembly
+    phase: migrate
+  - legacy_path: /tutorials/cluster-setup/airgap-agent
+    canonical_path: /guides/deploy/air-gapped
+    phase: migrate
+  - legacy_path: /tutorials/cluster-setup/cp-vault
+    canonical_path: /tutorials
+    phase: migrate
+  - legacy_path: /tutorials/cluster-setup/k8s-ingress
+    canonical_path: /guides/deploy/kubernetes-helm
+    phase: migrate
+  - legacy_path: /tutorials/cluster-setup/remote-cp-airgap
+    canonical_path: /guides/deploy/air-gapped
+    phase: migrate
+  - legacy_path: /tutorials/cluster-setup/remote-cp-ha-tls
+    canonical_path: /learn/control-plane/remote-ha
+    phase: migrate
+  - legacy_path: /tutorials/workload-deployments/app-template
+    canonical_path: /learn/workloads/application-templates
+    phase: migrate
+  - legacy_path: /tutorials/workload-deployments/clickshouse-db
+    canonical_path: /guides/workloads/open-source-apps
+    phase: migrate
+  - legacy_path: /tutorials/workload-deployments/microservice-template
+    canonical_path: /learn/workloads/microservice-templates
+    phase: migrate
+  - legacy_path: /tutorials/workload-deployments/nodered
+    canonical_path: /guides/workloads/open-source-apps
+    phase: migrate
+  - legacy_path: /tutorials/workload-deployments/ollama
+    canonical_path: /tutorials/small-llm
+    phase: migrate
+  - legacy_path: /tutorials/workload-deployments/postgre
+    canonical_path: /guides/workloads/open-source-apps
+    phase: migrate
+  - legacy_path: /tutorials/workload-deployments/spin
+    canonical_path: /tutorials/webassembly
+    phase: migrate
 
 new_canonical_only:
   - /learn/config/ai-model-catalog
