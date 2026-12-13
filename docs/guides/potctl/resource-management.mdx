@@ -1,66 +1,51 @@
 ---
-title: Resource Management
-description: Deploy and delete ECN resources with potctl or iofogctl.
-keywords: [potctl, iofogctl, deploy, delete, ecn]
+title: Deploy and delete resources
+description: Deploy, update and delete PoT resources from YAML files with potctl.
+keywords: [potctl, deploy, delete, yaml, resources]
+slug: /guides/potctl/resource-management
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import { CLI_NAME } from '@site/src/config/distribution';
+# Deploy and delete resources
 
-# {CLI_NAME} Resource Management
+## Deploy
 
-## Deploying New Edge Compute Networks
+`potctl deploy -f` creates or updates whatever a YAML file describes. One file can hold a whole cluster, or one resource:
 
-<code>{CLI_NAME}</code> deploys an entire ECN from a single YAML file:
+```bash
+potctl deploy -f cluster.yaml
+potctl deploy -f controlplane.yaml
+potctl deploy -f agent.yaml
+potctl deploy -f application.yaml
+```
 
-<CliBlock>{`{{CLI_NAME}} deploy -f ecn.yaml`}</CliBlock>
+There is no separate `apply` command. Deploy is idempotent, so if it fails, fix the cause and run the same command again.
 
-You can also deploy individual components:
+When a file holds several documents, potctl deploys them in its own order by kind, not in file order. For example, a Role goes before the RoleBinding that uses it.
 
-<CliBlock>{`{{CLI_NAME}} deploy -f controlplane.yaml
-{{CLI_NAME}} deploy -f controller.yaml
-{{CLI_NAME}} deploy -f agent.yaml
-{{CLI_NAME}} deploy -f application.yaml`}</CliBlock>
+Models and knowledge also need to be attached to the nodes that use them:
 
-Deploy commands are idempotent. If a deploy fails, run the same command again.
+```bash
+potctl deploy -f model.yaml
+potctl attach model MODEL_NAME NODE_NAME...
+```
 
-Deploy **Model**, **Knowledge**, and **RuntimeClass** YAML the same way, then attach them to Edgelet nodes:
+Each kind and its fields are on the [YAML reference](/reference/yaml/application) pages. Learn explains how they fit together: [Control plane](/learn/control-plane), [Workloads](/learn/workloads), [Configuration](/learn/config).
 
-<CliBlock>{`{{CLI_NAME}} deploy -f model.yaml
-{{CLI_NAME}} deploy -f knowledge.yaml
-{{CLI_NAME}} attach model MODEL_NAME AGENT_NAME…
-{{CLI_NAME}} attach knowledge KNOWLEDGE_NAME AGENT_NAME…`}</CliBlock>
+## Delete
 
-Platform YAML specs: [Control plane in Learn](/learn/control-plane), [Applications in Learn](/learn/workloads/applications), [AI model catalog](/learn/config/ai-model-catalog), [AI knowledge catalog](/learn/config/ai-knowledge-catalog).
+```bash
+potctl delete agent edge-1
+potctl delete application line-monitor
+potctl delete microservice line-monitor/reader
+potctl delete model wafer-defect
+potctl delete knowledge my-kb
+```
 
-## Delete Components of Edge Compute Networks
+Deleting a control plane, Controller or Edgelet node stops it on the host. To undo a delete, deploy the resource again.
 
-Deleting Control Planes, Controllers, and Edgelet nodes terminates daemons on remote hosts.
+To remove everything in the namespace, or the namespace itself:
 
-<CliBlock>{`{{CLI_NAME}} delete controller alpaca-1
-{{CLI_NAME}} delete agent kiwi-1
-{{CLI_NAME}} delete application health-care-app
-{{CLI_NAME}} delete microservice health-case-ui
-{{CLI_NAME}} delete model wafer-defect
-{{CLI_NAME}} delete knowledge my-kb`}</CliBlock>
-
-To undo a deletion, re-run the deploy command for that resource.
-
-Wipe an entire ECN:
-
-<CliBlock>{`{{CLI_NAME}} delete all`}</CliBlock>
-
-Delete a namespace and its resources:
-
-<CliBlock>{`{{CLI_NAME}} delete namespace zoo-1 --force`}</CliBlock>
-
-:::info[Next steps?]
-  <ul>
-    <li><a href="/guides/potctl/connect-disconnect">Connecting to an existing ECN.</a></li>
-    <li><a href="/reference">Cluster resources index.</a></li>
-  </ul>
-:::
-
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
-<EditPageAdmonition />
+```bash
+potctl delete all
+potctl delete namespace plant-a --force
+```

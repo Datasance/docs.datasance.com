@@ -5,16 +5,11 @@ keywords: [workload orchestration, applications, microservices, templates, deplo
 slug: /guides/workloads
 ---
 
-import ProductName from '@site/src/components/flavor/ProductName';
-import CliName from '@site/src/components/flavor/CliName';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Workload orchestration
 
-<ProductName /> stores the software you run as objects on the control plane, then places containers on Edgelet nodes. This section is a short map of those objects. Field tables stay in Learn.
+PoT stores the software you run as objects on the control plane, then places containers on Edgelet nodes. This section is a short map of those objects. Field tables stay in Learn.
 
-You deploy a file with <CliName /> `deploy -f`. There is no `apply` command.
+You deploy a file with potctl `deploy -f`. There is no `apply` command.
 
 When one file holds several documents, the CLI sorts by kind, not by file order. Write the file in an order a person can read. The CLI still uses its own kind order.
 
@@ -28,12 +23,12 @@ When one file holds several documents, the CLI sorts by kind, not by file order.
 
 **Config objects** are what those workloads consume: registries, catalog items, models, knowledge, config maps, secrets, volume mounts, and volumes. The microservice names them. It does not paste their contents into the application file.
 
-<FlavorYaml title="line-monitor">{`---
-apiVersion: {{API_VERSION}}
+```yaml title="line-monitor"
+apiVersion: datasance.com/v3
 kind: Application
 metadata:
   name: line-monitor
-`}</FlavorYaml>
+```
 
 `metadata.name` is the group. Microservices, templates, and config objects refer to that name.
 
@@ -57,7 +52,7 @@ An application comes before its microservices, or in the same file with them.
 
 ## Also on the cluster
 
-These objects do not have Get Started pages. Read them in Learn:
+These objects have no guide here. Read about them in Learn:
 
 - [Runtime classes](/learn/config/runtime-classes)
 - [Certificates](/learn/config/certificates)
@@ -69,5 +64,3 @@ These objects do not have Get Started pages. Read them in Learn:
 - [Workloads](/learn/workloads)
 - [Applications](/learn/workloads/applications)
 - [Microservices](/learn/workloads/microservices)
-
-<EditPageAdmonition />
