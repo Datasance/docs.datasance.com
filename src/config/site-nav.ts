@@ -6,8 +6,9 @@
 //
 // Differences from the website, on purpose:
 // - "Docs" points to this site's home ("/") and is marked as the current page.
-// - The footer has no "Cookie settings" link: it opens the website's consent dialog,
-//   which the docs site does not have.
+// - The footer's "Cookie settings" opens the docs' own cookie settings dialog
+//   (src/theme/Footer, src/components/site/CookieConsent.tsx): the docs keep their
+//   own choice, as localStorage can't be shared across subdomains.
 
 export const SITE = 'https://datasance.com';
 const s = (path: string) => `${SITE}${path === '/' ? '' : path}`;

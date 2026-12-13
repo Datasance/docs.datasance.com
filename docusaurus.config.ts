@@ -272,6 +272,10 @@ const referenceMovedRedirects = toClientRedirects().filter((entry) => !learnMigr
 const IOFOG_REDIRECT_SCRIPT = `(function(){var p=location.pathname;if(p!=='/iofog'&&p.indexOf('/iofog/')!==0)return;var n=p.slice(6)||'/';n=n.replace(/iofogctl(?=_|\\/|$)/g,'potctl');location.replace(n+location.search+location.hash);})();`;
 
 const config: Config = {
+  // Google Analytics loads only after the visitor accepts it in the cookie banner
+  // (src/theme/Root.tsx, src/consent/); this module sends a page_view on each
+  // client-side page change while it runs. Replaces @docusaurus/plugin-google-gtag.
+  clientModules: [require.resolve('./src/consent/route-analytics.ts')],
   headTags: [
     { tagName: 'script', attributes: {}, innerHTML: IOFOG_REDIRECT_SCRIPT },
     // dds favicon set, as on datasance.com (static/dds/logo/favicon).
@@ -319,13 +323,6 @@ const config: Config = {
 
   plugins: [
     flavorYamlMdxPlugin,
-    [
-      '@docusaurus/plugin-google-gtag',
-      {
-        trackingID: 'G-KGPCD08K90',
-        anonymizeIP: false,
-      },
-    ],
     [
       '@docusaurus/plugin-client-redirects',
       {

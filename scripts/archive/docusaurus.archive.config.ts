@@ -16,9 +16,12 @@ const config: Config = { ...baseConfig };
 config.onBrokenLinks = 'warn';
 config.clientModules = [...(baseConfig.clientModules ?? []), path.resolve(__dirname, 'leave-archive.js')];
 
-// Keep the flavour plugins and gtag; drop client redirects (the live site owns them).
+// Keep the flavour plugins; drop client redirects (the live site owns them) and
+// Google Analytics: the archive has no cookie banner, so it loads no analytics
+// (docs cookie consent, founder 2026-12-13).
+const DROPPED_PLUGINS = ['@docusaurus/plugin-client-redirects', '@docusaurus/plugin-google-gtag'];
 config.plugins = (baseConfig.plugins ?? []).filter(
-  (p) => !(Array.isArray(p) && p[0] === '@docusaurus/plugin-client-redirects'),
+  (p) => !(Array.isArray(p) && DROPPED_PLUGINS.includes(p[0] as string)),
 );
 
 config.presets = (baseConfig.presets ?? []).map((preset) => {

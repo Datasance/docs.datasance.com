@@ -1,13 +1,15 @@
 import React, {type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import {Cairn, Icon} from '@site/src/components/dds';
+import {openCookieSettings} from '@site/src/consent/consent';
 import {FOOTER_GROUPS, FOOTER_LEGAL, FOOTER_TAGLINE, SITE, SOCIAL, type SiteLink} from '@site/src/config/site-nav';
 
 // Swizzled (eject of theme-classic Footer) for decision D8: the datasance.com footer
 // as dds markup, the same structure as the website's components/site/Footer.tsx.
 // Brand column with the footer line and the social marks, four link groups, then
-// the copyright line and the legal links. No "Cookie settings" link (see
-// src/config/site-nav.ts). The year is the build year.
+// the copyright line, the legal links and "Cookie settings", which opens the docs'
+// cookie settings dialog (src/components/site/CookieConsent.tsx) instead of a page,
+// as on the website. The year is the build year.
 
 const LINK = 'ds-link ds-link--quiet dx-footer__link';
 
@@ -71,6 +73,11 @@ export default function Footer(): ReactNode {
                   <FooterLink link={l} />
                 </li>
               ))}
+              <li>
+                <button type="button" className={LINK} onClick={openCookieSettings}>
+                  Cookie settings
+                </button>
+              </li>
             </ul>
           </nav>
         </div>
