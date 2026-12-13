@@ -1,21 +1,17 @@
 ---
-title: Bootstrap
-description: How the CLI installs Edgelet. Platform matrix, default pipeline, script merge, environment variables, and custom script layers.
-keywords: [edgelet bootstrap, install scripts, airgap, wasm, deployment type, v3.9]
+title: How potctl installs Edgelet
+description: The steps potctl runs to install Edgelet on a node, the scripts behind them, and how to replace them with your own.
+keywords: [edgelet bootstrap, install scripts, airgap, wasm, deployment type, custom scripts]
 slug: /learn/edgelet-nodes/bootstrap
 ---
 
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import CliName from '@site/src/components/flavor/CliName';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
+# How potctl installs Edgelet
 
-# Bootstrap
+When potctl adds a node, it installs Edgelet with a set of shell scripts that it carries inside its own binary. It copies them to the host, runs them in a fixed order, writes Edgelet's configuration file, and then provisions Edgelet against the Controller. This step is called the bootstrap.
 
-<CliName /> installs Edgelet with embedded shell layers. The layers are staged under a transient directory and run in a fixed order. Go-side configuration and provisioning follow the scripts. <CliName /> does not call an upstream monolith `install.sh` as the whole install.
+You don't need to read this page to add a node: the defaults work on supported Linux hosts. Read it when an install fails, or when your hosts need something the defaults don't do, such as a vendor package or an internal mirror. Then you can replace three of the steps with your own scripts.
 
-Both site flavors use the same layers. `apiVersion`, image registry, and banner strings follow the flavor. Align tags with control plane **v3.9** and Edgelet **v<EdgeletVersion />**. See [Edgelet nodes](/learn/edgelet-nodes).
-
-This page covers remote `Agent`, `LocalAgent`, and the system Edgelet node prepared during control plane deploy. Scripts on a node live at `spec.scripts`. Control plane hosts use `controllers[].systemAgent.scripts` or `spec.systemAgent.scripts`.
+The same steps run for `Agent`, `LocalAgent`, and the system node of a control plane. Your own scripts go in `spec.scripts` on a node, `controllers[].systemAgent.scripts` on a control plane on hosts, and `spec.systemAgent.scripts` on one machine.
 
 ## Platform and deployment matrix {/* #platform-and-deployment-matrix */}
 
@@ -24,7 +20,7 @@ This page covers remote `Agent`, `LocalAgent`, and the system Edgelet node prepa
 | Context | How the OS is determined |
 | ------- | ------------------------ |
 | Remote `Agent` or control plane system node | SSH `uname -s`, normalized to `linux`, `darwin`, or `windows` on first bootstrap |
-| `LocalAgent` or local control plane | OS of the machine running <CliName /> |
+| `LocalAgent` or local control plane | OS of the machine running potctl |
 
 Remote deploy assumes SSH. Windows hosts use Windows path conventions inside scripts. Scripts are still staged to `/tmp/edgelet-scripts` over SSH.
 
@@ -42,7 +38,7 @@ Defaults when omitted: `deploymentType: native`, `containerEngine: edgelet`.
 ### Paths
 
 | OS | Edgelet binary | Config directory | Config file | Script share dir after `bundled.sh` |
-| -- | -------------- | ---------------- | ----------- | ------------------------------------ |
+| --- | -------------- | ---------------- | ----------- | ------------------------------------ |
 | linux | `/usr/local/bin/edgelet` | `/etc/edgelet` | `/etc/edgelet/config.yaml` | `/usr/share/edgelet` |
 | darwin | `/usr/local/bin/edgelet` | `/etc/edgelet` | `/etc/edgelet/config.yaml` | `/usr/local/share/edgelet` |
 | windows | `%ProgramFiles%\Edgelet\edgelet.exe` | `%ProgramData%\Edgelet\config` | `…\config\config.yaml` | `%ProgramData%\Edgelet\scripts` |
@@ -78,7 +74,7 @@ Edgelet on a control plane host is bootstrapped when that host is prepared. The 
 
 ## Default bootstrap pipeline {/* #default-bootstrap-pipeline */}
 
-When `scripts` is omitted, or an entrypoint is left empty, <CliName /> embeds and runs the full bundle.
+When `scripts` is omitted, or an entrypoint is left empty, potctl embeds and runs the full bundle.
 
 | # | Step | Script or CLI | Purpose | Skip notes |
 | - | ---- | ------------- | ------- | ---------- |
@@ -110,7 +106,7 @@ WASM install runs only when all of the following hold:
 | `containerEngine` | `edgelet` or `docker` (not `podman`) |
 | `package.wasm` | At least one handler configured |
 
-If `package.wasm` is set and scope fails, <CliName /> prints a skip message and continues.
+If `package.wasm` is set and scope fails, potctl prints a skip message and continues.
 
 WASM artifacts are extracted on the CLI machine. They are not unpacked with `tar` on the remote host. Remote deploy copies raw shim binaries into the WASM staging directory.
 
@@ -142,7 +138,7 @@ A local **container** install on darwin or windows sets desktop container behavi
 | `wait_edgelet_ready.sh` | Service or API poll | Desktop container wait |
 | Extra env | Standard bootstrap env | Stage directory on `PATH` |
 
-Install Docker (or Podman where it is supported) before deploy. <CliName /> does not install container engines unless your custom scripts do.
+Install Docker (or Podman where it is supported) before deploy. potctl does not install container engines unless your custom scripts do.
 
 ## Embedded scripts
 
@@ -181,7 +177,7 @@ Default `install.sh` is always invoked with `--skip-config` and `--skip-start`. 
 
 ## Bootstrap environment variables
 
-<CliName /> prefixes every script command with these variables.
+potctl prefixes every script command with these variables.
 
 | Variable | Meaning |
 | -------- | ------- |
@@ -205,9 +201,7 @@ Remote commands use `sudo env VAR=… /tmp/edgelet-scripts/….sh` so sudo does 
 
 ## Scripts block {/* #yaml-reference-scripts-block */}
 
-<FlavorYaml title="scripts">
-
-```yaml
+```yaml title="scripts"
 scripts:
   dir: /path/to/scripts
   deps:
@@ -227,11 +221,9 @@ scripts:
       - "--remove-data"
 ```
 
-</FlavorYaml>
-
 | Field | Required | Description |
 | ----- | -------- | ----------- |
-| `dir` | Yes, if the block is present | Directory on the operator machine. <CliName /> reads files locally, then stages them. |
+| `dir` | Yes, if the block is present | Directory on the operator machine. potctl reads files locally, then stages them. |
 | `*.entrypoint` | No | Filename relative to the staged script root. Empty means the embedded default for that layer. |
 | `*.args` | No | Arguments appended to the entrypoint |
 
@@ -244,10 +236,8 @@ Only `deps`, `install`, and `uninstall` are overridable. `detect_init`, `install
 | Remote control plane system node | `controllers[].systemAgent.scripts` |
 | Local control plane system node | `systemAgent.scripts` |
 
-<FlavorYaml title="remote-agent-scripts.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="remote-agent-scripts.yaml"
+apiVersion: datasance.com/v3
 kind: Agent
 metadata:
   name: edge-node-1
@@ -271,8 +261,6 @@ spec:
         - "--skip-config"
         - "--skip-start"
 ```
-
-</FlavorYaml>
 
 ## Script merge {/* #script-merge */}
 
@@ -299,8 +287,8 @@ When `scripts.install.entrypoint` is set:
 
 | Behavior | Default install | Custom install |
 | -------- | --------------- | -------------- |
-| <CliName /> applies `package.version` to install args | Yes | No. Pass the version in `scripts.install.args`. |
-| <CliName /> applies `package.container.image` to install args | Yes | No. Pass image flags in args. |
+| potctl applies `package.version` to install args | Yes | No. Pass the version in `scripts.install.args`. |
+| potctl applies `package.container.image` to install args | Yes | No. Pass image flags in args. |
 | Airgap binary path wiring | Yes | Yes |
 | Embedded `install.sh`, `install_container.sh`, and `lib/*` staged | Yes | No |
 | Post-install layers executed | Yes | Yes, unless your install script fails the deploy |
@@ -340,7 +328,7 @@ WASM RuntimeClass deploy runs after those four shell layers (`install_init_units
 | Sudo | Always on bootstrap commands | Native Linux: sudo. Desktop container: none. |
 | Prerequisites | Passwordless sudo | Skipped (`LOCAL_INSTALL=1`) |
 | Config write | SSH install when the file is missing | CLI writes `config.yaml` |
-| OS detection | `uname -s` over SSH | OS of the <CliName /> process |
+| OS detection | `uname -s` over SSH | OS of the potctl process |
 
 ## Steps scripts cannot replace
 
@@ -380,22 +368,16 @@ Omit `scripts`. The full embedded bundle runs. Set `config.arch`, `deploymentTyp
 
 ### Directory without entrypoint overrides
 
-<FlavorYaml title="vendor-scripts">
-
-```yaml
+```yaml title="vendor-scripts"
 scripts:
   dir: ./vendor/edgelet-scripts
 ```
-
-</FlavorYaml>
 
 Files from `dir` are staged first. Embedded defaults for deps, install, uninstall, and post-install are appended. Use this to vendor scripts while keeping default entrypoints.
 
 ### Custom deps only
 
-<FlavorYaml title="custom-deps">
-
-```yaml
+```yaml title="custom-deps"
 scripts:
   dir: ./scripts
   deps:
@@ -403,15 +385,11 @@ scripts:
     args: ["docker", "native"]
 ```
 
-</FlavorYaml>
-
 Place `install_deps.sh` in `dir`. The embedded install bundle and post-install scripts still run.
 
 ### Custom install
 
-<FlavorYaml title="custom-install">
-
-```yaml
+```yaml title="custom-install"
 scripts:
   dir: ./scripts
   install:
@@ -422,15 +400,11 @@ scripts:
       - "--bin-path=/opt/airgap/edgelet-linux-amd64"
 ```
 
-</FlavorYaml>
-
 `dir` must include at least `detect_init.sh`, `install_init_units.sh`, `start_edgelet.sh`, `configure_container_edgelet.sh`, `wait_edgelet_ready.sh`, `bundled.sh`, and any `lib/*.sh` that `my_install.sh` sources. Pass version and image flags yourself.
 
 ### All three layers
 
-<FlavorYaml title="all-layers">
-
-```yaml
+```yaml title="all-layers"
 scripts:
   dir: /tmp/my-scripts
   deps:
@@ -442,15 +416,11 @@ scripts:
     entrypoint: uninstall.sh
 ```
 
-</FlavorYaml>
-
 Only `check_prereqs.sh` is appended from the embed. `dir` must contain every other script the sequence invokes.
 
 ### System node on a remote control plane
 
-<FlavorYaml title="system-agent-scripts">
-
-```yaml
+```yaml title="system-agent-scripts"
 controllers:
   - name: cp-host-1
     host: 10.0.0.10
@@ -466,17 +436,13 @@ controllers:
         dir: ./cp-scripts
 ```
 
-</FlavorYaml>
-
 Bootstrap runs during control plane host deploy. Provision runs when the system node is registered. The full control plane kind is on [Remote](/learn/control-plane/remote).
 
 ### Airgap with a custom install
 
-Set `airgap: true` on the node or control plane. <CliName /> transfers the binary before bootstrap. With a custom install, include the airgap flags in `scripts.install.args`:
+Set `airgap: true` on the node or control plane. potctl transfers the binary before bootstrap. With a custom install, include the airgap flags in `scripts.install.args`:
 
-<FlavorYaml title="airgap-install-args">
-
-```yaml
+```yaml title="airgap-install-args"
 scripts:
   install:
     entrypoint: install.sh
@@ -488,14 +454,10 @@ scripts:
       - "--skip-start"
 ```
 
-</FlavorYaml>
-
 ### Local desktop container
 
-<FlavorYaml title="desktop-container.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="desktop-container.yaml"
+apiVersion: datasance.com/v3
 kind: LocalAgent
 spec:
   config:
@@ -503,16 +465,14 @@ spec:
     containerEngine: docker
   package:
     container:
-      image: {{REGISTRY}}/edgelet:{{EDGELET_VERSION}}
+      image: ghcr.io/datasance/edgelet:{{EDGELET_VERSION}}
 ```
-
-</FlavorYaml>
 
 Expect no sudo, no host `config.yaml`, no `bundled.sh` publish, and the desktop wait and configure paths. Docker must already be installed.
 
 ### Windows local native
 
-Use `LocalAgent` on a Windows machine running <CliName />. Scripts use `%ProgramData%` and `%ProgramFiles%`. Staging still uses `/tmp/edgelet-scripts` in the shell environment. Confirm init and start paths match that shell.
+Use `LocalAgent` on a Windows machine running potctl. Scripts use `%ProgramData%` and `%ProgramFiles%`. Staging still uses `/tmp/edgelet-scripts` in the shell environment. Confirm init and start paths match that shell.
 
 ## Troubleshooting
 
@@ -529,4 +489,3 @@ Use `LocalAgent` on a Windows machine running <CliName />. Scripts use `%Program
 | Duplicate script behavior | A file in `dir` is overwritten by the embed | `check_prereqs.sh` always wins. Later duplicates in the stage list overwrite earlier writes. |
 | System node provision fails but Edgelet is installed | Bootstrap succeeded earlier | Check the Controller endpoint, auth, and provision key separately |
 
-<EditPageAdmonition />
