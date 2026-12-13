@@ -17,6 +17,7 @@ const DIR_GROUPS_AFTER_REFERENCE_ROOTS = [
   'reference/operator',
   'reference/router',
   'reference/nats-server',
+  'reference/go-sdk',
   'release-notes',
 ];
 

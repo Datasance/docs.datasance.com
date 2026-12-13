@@ -36,4 +36,5 @@ zz_materials
 /docs/reference/router/
 /docs/reference/nats-server/
 /docs/reference/operator/
+/docs/reference/go-sdk/
 /docs/reference/edgeops-console/
