@@ -11,6 +11,8 @@ Use `kind: ControlPlane` to run the control plane on Linux hosts, physical or vi
 
 The steps to install it are in [Remote control plane](/guides/deploy/remote-control-plane). The hosts need SSH key access and passwordless `sudo`: see [Prepare your remote hosts](/guides/deploy/prepare-your-remote-hosts).
 
+<DdsDiagram id="t2b-remote-control-plane" />
+
 ## One file, one or more hosts
 
 The file has two parts. The settings that apply to the whole control plane, such as sign-in, database, images, TLS and NATS, appear once under `spec`. Each host is one entry under `spec.controllers`, with its name, address, SSH details and a `systemAgent` block for its Edgelet. `systemAgent: {}` is enough: potctl fills in the defaults.

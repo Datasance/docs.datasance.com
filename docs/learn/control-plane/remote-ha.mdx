@@ -13,24 +13,7 @@ This page covers the host-based kind. On Kubernetes you get the same result with
 
 ## What each host runs
 
-```mermaid
-flowchart TB
-  subgraph host0 [First host]
-    C0[Controller]
-    R0[Default Router]
-    N0[NATS hub]
-  end
-  subgraph host1 [Second host]
-    C1[Controller]
-    R1[Router]
-    N1[NATS server]
-  end
-  DB[(PostgreSQL or MySQL)]
-  C0 --> DB
-  C1 --> DB
-  R1 --> R0
-  N1 --> N0
-```
+<DdsDiagram id="t2b-remote-control-plane" />
 
 Every host runs Edgelet, a Controller with the same settings, and a system node with a Router and, when NATS is on, a NATS server. The first host in the list runs the default Router and the NATS hub. The other hosts connect their Router and NATS server to them.
 

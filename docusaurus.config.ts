@@ -18,6 +18,7 @@ import { applySitemapPriorities, SITEMAP_IGNORE_PATTERNS } from './scripts/seo/s
 import flavorYamlMdxPlugin from './src/plugins/flavorYamlMdxPlugin';
 import remarkFlavorPlaceholders from './src/remark/remarkFlavorPlaceholders';
 import remarkMovedDocLinks from './src/remark/remarkMovedDocLinks';
+import remarkDdsDiagrams from './src/remark/remarkDdsDiagrams';
 
 const require = createRequire(import.meta.url);
 const { getLearnMigrationRedirects } = require('./scripts/url-migration-redirects.js');
@@ -351,7 +352,7 @@ const config: Config = {
           sidebarPath: './sidebars.ts',
           routeBasePath: '/',
           beforeDefaultRemarkPlugins: [remarkMovedDocLinks],
-          remarkPlugins: [remarkFlavorPlaceholders],
+          remarkPlugins: [remarkFlavorPlaceholders, remarkDdsDiagrams],
           lastVersion: 'current',
           // v3.8.0 and older are the frozen archive (scripts/archive/, D8.1b).
           versions: {

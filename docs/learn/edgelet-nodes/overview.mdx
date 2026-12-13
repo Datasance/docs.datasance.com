@@ -13,6 +13,8 @@ Each node also runs its own Router and NATS server, which the Controller sets up
 
 You need a [control plane](/learn/control-plane) before you add nodes. The reference for Edgelet itself, such as its configuration file, its API and its CLI, is in the [Edgelet reference](/reference/edgelet/).
 
+<DdsDiagram id="t3-inside-edgelet" />
+
 ## Three kinds
 
 You describe a node in YAML and deploy it with `potctl deploy -f`. In YAML the kind is called `Agent`, but everywhere else, including the EdgeOps Console, it's an Edgelet node.

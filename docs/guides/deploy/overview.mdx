@@ -20,6 +20,10 @@ You need potctl on your own machine. See [Install potctl](/get-started/cli/intro
 
 [Control plane](/learn/control-plane) in Learn compares the options in more depth. Edgelet nodes always run on hosts, whichever you pick.
 
+The diagram shows one way to lay out a larger cluster. Each site runs Edgelet nodes. A regional Edgelet node carries Router and NATS traffic for its sites. The control plane runs at HQ or in a cloud, and every Edgelet node also polls the Controller.
+
+<DdsDiagram id="t8-reference-deployment" />
+
 ## Steps
 
 1. **Choose sign-in.** The control plane uses [embedded OIDC](/guides/deploy/embedded-oidc) by default, so you don't need your own identity provider. To use one, see [External OIDC](/guides/deploy/external-oidc). You set this in the control plane YAML before you deploy.

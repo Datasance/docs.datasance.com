@@ -12,6 +12,8 @@ This path is TCP. Application messaging is [NATS access](/learn/workloads/nats-a
 
 Which node receives the connector, and which host it dials, is on [Service fields](/reference/yaml/service). Which nodes receive a listener is on [Distribution tags](/learn/network/distribution). The controller objects, connector hosts, and Kubernetes Service are on [Service interconnection](/reference/controller/service-interconnection).
 
+<DdsDiagram id="t5a-service-interconnection" />
+
 ## Worked pair
 
 Service `checkout` publishes microservice `orders/checkout` at target port `8080`. The Controller assigned bridge port `10024`. The microservice runs on an edge router and uses the bridge network, so the connector host is the bridge name `orders.checkout`. See [Bridge DNS](/learn/workloads/microservices#bridge-dns).

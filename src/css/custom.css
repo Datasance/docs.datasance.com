@@ -594,22 +594,40 @@ body {
   vertical-align: initial;
 }
 
-/* Architecture diagrams: fit within content layer, scale to fit */
-.theme-doc-markdown figure.arch-diagram {
-  max-width: 100%;
-  overflow: hidden;
+/* ---------- dds diagrams and platform icons (D8.4b) ----------
+   src/components/dds/DdsDiagram.tsx and PlatformIcon.tsx put the light and the dark file in the
+   HTML; the theme attribute shows one. The figure scroll itself is dds.css (.ds-figure-scroll). */
+[data-theme='light'] .dds-diagram__img--dark,
+[data-theme='dark'] .dds-diagram__img--light,
+[data-theme='light'] .dds-diagram__full--dark,
+[data-theme='dark'] .dds-diagram__full--light,
+[data-theme='light'] .dds-picon__img--dark,
+[data-theme='dark'] .dds-picon__img--light {
+  display: none;
 }
-.theme-doc-markdown figure.arch-diagram img {
-  max-width: 100%;
-  height: auto;
-  display: block;
-  cursor: zoom-in;
+.theme-doc-markdown figure.dds-diagram {
+  margin: var(--ds-space-6) 0 var(--ds-space-8);
 }
-.theme-doc-markdown figure.arch-diagram figcaption {
-  text-align: center;
+.dds-diagram .ds-figure-scroll {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+}
+.dds-diagram figcaption {
+  margin-top: var(--ds-space-2);
   font-size: 14px;
+  line-height: 20px;
   color: var(--ds-text-muted);
-  margin-top: 0.5rem;
+}
+.dds-picon {
+  display: inline-flex;
+  vertical-align: -3px;
+  margin-right: var(--ds-space-2);
+}
+.dds-picon__img {
+  display: block;
+  width: 16px;
+  height: 16px;
 }
 
 /* ---------- Footer: the website footer (src/theme/Footer) ---------- */

@@ -11,14 +11,14 @@ A PoT release is a set of components that ship together. Each one has its own re
 
 | Component | What it is | Where it runs | Reference |
 | --- | --- | --- | --- |
-| Controller | The control plane API, scheduler, certificate authority and EdgeOps Console host | Kubernetes, or a system node on a host | [Controller](/reference/controller/) |
-| Edgelet | The node agent and container runtime | Every edge machine, and every control plane host | [Edgelet](/reference/edgelet/) |
-| Router | Connects services across nodes over mutual TLS | Kubernetes, and as a system microservice on Edgelet nodes | [Router](/reference/router/) |
-| NATS server | The message bus between microservices | Kubernetes, and as a system microservice on Edgelet nodes | [NATS server](/reference/nats-server/) |
-| Operator | Runs the control plane from a `ControlPlane` resource | Kubernetes | [Operator](/reference/operator/) |
-| potctl | The command-line tool | Your workstation | [potctl](/reference/potctl/) |
-| EdgeOps Console | The web console | Served by the Controller | [EdgeOps Console](/get-started/edgeops-console) |
+| <PlatformIcon name="controller" />Controller | The control plane API, scheduler, certificate authority and EdgeOps Console host | Kubernetes, or a system node on a host | [Controller](/reference/controller/) |
+| <PlatformIcon name="edgelet" />Edgelet | The node agent and container runtime | Every edge machine, and every control plane host | [Edgelet](/reference/edgelet/) |
+| <PlatformIcon name="router" />Router | Connects services across nodes over mutual TLS | Kubernetes, and as a system microservice on Edgelet nodes | [Router](/reference/router/) |
+| <PlatformIcon name="nats" />NATS server | The message bus between microservices | Kubernetes, and as a system microservice on Edgelet nodes | [NATS server](/reference/nats-server/) |
+| <PlatformIcon name="operator" />Operator | Runs the control plane from a `ControlPlane` resource | Kubernetes | [Operator](/reference/operator/) |
+| <PlatformIcon name="potctl" />potctl | The command-line tool | Your workstation | [potctl](/reference/potctl/) |
+| <PlatformIcon name="edgeops-console" />EdgeOps Console | The web console | Served by the Controller | [EdgeOps Console](/get-started/edgeops-console) |
 | Go SDK | A Go library for the Controller API and the Edgelet API | Inside your own programs and microservices | [Go SDK](/reference/go-sdk/) |
-| ONNX inference server | Serves ONNX models on an Edgelet node. Released, version `{{ONNX_VERSION}}`. | As a microservice on Edgelet nodes | [ONNX inference server](/reference/ai-inference-onnx/) |
+| <PlatformIcon name="onnx-inference-server" />ONNX inference server | Serves ONNX models on an Edgelet node. Released, version `{{ONNX_VERSION}}`. | As a microservice on Edgelet nodes | [ONNX inference server](/reference/ai-inference-onnx/) |
 
 Your applications are not part of the control plane. You create them with potctl, the EdgeOps Console, the REST API or the Go SDK once the control plane is running.

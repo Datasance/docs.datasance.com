@@ -14,6 +14,8 @@ NATS must be enabled on the control plane. See [Control plane](/learn/control-pl
 
 TLS, operator JWT authentication, and encrypted JetStream are on by default. Operators do not run `nsc`, copy a server config, or place credentials on the node by hand.
 
+<DdsDiagram id="t5b-messaging-fabric" />
+
 ## `natsMode`
 
 The default is `leaf`. A leaf runs workloads and connects inward to the NATS servers. That is the usual Edgelet node.
