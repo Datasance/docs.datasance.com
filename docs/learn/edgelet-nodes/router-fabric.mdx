@@ -1,18 +1,15 @@
 ---
 title: Router fabric
 description: Router roles on an Edgelet node. Edge, interior, and none modes, TLS, listeners, upstream connectors, and Service bridges.
-keywords: [router, routerMode, upstreamRouters, edgelet node, amqp, service bridge, v3.9]
+keywords: [router, routerMode, upstreamRouters, edgelet node, amqp, service bridge]
 slug: /learn/edgelet-nodes/router-fabric
 ---
 
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Router fabric
 
-The router fabric is the AMQP mesh between **Edgelet nodes**. It is separate from a user `kind: Service`. A Service adds TCP connector and listener entries to the router `bridges` section. See [Services](/learn/network/services).
+The Routers on your nodes form one network, the router fabric. It carries [services](/learn/network/services): when a microservice on one node connects to a service port, the Routers carry that TCP connection to the microservice behind it on another node, over mutual TLS. This page explains the Router roles a node can take, the certificates and ports involved, and what the Controller writes for you.
 
-Set the fabric on `Agent` or `LocalAgent` `spec.config`, or on `AgentConfig` `spec`. Field tables are on [AgentConfig fields](/reference/yaml/agent-config). How reconcile creates the microservice is on [Networking](/learn/edgelet-nodes/networking).
+You set the role on the node, in `spec.config` of an `Agent` or `LocalAgent`, or in `spec` of an `AgentConfig`. Every field is in the [AgentConfig reference](/reference/yaml/agent-config). [Networking](/learn/edgelet-nodes/networking) gives the overview.
 
 ## What you declare
 
@@ -32,10 +29,8 @@ Creating `interior` yourself requires `edgeRouterPort` and `interRouterPort` on 
 
 `routerMode: none` rejects `kind: Service` backends of type `microservice` or `agent`, because there is no local router.
 
-<FlavorYaml title="interior-node.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="interior-node.yaml"
+apiVersion: datasance.com/v3
 kind: AgentConfig
 metadata:
   name: fabric-1
@@ -56,8 +51,6 @@ spec:
     jsStorageSize: 10g
     jsMemoryStoreSize: 1g
 ```
-
-</FlavorYaml>
 
 `edgeRouterPort` and `interRouterPort` are required when you set `routerMode: interior` on create. A typical workload node stays on `edge` and omits those ports. See [Networking](/learn/edgelet-nodes/networking).
 
@@ -82,7 +75,7 @@ Interior routers use host networking so edge and inter-router ports bind on the 
 Two self-signed CAs, valid for 60 months, are created on first use. They are not [catalog CertificateAuthority](/learn/config/certificates) resources.
 
 | CA | Signs | Used for |
-| -- | ----- | -------- |
+| --- | ----- | -------- |
 | `router-site-ca` | `router-site-server-<agentName>` | Edge and inter-router links between routers |
 | `default-router-local-ca` | `router-local-server-<agentName>`, `router-local-agent-<agentName>` | AMQPS on this node, and local clients with client certificates |
 
@@ -138,4 +131,3 @@ Change the role, ports, host, or upstream list, or deploy a Service. The Control
 
 On a Kubernetes control plane, hub storage may use a ConfigMap for `skrouterd.json`. Edgelet nodes store config in the router system microservice spec. See [Services](/learn/network/services).
 
-<EditPageAdmonition />

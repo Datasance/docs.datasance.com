@@ -1,96 +1,57 @@
 ---
 title: Lifecycle
-description: Day-2 verbs for an Edgelet node. Delete, detach, attach, move, prune, upgrade, reconcile, configure, and where the procedures live.
-keywords: [edgelet node, lifecycle, delete, detach, attach, upgrade, reconcile, v3.9]
+description: What each day-2 potctl command does to an Edgelet node, on the Controller, on the host and in your workstation's settings.
+keywords: [edgelet node, lifecycle, delete, detach, attach, move, upgrade, reconcile, prune]
 slug: /learn/edgelet-nodes/lifecycle
 ---
 
-import Link from '@docusaurus/Link';
-import { CLI_DOCS_DIR, CLI_NAME } from '@site/src/config/distribution';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Lifecycle
 
-These verbs change an **Edgelet node** after the first `deploy -f`. Field reference stays on [Remote node](/learn/edgelet-nodes/remote), [Local node](/learn/edgelet-nodes/local), and [AgentConfig](/learn/edgelet-nodes/agent-config). Where Get started already has the steps, this page points there.
+After a node runs, you change it with a handful of potctl commands. They act in up to three places: the node's record on the Controller, Edgelet on the host, and the settings potctl keeps on your workstation. This page shows which command touches what. The steps for each task are in the [Edgelet nodes guides](/guides/nodes).
 
-Start, stop, and rename are microservice verbs. They do not start or stop the Edgelet node. See [Applications](/guides/workloads/applications) and [Microservices](/learn/workloads/microservices). `move agent` moves the node between namespaces. Microservice move is a workload action.
+Starting, stopping and moving microservices are workload commands. They don't start or stop the node itself.
 
-## What each verb touches
+## What each command touches
 
-| Command | Controller API | Edgelet on the host | CLI namespace config |
-| ------- | -------------- | ------------------- | -------------------- |
-| `deploy -f` (`Agent` or `LocalAgent`) | Create or update through AgentConfig | Bootstrap and provision | Node record stored |
-| `deploy -f` (AgentConfig only) | Create or update the node | No | No host record unless paired with a node kind |
-| `delete agent` | Delete the node when reachable | Deprovision and uninstall with data removal | Remove the node and trim volumes |
-| `detach agent` | Delete the node | Deprovision only | Move to the detached store |
-| `attach agent` | Recreate and provision | Uses the stored SSH or local spec | Attach to the namespace |
-| `prune agent` | Prune API | Host cleanup for that node type | Unchanged |
-| `upgrade agent` | Schedule a node upgrade | Async on the node | Unchanged |
-| `reconcile agent` | Platform reconcile | Async | Unchanged |
-| `configure agent` | No | No | SSH cache only (remote) |
-| `move agent` | Detach, then attach | Same as detach and attach | Namespace change |
+| Command | On the Controller | On the host | On your workstation |
+| --- | --- | --- | --- |
+| `potctl deploy -f` with an `Agent` or `LocalAgent` | Creates or updates the record | Installs and provisions Edgelet | Saves the node |
+| `potctl deploy -f` with an `AgentConfig` | Creates or updates the record | Nothing directly. Edgelet picks up the change. | Nothing |
+| `potctl delete agent` | Deletes the record | Deprovisions Edgelet and uninstalls it, with its data | Removes the node, and removes it from volumes |
+| `potctl detach agent` | Deletes the record | Deprovisions Edgelet, and leaves it installed | Keeps the node in a detached list |
+| `potctl attach agent` | Creates the record again | Provisions Edgelet again | Moves the node back into the namespace |
+| `potctl move agent` | Detach, then attach in another namespace | The same | Moves the node |
+| `potctl upgrade agent` | Schedules an upgrade | Edgelet upgrades itself, in the background | Nothing |
+| `potctl prune agent` | Asks the node to free disk space | Removes unused images | Nothing |
+| `potctl reconcile agent` | Rebuilds the node's Router and NATS server | Edgelet applies the result | Nothing |
+| `potctl configure agent` | Nothing | Nothing | Changes the SSH user, key or port |
 
-The system Edgelet node on a Controller host is removed with control plane or controller delete, not with `delete agent` on a reserved system name. See [Remote](/learn/control-plane/remote) and [Local](/learn/control-plane/local).
+You don't delete a system node with `potctl delete agent`. It goes away with its Controller host.
 
-Logs and an interactive shell are in [Node logs and exec](/guides/operate/node-logs-and-exec). That page covers `logs agent`, `exec agent`, and enabling exec.
+## Delete or detach
 
-## Delete, detach, attach, and move
+Delete when the machine leaves for good. Detach when you want to bring it back later, perhaps in another namespace, without installing Edgelet again. `potctl move agent` does both in one step. If potctl lost the host's SSH details, it skips the host part: set them with `potctl configure agent` and try again. See [Attach and detach](/guides/nodes/attach-detach).
 
-<Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_delete`}>delete agent</Link> deprovisions Edgelet, deletes the Controller record, and uninstalls Edgelet with data removal. It also drops the node from volume records in the CLI config.
+## Upgrade and roll back
 
-## Attach, detach, and move {/* #attach-detach-and-move */}
+`potctl upgrade agent` asks the Controller to move the node to a new Edgelet version, by default the version the Controller expects. Edgelet downloads and switches over on its own, so the command returns before the upgrade finishes. Check progress with `potctl describe agent`. A rollback returns the node to the version it ran before. See [Upgrade and roll back](/guides/nodes/upgrade-rollback).
 
-Detach removes the node from the cluster and keeps Edgelet installed so you can attach it later. Attach pushes AgentConfig and provisions from the stored spec. Move is detach in the source namespace and attach in the destination. Delete, `--force`, and SSH-only updates are in the same guide: [Attach and detach](/guides/nodes/attach-detach).
+Upgrade nodes after the control plane. See [How upgrades work](/learn/control-plane#upgrade-the-platform-train).
 
-If SSH host, user, or key are missing, remote deprovision is skipped. Restore them with `configure agent`, then retry.
+## Prune and reconcile
 
-## Upgrade and rollback Edgelet {/* #upgrade-and-rollback-edgelet */}
+`potctl prune agent` frees disk space by removing unused images now. Nodes also prune on a schedule, set by `pruningFrequency` and `availableDiskThreshold`. See [Image pruning](/guides/nodes/image-pruning).
 
-`upgrade agent` asks the Controller to upgrade that Edgelet node. It is asynchronous. Poll with `describe agent`. This is not the same as redeploying bootstrap with a new `package.version`. Rollback targets the previous Edgelet version. Steps, on-host OTA, and workload impact are in [Upgrade and rollback](/guides/nodes/upgrade-rollback).
+`potctl reconcile agent` rebuilds the node's Router and NATS server from the Controller's records and waits until the node has them. Use it when they have drifted. See [Reconcile](/guides/nodes/reconcile).
 
-On this train, fleet nodes use Edgelet **v<EdgeletVersion />** after the control plane is healthy. See [Control plane](/learn/control-plane#upgrade-the-platform-train).
+## Describe a node
 
-## Prune
-
-`prune agent` asks the Controller to reclaim images and disk on that node. It does not remove the node from the namespace. Scheduled thresholds use `pruningFrequency` and `availableDiskThreshold`. The commands are in [Image pruning](/guides/nodes/image-pruning).
-
-## Reconcile
-
-`reconcile agent` enqueues platform reconcile and waits until provisioning finishes. Use it when router or NATS state on the node has drifted. The cases and the command are in [Reconcile](/guides/nodes/reconcile).
-
-## EdgeGuard {/* #edgeguard */}
-
-`edgeGuardFrequency` sets how often the node scans hardware. `0` disables the scan. What a signature change does is in [EdgeGuard](/guides/nodes/edgeguard). The field is on [AgentConfig fields](/reference/yaml/agent-config).
-
-## Configure SSH
-
-`configure agent` updates `ssh.user`, `ssh.keyFile`, and `ssh.port` in the CLI cache for a remote node. It does not change AgentConfig on the Controller. Runtime limits, router, and NATS settings go through `deploy -f` with AgentConfig or `spec.config`. LocalAgent has no SSH cache. The flags are in [Attach and detach](/guides/nodes/attach-detach).
-
-## Describe
-
-`describe agent` merges the stored spec with live status from the Controller. `describe agent-config` prints the Controller configuration, including nested `routerConfig` and `natsConfig`. Host metrics in that output are status. Do not set them in deploy YAML.
-
-- <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_describe`}>describe</Link>
-
-## Config push
-
-Limits, log paths, router mode, and NATS mode are an AgentConfig deploy or a console edit. How the push reaches the host is in [Configuration updates](/guides/nodes/configuration-updates).
+`potctl describe agent` shows the node as potctl stored it, merged with its live status from the Controller. `potctl describe agent-config` shows only the settings the Controller stores, in the shape of an `AgentConfig` file.
 
 ## Volumes and offline images
 
-`kind: Volume` stages files onto listed Edgelet nodes through the CLI config. It is not a Controller API object. Distribution steps are in [Volume distribution](/guides/nodes/volume-distribution).
+Three kinds put files or images on nodes, and they work differently:
 
-`kind: OfflineImage` loads images onto remote nodes. See [Offline images](/learn/config/offline-images).
-
-`kind: VolumeMount` is a Controller object. Attach it after the node is enrolled. See [Volume mounts](/learn/config/volume-mounts).
-
-`delete agent` still trims Volume records in the CLI namespace config. A volume that listed only that node is removed. A shared volume loses that node name.
-
-## Related
-
-- [Edgelet nodes](/learn/edgelet-nodes)
-- [Bootstrap](/learn/edgelet-nodes/bootstrap)
-- [Networking](/learn/edgelet-nodes/networking)
-- [Nodes in the console](/get-started/edgeops-console/nodes)
-
-<EditPageAdmonition />
+- `kind: Volume` copies files from your workstation to the listed nodes over SSH. Only potctl knows about it, not the Controller. Deleting a node removes it from these volumes. See [Volume distribution](/guides/nodes/volume-distribution).
+- `kind: OfflineImage` loads container images onto nodes that can't pull them. See [Offline images](/learn/config/offline-images).
+- `kind: VolumeMount` is a Controller resource that mounts config maps and secrets into microservices. See [Volume mounts](/learn/config/volume-mounts).

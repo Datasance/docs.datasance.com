@@ -1,17 +1,17 @@
 ---
 title: NATS fabric
 description: NATS roles on an Edgelet node. Leaf, server, and none modes, JetStream, TLS, upstream servers, and resolver bundles.
-keywords: [nats, natsMode, leaf, jetstream, upstreamNatsServers, edgelet node, v3.9]
+keywords: [nats, natsMode, leaf, jetstream, upstreamNatsServers, edgelet node]
 slug: /learn/edgelet-nodes/nats-fabric
 ---
 
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # NATS fabric
 
-The NATS fabric is the broker mesh: servers, leaves, cluster routes, and MQTT. Application and microservice clients receive user JWTs through `natsAccess`. Rule templates are [NATS account rules](/learn/message-bus/account-rules) and [NATS user rules](/learn/message-bus/user-rules). See also [Message bus](/learn/message-bus).
+The NATS servers on your nodes form one message bus, the NATS fabric. A microservice publishes to its local NATS server, and the fabric delivers the message to subscribers on any node, through leaf connections and cluster routes back to the hub. It also stores JetStream streams on the nodes and accepts MQTT clients. This page explains the NATS roles a node can take, what the Controller builds for each, and how the certificates and account keys reach the node.
 
-Set the fabric on `Agent` or `LocalAgent` `spec.config`, or on `AgentConfig` `spec`. Field tables are on [AgentConfig fields](/reference/yaml/agent-config). How reconcile creates the microservice is on [Networking](/learn/edgelet-nodes/networking).
+Which microservices may use the bus, and with which permissions, is set on the application with `natsAccess` and with [NATS account rules](/learn/message-bus/account-rules) and [user rules](/learn/message-bus/user-rules). See [Message bus](/learn/message-bus).
+
+You set the role on the node, in `spec.config` of an `Agent` or `LocalAgent`, or in `spec` of an `AgentConfig`. Every field is in the [AgentConfig reference](/reference/yaml/agent-config). [Networking](/learn/edgelet-nodes/networking) gives the overview.
 
 ## What you declare
 
@@ -109,4 +109,3 @@ A host change, or a role that crosses `none`, reissues certificates and flags vo
 
 Default `leaf` is enough for most Edgelet nodes. The Controller provisions the process, trust, and links.
 
-<EditPageAdmonition />

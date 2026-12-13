@@ -124,7 +124,7 @@ export function buildLearnConfigureOperateItems(includeV39Only: boolean): Sideba
             {type: 'doc', label: 'Remote node', id: 'learn/edgelet-nodes/remote'},
             {type: 'doc', label: 'Local node', id: 'learn/edgelet-nodes/local'},
             {type: 'doc', label: 'AgentConfig', id: 'learn/edgelet-nodes/agent-config'},
-            {type: 'doc', label: 'Bootstrap', id: 'learn/edgelet-nodes/bootstrap'},
+            {type: 'doc', label: 'How potctl installs Edgelet', id: 'learn/edgelet-nodes/bootstrap'},
             {type: 'doc', label: 'Lifecycle', id: 'learn/edgelet-nodes/lifecycle'},
             {type: 'doc', label: 'Networking', id: 'learn/edgelet-nodes/networking'},
             {type: 'doc', label: 'Router fabric', id: 'learn/edgelet-nodes/router-fabric'},
