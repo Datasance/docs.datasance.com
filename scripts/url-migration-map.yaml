@@ -360,6 +360,10 @@ redirects:
   - legacy_path: /get-started/cli/download
     canonical_path: /get-started/cli/introduction
     phase: migrate
+  # D8.4 B3: Controller add-on merged into Several controllers.
+  - legacy_path: /learn/control-plane/controller-add-on
+    canonical_path: /learn/control-plane/remote-ha
+    phase: migrate
 
 new_canonical_only:
   - /learn/config/ai-model-catalog
