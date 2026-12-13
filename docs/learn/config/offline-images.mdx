@@ -21,7 +21,7 @@ The operator machine needs a path to the registry for the first pull, unless the
 ## What deploy does
 
 ```bash
-potctl deploy -f offline.yaml -n my-ecn --transfer-pool 4
+potctl deploy -f offline.yaml -n default --transfer-pool 4
 ```
 
 The run validates the name, at least one architecture image, and at least one remote node. It pulls or reuses the cache under `~/.iofog/v3`, transfers to the nodes, then upserts the catalog item with registry id 2.
@@ -38,7 +38,7 @@ apiVersion: datasance.com/v3
 kind: OfflineImage
 metadata:
   name: reader
-  namespace: my-ecn
+  namespace: default
 spec:
   name: reader
   amd64: ghcr.io/datasance/reader:1.0.0
@@ -58,7 +58,7 @@ spec:
 There is no `get offline-image`, `describe`, `attach`, or `detach` for this kind. Confirm the catalog row:
 
 ```bash
-potctl get catalog -n my-ecn
+potctl get catalog -n default
 ```
 
 Re-running `deploy -f` repeats the transfer.

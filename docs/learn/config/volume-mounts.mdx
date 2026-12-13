@@ -21,7 +21,7 @@ Use `attach volume-mount` when the node should hold the files before any microse
 ## What deploy does
 
 ```bash
-potctl deploy -f volume-mount.yaml -n my-ecn
+potctl deploy -f volume-mount.yaml -n default
 ```
 
 Deploy creates the VolumeMount or updates it when the name exists. Deploy does not copy files by itself. Linking does.
@@ -31,7 +31,7 @@ apiVersion: datasance.com/v3
 kind: VolumeMount
 metadata:
   name: app-config
-  namespace: my-ecn
+  namespace: default
 spec:
   configMapName: app-settings
 ```
@@ -63,11 +63,11 @@ Deploy the VolumeMount before that microservice, in an earlier file or earlier i
 ## CLI
 
 ```bash
-potctl get volume-mounts -n my-ecn
-potctl describe volume-mount app-config -n my-ecn
-potctl attach volume-mount app-config edge-01 -n my-ecn
-potctl detach volume-mount app-config edge-01 -n my-ecn
-potctl delete volume-mount app-config -n my-ecn
+potctl get volume-mounts -n default
+potctl describe volume-mount app-config -n default
+potctl attach volume-mount app-config edge-01 -n default
+potctl detach volume-mount app-config edge-01 -n default
+potctl delete volume-mount app-config -n default
 ```
 
 [`potctl describe volume-mount`](/reference/cli/potctl/potctl_describe_volume-mount) shows the backing name. [`potctl attach volume-mount`](/reference/cli/potctl/potctl_attach_volume-mount) and [`potctl detach volume-mount`](/reference/cli/potctl/potctl_detach_volume-mount) take the mount name and Edgelet node names. Linked mounts also appear on `describe agent`.

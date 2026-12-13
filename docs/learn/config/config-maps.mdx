@@ -19,7 +19,7 @@ Use a config map for feature flags, log levels, and endpoints. Deploy it before 
 ## What deploy does
 
 ```bash
-potctl deploy -f configmap.yaml -n my-ecn
+potctl deploy -f configmap.yaml -n default
 ```
 
 Deploy looks up `metadata.name`. A missing name creates the config map. The same name updates `data`. There is no `attach` on the config map itself. Nodes receive the files when a volume mount that names it is linked.
@@ -29,7 +29,7 @@ apiVersion: datasance.com/v3
 kind: ConfigMap
 metadata:
   name: app-settings
-  namespace: my-ecn
+  namespace: default
 data:
   log_level: info
   features: '{"darkMode":true}'
@@ -56,9 +56,9 @@ To mount the keys as files, create a volume mount with `spec.configMapName` set 
 ## CLI
 
 ```bash
-potctl get configmaps -n my-ecn
-potctl describe configmap app-settings -n my-ecn
-potctl delete configmap app-settings -n my-ecn
+potctl get configmaps -n default
+potctl describe configmap app-settings -n default
+potctl delete configmap app-settings -n default
 ```
 
 [`potctl describe configmap`](/reference/cli/potctl/potctl_describe_configmap) can print long values as YAML literal blocks. [`potctl delete configmap`](/reference/cli/potctl/potctl_delete_configmap) takes the name.

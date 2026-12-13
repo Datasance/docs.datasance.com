@@ -4,10 +4,6 @@ description: How an Edgelet node joins the NATS fabric. natsMode leaf, server, o
 keywords: [nats, natsMode, leaf, server, upstream, jetstream, tls]
 ---
 
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import CliName from '@site/src/components/flavor/CliName';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Topology
 
 This page is how an Edgelet node joins the message bus. You declare the node and its NATS role. The Controller creates the NATS system microservice, the certificates, and the upstream links.
@@ -40,10 +36,8 @@ Both `leaf` and `server` publish that full port set on the system microservice. 
 
 `host` is required unless both the router role and the NATS role are `none`.
 
-<FlavorYaml title="natsMode">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="natsMode"
+apiVersion: datasance.com/v3
 kind: Agent
 metadata:
   name: plant-a
@@ -54,9 +48,7 @@ spec:
       natsMode: leaf
 ```
 
-</FlavorYaml>
-
-Node deploy is <CliName /> `deploy -f`. Field tables are on [Agent fields](/reference/yaml/agent) and [AgentConfig fields](/reference/yaml/agent-config).
+Node deploy is potctl `deploy -f`. Field tables are on [Agent fields](/reference/yaml/agent) and [AgentConfig fields](/reference/yaml/agent-config).
 
 Create stores the spec and returns immediately. Provisioning runs in the background. The Edgelet node then pulls the system microservice.
 
@@ -106,5 +98,3 @@ Switching a leaf to a server removes the leaf connections and uses cluster route
 | Choose a JetStream key and turn on encryption | Generates a key per node and encrypts the store |
 
 Declare the Edgelet node and the role. `leaf` is already the default.
-
-<EditPageAdmonition />

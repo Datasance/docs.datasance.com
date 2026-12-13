@@ -4,13 +4,6 @@ description: NatsAccountRule is account policy. An application binds it by name.
 keywords: [nats, NatsAccountRule, account rule, jwt, default-account]
 ---
 
-import Link from '@docusaurus/Link';
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import CliName from '@site/src/components/flavor/CliName';
-import { CLI_DOCS_DIR, CLI_NAME } from '@site/src/config/distribution';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Account rules
 
 A `NatsAccountRule` is account policy on the Controller. An application binds it with `spec.natsConfig.natsRule`. The Controller signs an account JWT from the rule (limits, default permissions, imports, and exports).
@@ -35,14 +28,16 @@ Reserved names cannot be created, updated, or deleted (HTTP 400). Inspect them w
 
 ## Deploy
 
-<CliBlock>{`{{CLI_NAME}} deploy -f nats-account-rule.yaml -n my-ecn
-{{CLI_NAME}} get nats-account-rules -n my-ecn
-{{CLI_NAME}} describe nats-account-rule orders-account -n my-ecn
-{{CLI_NAME}} delete nats-account-rule orders-account -n my-ecn`}</CliBlock>
+```bash
+potctl deploy -f nats-account-rule.yaml -n default
+potctl get nats-account-rules -n default
+potctl describe nats-account-rule orders-account -n default
+potctl delete nats-account-rule orders-account -n default
+```
 
-<Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_deploy`}>deploy</Link> creates the rule or updates it when the name already exists. There is no `apply`.
+[`potctl deploy`](/reference/cli/potctl/potctl_deploy) creates the rule or updates it when the name already exists. There is no `apply`.
 
-`metadata.name` is the rule name (1 to 255 characters). `metadata` and `spec` are required. `apiVersion` is not validated for this kind. Still use your flavor `apiVersion`. `metadata.namespace` is the <CliName /> namespace (`-n`).
+`metadata.name` is the rule name (1 to 255 characters). `metadata` and `spec` are required. `apiVersion` is not validated for this kind. Use `datasance.com/v3` anyway. `metadata.namespace` is the potctl namespace (`-n`).
 
 Update returns immediately. Affected JWTs are reissued in the background. Delete rebinds applications to `default-account` and reissues in the background.
 
@@ -62,14 +57,12 @@ Per-microservice publish and subscribe lists belong on a [user rule](/learn/mess
 
 ## Example
 
-<FlavorYaml title="nats-account-rule.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="nats-account-rule.yaml"
+apiVersion: datasance.com/v3
 kind: NatsAccountRule
 metadata:
   name: orders-account
-  namespace: my-ecn
+  namespace: default
 spec:
   description: Orders application account
   infoUrl: https://example.com/orders
@@ -93,14 +86,10 @@ spec:
   respTtl: 5000000000
 ```
 
-</FlavorYaml>
-
 ## Console
 
 Edit the rule under **Access control**, on NATS Account Rules. See [Access control](/get-started/edgeops-console/access-control).
 
 Issued accounts are under **MessageBus**. See [Message bus](/get-started/edgeops-console/message-bus).
 
-HTTP create, update, and delete are on the [Controller API](/api/v3.9.0/controller).
-
-<EditPageAdmonition />
+HTTP create, update, and delete are on the [Controller API](/api/controller).

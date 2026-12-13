@@ -4,13 +4,6 @@ description: Publish a TCP port through the router with kind Service. Microservi
 keywords: [service, tcp, router, bridge port, microservice, external, kubernetes]
 ---
 
-import Link from '@docusaurus/Link';
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import CliName from '@site/src/components/flavor/CliName';
-import { CLI_DOCS_DIR, CLI_NAME } from '@site/src/config/distribution';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Services
 
 A Service publishes a TCP port through the router. It is a Controller object. It is separate from a [microservice](/learn/workloads/microservices). On a Kubernetes control plane, the Controller may also create a Kubernetes Service that forwards to the router pods.
@@ -40,14 +33,12 @@ Tags live on `metadata.tags`, not under `spec`.
 
 Omit `servicePort` and `k8sType`. The Controller sets `servicePort` to the assigned `bridgePort`. `serviceEndpoint` is the hub router host.
 
-<FlavorYaml title="service-remote.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="service-remote.yaml"
+apiVersion: datasance.com/v3
 kind: Service
 metadata:
   name: checkout
-  namespace: my-ecn
+  namespace: default
   tags:
     - checkout
 spec:
@@ -57,22 +48,18 @@ spec:
   defaultBridge: default-router
 ```
 
-</FlavorYaml>
-
 ## Kubernetes control plane
 
 `servicePort` and `k8sType` are required for `microservice`, `agent`, and `external`. The Controller creates a Kubernetes Service that forwards `servicePort` to `bridgePort` on the router pods.
 
 `type: k8s` does not create that Kubernetes Service. `type: external` uses the same `servicePort` and `k8sType` as the example below. Set `resource` to a DNS name or IP outside the cluster.
 
-<FlavorYaml title="service-kubernetes.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="service-kubernetes.yaml"
+apiVersion: datasance.com/v3
 kind: Service
 metadata:
   name: checkout
-  namespace: my-ecn
+  namespace: default
   tags:
     - checkout
 spec:
@@ -84,15 +71,15 @@ spec:
   defaultBridge: default-router
 ```
 
-</FlavorYaml>
-
 ## Deploy
 
-<CliBlock>{`{{CLI_NAME}} deploy -f service.yaml -n my-ecn`}</CliBlock>
+```bash
+potctl deploy -f service.yaml -n default
+```
 
-<Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_deploy`}>deploy</Link> `-f`. There is no `apply`.
+[`potctl deploy`](/reference/cli/potctl/potctl_deploy) `-f`. There is no `apply`.
 
-Create returns `provisioningStatus: pending`. <CliName /> waits until the hub is `ready` or `failed`. `ready` means the hub connector, hub listener, and, when required, the Kubernetes Service succeeded. Listeners on tagged Edgelet nodes reconcile separately. After a successful deploy, those listeners may still be converging.
+Create returns `provisioningStatus: pending`. potctl waits until the hub is `ready` or `failed`. `ready` means the hub connector, hub listener, and, when required, the Kubernetes Service succeeded. Listeners on tagged Edgelet nodes reconcile separately. After a successful deploy, those listeners may still be converging.
 
 `get services` shows type, resource, target port, bridge port, and status.
 
@@ -102,19 +89,21 @@ Redeploy the same file to change other fields, including `metadata.tags`. `descr
 
 A microservice on the bridge network of a node that received the listener dials `router.default.svc.bridge.local` and `bridgePort`. See [Distribution tags](/learn/network/distribution).
 
-Put the microservice in the file before the Service that names it. <CliName /> also sorts kinds and deploys Service after Microservice. Set distribution tags on the Edgelet node when that node should listen. See [Distribution tags](/learn/network/distribution).
+Put the microservice in the file before the Service that names it. potctl also sorts kinds and deploys Service after Microservice. Set distribution tags on the Edgelet node when that node should listen. See [Distribution tags](/learn/network/distribution).
 
 ## CLI
 
-<CliBlock>{`{{CLI_NAME}} get services -n my-ecn
-{{CLI_NAME}} describe service checkout -n my-ecn
-{{CLI_NAME}} reconcile service checkout -n my-ecn
-{{CLI_NAME}} delete service checkout -n my-ecn`}</CliBlock>
+```bash
+potctl get services -n default
+potctl describe service checkout -n default
+potctl reconcile service checkout -n default
+potctl delete service checkout -n default
+```
 
-- <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_get`}>get services</Link> shows live status.
-- <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_describe_service`}>describe service</Link> exports YAML.
-- <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_reconcile_service`}>reconcile service</Link> retries a failed hub.
-- <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_delete_service`}>delete service</Link> removes the Service.
+- [`potctl get`](/reference/cli/potctl/potctl_get) shows live status.
+- [`potctl describe service`](/reference/cli/potctl/potctl_describe_service) exports YAML.
+- [`potctl reconcile service`](/reference/cli/potctl/potctl_reconcile_service) retries a failed hub.
+- [`potctl delete service`](/reference/cli/potctl/potctl_delete_service) removes the Service.
 
 Delete removes the hub connector and the hub listener. It removes the Kubernetes Service when one was created. It reconciles Edgelet nodes that matched the old tags so those listeners drop.
 
@@ -126,7 +115,7 @@ Delete removes the hub connector and the hub listener. It removes the Kubernetes
 
 ## Console
 
-Open **Network** for the list, the bridge port, and hub status. Edit YAML in the detail panel after the first <CliName /> deploy. See [Network](/get-started/edgeops-console/network).
+Open **Network** for the list, the bridge port, and hub status. Edit YAML in the detail panel after the first potctl deploy. See [Network](/get-started/edgeops-console/network).
 
 ## Related
 
@@ -137,5 +126,3 @@ Open **Network** for the list, the bridge port, and hub status. Edit YAML in the
 - [Router topology](/learn/network/router-topology)
 - [Edgelet nodes](/learn/edgelet-nodes)
 - Tutorial: [Diagnostic service](/tutorials/acme-smart-plant/diagnostic-service)
-
-<EditPageAdmonition />

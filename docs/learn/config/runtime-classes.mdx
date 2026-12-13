@@ -21,7 +21,7 @@ Attach works on Edgelet nodes. A non-Edgelet target returns 400. The CLI prefixe
 ## What deploy does
 
 ```bash
-potctl deploy -f runtimeclass.yaml -n my-ecn
+potctl deploy -f runtimeclass.yaml -n default
 ```
 
 `handler` sits at the document root, beside `metadata`. Deploy upserts by `metadata.name`. The same name updates the handler string. A handler change on a linked node can affect running microservices.
@@ -31,7 +31,7 @@ apiVersion: datasance.com/v3
 kind: RuntimeClass
 metadata:
   name: wasmtime
-  namespace: my-ecn
+  namespace: default
 handler: wasmtime
 ```
 
@@ -52,11 +52,11 @@ spec:
 ## CLI
 
 ```bash
-potctl get runtimeclass -n my-ecn
-potctl describe runtimeclass wasmtime -n my-ecn
-potctl attach runtimeclass wasmtime edge-01 -n my-ecn
-potctl detach runtimeclass wasmtime edge-01 -n my-ecn
-potctl delete runtimeclass wasmtime -n my-ecn
+potctl get runtimeclass -n default
+potctl describe runtimeclass wasmtime -n default
+potctl attach runtimeclass wasmtime edge-01 -n default
+potctl detach runtimeclass wasmtime edge-01 -n default
+potctl delete runtimeclass wasmtime -n default
 ```
 
 [`potctl describe runtimeclass`](/reference/cli/potctl/potctl_describe_runtimeclass) lists `status.linkedAgents`. [`potctl attach runtimeclass`](/reference/cli/potctl/potctl_attach_runtimeclass) and [`potctl detach runtimeclass`](/reference/cli/potctl/potctl_detach_runtimeclass) take the class name and Edgelet node names. Confirm `availableRuntimes`, `runtimeClasses`, and `runtimeAgentPhase` with `describe agent`. Detach before delete when the Controller still has links. A 409 body can list blocking microservice UUIDs.

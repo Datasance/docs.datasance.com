@@ -26,7 +26,7 @@ Variables are substituted at deploy. Quote placeholders in YAML, for example `"{
 ## What `deploy -f` does
 
 ```bash
-potctl deploy -f app-template.yaml -n my-ecn
+potctl deploy -f app-template.yaml -n default
 ```
 
 [`potctl deploy`](/reference/cli/potctl/potctl_deploy) parses `spec` in non-strict mode, looks up the template by name, then creates or updates it. Deploy the same `metadata.name` again to update.
@@ -44,7 +44,7 @@ apiVersion: datasance.com/v3
 kind: ApplicationTemplate
 metadata:
   name: edge-app-template
-  namespace: my-ecn
+  namespace: default
 spec:
   description: Sample application template with one microservice slot
   variables:
@@ -130,9 +130,9 @@ Node tuning stays on the Edgelet node. Leave `agent.config` off the template mic
 ## Commands
 
 ```bash
-potctl get application-templates -n my-ecn
-potctl describe application-template edge-app-template -n my-ecn
-potctl delete application-template edge-app-template -n my-ecn
+potctl get application-templates -n default
+potctl describe application-template edge-app-template -n default
+potctl delete application-template edge-app-template -n default
 ```
 
 ## Related

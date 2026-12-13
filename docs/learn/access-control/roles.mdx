@@ -4,13 +4,6 @@ description: A Role is a list of API rules in one Controller namespace. Deploy c
 keywords: [role, rbac, rules, verbs, resources, api groups]
 ---
 
-import Link from '@docusaurus/Link';
-import CliBlock from '@site/src/components/CliBlock';
-import CliName from '@site/src/components/flavor/CliName';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import { CLI_DOCS_DIR, CLI_NAME } from '@site/src/config/distribution';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Roles
 
 A Role is a list of rules in the Controller for one namespace. Each rule names an API group, resources, and verbs.
@@ -25,29 +18,29 @@ The built-in `admin` role cannot be modified or deleted. The other system roles 
 
 ## Deploy
 
-<CliBlock>{`{{CLI_NAME}} deploy -f role.yaml -n my-ecn
-{{CLI_NAME}} get roles -n my-ecn
-{{CLI_NAME}} describe role app-worker -n my-ecn
-{{CLI_NAME}} delete role app-worker -n my-ecn`}</CliBlock>
+```bash
+potctl deploy -f role.yaml -n default
+potctl get roles -n default
+potctl describe role app-worker -n default
+potctl delete role app-worker -n default
+```
 
-<Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_deploy`}>deploy</Link> creates the Role when the name is missing. The same name replaces the rules. There is no `apply`.
+[`potctl deploy`](/reference/cli/potctl/potctl_deploy) creates the Role when the name is missing. The same name replaces the rules. There is no `apply`.
 
 Deploy the Role before a RoleBinding that names it.
 
-`metadata.name` is the role name used in `roleRef.name`. `metadata.namespace` is the <CliName /> namespace (`-n`).
+`metadata.name` is the role name used in `roleRef.name`. `metadata.namespace` is the potctl namespace (`-n`).
 
-<Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_describe_role`}>describe role</Link> prints `rules` at the document root. <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_delete_role`}>delete role</Link> takes the name. `admin` cannot be deleted.
+[`potctl describe role`](/reference/cli/potctl/potctl_describe_role) prints `rules` at the document root. [`potctl delete role`](/reference/cli/potctl/potctl_delete_role) takes the name. `admin` cannot be deleted.
 
 ## Example
 
-<FlavorYaml title="role.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="role.yaml"
+apiVersion: datasance.com/v3
 kind: Role
 metadata:
   name: app-worker
-  namespace: my-ecn
+  namespace: default
 rules:
   - apiGroups: [""]
     resources:
@@ -57,15 +50,13 @@ rules:
       - list
 ```
 
-</FlavorYaml>
-
 Name the resources and verbs that caller needs. `admin` already allows every resource and every verb.
 
 ## Resources
 
 `admin` is every resource and every verb, so it is not a column here. `*` covers `get`, `list`, `create`, `update`, `patch`, and `delete`. `none` means the role does not include that resource.
 
-These roles authorize users and groups on `/api/v3/*`. A custom role uses the same resource names. Routes are the [Controller API](/api/v3.9.0/controller). The operator note is [RBAC](/reference/controller/rbac-reference).
+These roles authorize users and groups on `/api/v3/*`. A custom role uses the same resource names. Routes are the [Controller API](/api/controller). The operator note is [RBAC](/reference/controller/rbac-reference).
 
 | Resource | SRE | Developer | Viewer | Notes |
 | -------- | --- | --------- | ------ | ----- |
@@ -125,5 +116,3 @@ Open **Access control**, then **Roles**. See [Access control](/get-started/edgeo
 - [Service accounts](/learn/access-control/service-accounts)
 - [Access control](/learn/access-control)
 - [RBAC](/reference/controller/rbac-reference)
-
-<EditPageAdmonition />

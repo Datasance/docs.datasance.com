@@ -4,13 +4,6 @@ description: NatsUserRule is user policy. A microservice binds it by name. The C
 keywords: [nats, NatsUserRule, user rule, jwt, default-user, mqtt]
 ---
 
-import Link from '@docusaurus/Link';
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import CliName from '@site/src/components/flavor/CliName';
-import { CLI_DOCS_DIR, CLI_NAME } from '@site/src/config/distribution';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # User rules
 
 A `NatsUserRule` is user policy on the Controller. A microservice binds it with `spec.natsConfig.natsRule`, either as a standalone `Microservice` or as an entry under `Application.spec.microservices`. The Controller signs a user JWT (permissions, limits, and connection constraints).
@@ -40,12 +33,14 @@ Reserved names cannot be created, updated, or deleted (HTTP 400). Inspect them w
 
 Create, update, and delete match [account rules](/learn/message-bus/account-rules).
 
-<CliBlock>{`{{CLI_NAME}} deploy -f nats-user-rule.yaml -n my-ecn
-{{CLI_NAME}} get nats-user-rules -n my-ecn
-{{CLI_NAME}} describe nats-user-rule checkout-user -n my-ecn
-{{CLI_NAME}} delete nats-user-rule checkout-user -n my-ecn`}</CliBlock>
+```bash
+potctl deploy -f nats-user-rule.yaml -n default
+potctl get nats-user-rules -n default
+potctl describe nats-user-rule checkout-user -n default
+potctl delete nats-user-rule checkout-user -n default
+```
 
-<Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_deploy`}>deploy</Link> creates the rule or updates it when the name already exists. There is no `apply`.
+[`potctl deploy`](/reference/cli/potctl/potctl_deploy) creates the rule or updates it when the name already exists. There is no `apply`.
 
 `metadata.name` is the rule name (1 to 255 characters). `metadata` and `spec` are required.
 
@@ -65,14 +60,12 @@ Set `spec.natsConfig.natsAccess: true` and `spec.natsConfig.natsRule` to the rul
 
 ## Example
 
-<FlavorYaml title="nats-user-rule.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="nats-user-rule.yaml"
+apiVersion: datasance.com/v3
 kind: NatsUserRule
 metadata:
   name: checkout-user
-  namespace: my-ecn
+  namespace: default
 spec:
   description: Checkout service user
   maxSubscriptions: -1
@@ -97,14 +90,10 @@ spec:
     - prod
 ```
 
-</FlavorYaml>
-
 ## Console
 
 Edit the rule under **Access control**, on NATS User Rules. See [Access control](/get-started/edgeops-console/access-control).
 
 Issued users are under **MessageBus**. See [Message bus](/get-started/edgeops-console/message-bus).
 
-HTTP create, update, and delete are on the [Controller API](/api/v3.9.0/controller).
-
-<EditPageAdmonition />
+HTTP create, update, and delete are on the [Controller API](/api/controller).
