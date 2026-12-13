@@ -28,6 +28,7 @@ static/                   images and static files
 - The potctl command reference and the YAML kind reference come from the potctl submodule, like other component reference. The operator reference comes from the iofog-operator submodule. The learning path (Get started, Learn, Guides, Tutorials) is written in this repo; potctl's `docs/operators/` guides are source material, not synced (D8.4). Don't edit generated pages by hand.
 - Moving or renaming a page needs an entry in `scripts/url-migration-map.yaml` so old links redirect.
 - `scripts/website-url-map.yaml` lists every docs URL that datasance.com links to. Don't move or remove one of those pages without updating the map; CI checks it after the build.
+- `scripts/live-urls.txt` lists every page of the live site before Phase 8. Each must still answer, also under `/iofog/` and `/v3.9.0-2/` (`npm run check:live-urls` after a build; CI and the deploy run it). Paths with no page of their own fall to `404.html`, whose head script is `scripts/legacy-path-rewrite.js`.
 - Don't create a new documentation version without the maintainer's decision.
 - v3.8.0 and older are a frozen static archive on the orphan `archive` branch, rebuilt only with `scripts/archive/build-archive.sh` (see its header). Deploys copy it into `build/` without overwriting live files. Don't edit the archive by hand.
 - Product names: PoT, Edgelet, potctl, EdgeOps Console. Don't use "ECN Viewer" or "Agent" for current releases.

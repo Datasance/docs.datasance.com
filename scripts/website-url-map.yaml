@@ -2,7 +2,8 @@
 #
 # Every link from datasance.com (Datasance/datasance.com, branch develop) to the docs
 # site or to docs pages on GitHub, and where that link points once Phase 8 ships.
-# The website switches its links to the `docs` paths at launch (D8.5).
+# The website switched its links to the `docs` paths in Phase 8.5 (datasance.com branch
+# site/docs-links-launch); `was` keeps the link it replaced.
 #
 # Path rules
 # - Learning-path pages (Get started, Learn, Guides, Tutorials, Release notes) keep their paths.
@@ -15,8 +16,8 @@
 #
 # status
 #   live             the page exists at `docs` today
-#   moves            the page exists today at an old path and moves to `docs` (D8.2/D8.3)
-#   new              the page arrives from the component repo in D8.2/D8.3
+#   moves            the page exists today at an old path and moves to `docs` (D8.2/D8.3; none left)
+#   new              the page arrives from the component repo in D8.2/D8.3 (none left)
 #   stays-on-github  the website keeps the GitHub link
 #
 # Check: `npm run check:website-map` after a build. It fails when a `live` path or the old
@@ -31,7 +32,8 @@ links:
     status: live
     source: docs repo
     used_in: [app/edge-ai/page.tsx, app/platform/control-plane/page.tsx, app/platform/edgelet/page.tsx, app/platform/networking-and-messaging/page.tsx, app/platform/security/page.tsx, content/404.md, content/contact.md, content/edge-ai.md, content/get-started.md, content/home.md, content/platform.md, content/platform/capabilities.md, content/platform/control-plane.md, content/platform/edgelet.md, content/platform/networking-and-messaging.md, content/platform/security.md, lib/llms.ts, lib/sitemap.ts]
-  - website: https://github.com/Datasance/potctl/blob/develop/README.md
+  - website: https://docs.datasance.com/get-started/cli/introduction/
+    was: https://github.com/Datasance/potctl/blob/develop/README.md
     docs: /get-started/cli/introduction/
     status: live
     source: docs repo (CLI introduction)
@@ -46,42 +48,50 @@ links:
     status: live
     source: generated from Datasance/potctl
     used_in: [app/edge-ai/page.tsx, app/platform/control-plane/page.tsx, app/platform/edgelet/page.tsx, app/platform/networking-and-messaging/page.tsx, app/platform/page.tsx, app/platform/security/page.tsx, content/edge-ai.md, content/platform.md, content/platform/control-plane.md, content/platform/edgelet.md, content/platform/networking-and-messaging.md, content/platform/security.md]
-  - website: https://github.com/Datasance/Controller/blob/develop/docs/controller-config.md
+  - website: https://docs.datasance.com/reference/controller/controller-config/
+    was: https://github.com/Datasance/Controller/blob/develop/docs/controller-config.md
     docs: /reference/controller/controller-config/
     status: live
     source: Datasance/Controller docs/controller-config.md
     used_in: [content/platform/security.md]
-  - website: https://github.com/Datasance/Controller/blob/develop/docs/nats-access.md
+  - website: https://docs.datasance.com/reference/controller/nats-access/
+    was: https://github.com/Datasance/Controller/blob/develop/docs/nats-access.md
     docs: /reference/controller/nats-access/
     status: live
     source: Datasance/Controller docs/nats-access.md
     used_in: [content/platform.md, content/platform/networking-and-messaging.md, content/platform/security.md]
-  - website: https://github.com/Datasance/Controller/blob/develop/docs/networking-topology-controlplane.md
+  - website: https://docs.datasance.com/reference/controller/networking-topology-controlplane/
+    was: https://github.com/Datasance/Controller/blob/develop/docs/networking-topology-controlplane.md
     docs: /reference/controller/networking-topology-controlplane/
     status: live
     source: Datasance/Controller docs/networking-topology-controlplane.md
     used_in: [content/platform.md, content/platform/control-plane.md]
-  - website: https://github.com/Datasance/Controller/blob/develop/docs/networking-topology-messaging-fabric.md
+  - website: https://docs.datasance.com/reference/controller/networking-topology-messaging-fabric/
+    was: https://github.com/Datasance/Controller/blob/develop/docs/networking-topology-messaging-fabric.md
     docs: /reference/controller/networking-topology-messaging-fabric/
     status: live
     source: Datasance/Controller docs/networking-topology-messaging-fabric.md
     used_in: [content/platform.md, content/platform/networking-and-messaging.md, content/platform/security.md]
-  - website: https://github.com/Datasance/Controller/blob/develop/docs/networking-topology-service-interconnection.md
+  - website: https://docs.datasance.com/reference/controller/networking-topology-service-interconnection/
+    was: https://github.com/Datasance/Controller/blob/develop/docs/networking-topology-service-interconnection.md
     docs: /reference/controller/networking-topology-service-interconnection/
     status: live
     source: Datasance/Controller docs/networking-topology-service-interconnection.md
     used_in: [content/platform.md, content/platform/networking-and-messaging.md, content/platform/security.md]
-  - website: https://github.com/Datasance/Controller/blob/develop/docs/oidc-configuration.md
+  - website: https://docs.datasance.com/reference/controller/oidc-configuration/
+    was: https://github.com/Datasance/Controller/blob/develop/docs/oidc-configuration.md
     docs: /reference/controller/oidc-configuration/
     status: live
     source: Datasance/Controller docs/oidc-configuration.md
     used_in: [content/platform/security.md]
-  - website: https://github.com/Datasance/Controller/blob/develop/docs/rbac-reference.md
+  - website: https://docs.datasance.com/reference/controller/rbac-reference/
+    was: https://github.com/Datasance/Controller/blob/develop/docs/rbac-reference.md
     docs: /reference/controller/rbac-reference/
     status: live
     source: Datasance/Controller docs/rbac-reference.md
     used_in: [content/platform/control-plane.md, content/platform/security.md]
-  - website: https://github.com/Datasance/Controller/blob/develop/docs/service-interconnection.md
+  - website: https://docs.datasance.com/reference/controller/service-interconnection/
+    was: https://github.com/Datasance/Controller/blob/develop/docs/service-interconnection.md
     docs: /reference/controller/service-interconnection/
     status: live
     source: Datasance/Controller docs/service-interconnection.md
@@ -91,99 +101,118 @@ links:
     status: live
     source: docs repo
     used_in: [app/releases/page.tsx, content/releases.md]
-  - website: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/architecture.md
+  - website: https://docs.datasance.com/reference/edgelet/architecture/
+    was: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/architecture.md
     docs: /reference/edgelet/architecture/
-    status: moves
+    status: live
     source: Datasance/edgelet docs/edgelet/architecture.md
     used_in: [app/platform/page.tsx, content/platform.md, content/platform/edgelet.md]
-  - website: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/container-engine.md
+  - website: https://docs.datasance.com/reference/edgelet/container-engine/
+    was: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/container-engine.md
     docs: /reference/edgelet/container-engine/
-    status: moves
+    status: live
     source: Datasance/edgelet docs/edgelet/container-engine.md
     used_in: [content/platform/edgelet.md]
-  - website: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/control-plane.md
+  - website: https://docs.datasance.com/reference/edgelet/control-plane/
+    was: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/control-plane.md
     docs: /reference/edgelet/control-plane/
-    status: moves
+    status: live
     source: Datasance/edgelet docs/edgelet/control-plane.md
     used_in: [app/platform/control-plane/page.tsx, content/platform/control-plane.md]
-  - website: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/edgeguard.md
+  - website: https://docs.datasance.com/reference/edgelet/edgeguard/
+    was: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/edgeguard.md
     docs: /reference/edgelet/edgeguard/
-    status: moves
+    status: live
     source: Datasance/edgelet docs/edgelet/edgeguard.md
     used_in: [content/platform/edgelet.md, content/platform/security.md]
-  - website: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/edgelet-api-v1-rbac-resources.md
+  - website: https://docs.datasance.com/reference/edgelet/edgelet-api-v1-rbac-resources/
+    was: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/edgelet-api-v1-rbac-resources.md
     docs: /reference/edgelet/edgelet-api-v1-rbac-resources/
-    status: moves
+    status: live
     source: Datasance/edgelet docs/edgelet/edgelet-api-v1-rbac-resources.md
     used_in: [content/platform/security.md]
-  - website: https://docs.datasance.com/learn/edgelet/installation/
+  - website: https://docs.datasance.com/reference/edgelet/installation/
+    was: https://docs.datasance.com/learn/edgelet/installation/
     docs: /reference/edgelet/installation/
-    status: moves
+    status: live
     source: Datasance/edgelet docs/edgelet/installation.md
     used_in: [app/platform/edgelet/page.tsx, content/platform/edgelet.md]
-  - website: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/knowledge.md
+  - website: https://docs.datasance.com/reference/edgelet/knowledge/
+    was: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/knowledge.md
     docs: /reference/edgelet/knowledge/
-    status: moves
+    status: live
     source: Datasance/edgelet docs/edgelet/knowledge.md
     used_in: [content/edge-ai.md, content/platform/edgelet.md]
-  - website: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/models.md
+  - website: https://docs.datasance.com/reference/edgelet/models/
+    was: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/models.md
     docs: /reference/edgelet/models/
-    status: moves
+    status: live
     source: Datasance/edgelet docs/edgelet/models.md
     used_in: [content/edge-ai.md, content/platform/edgelet.md]
-  - website: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/volumes.md
+  - website: https://docs.datasance.com/reference/edgelet/volumes/
+    was: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/volumes.md
     docs: /reference/edgelet/volumes/
-    status: moves
+    status: live
     source: Datasance/edgelet docs/edgelet/volumes.md
     used_in: [content/platform/security.md]
-  - website: https://github.com/Datasance/ai-inference-onnx/blob/develop/README.md
+  - website: https://docs.datasance.com/reference/ai-inference-onnx/
+    was: https://github.com/Datasance/ai-inference-onnx/blob/develop/README.md
     docs: /reference/ai-inference-onnx/
-    status: new
+    status: live
     source: Datasance/ai-inference-onnx README.md
     used_in: [content/edge-ai.md]
-  - website: https://github.com/Datasance/ai-inference-onnx/blob/develop/docs/reference/auth.md
+  - website: https://docs.datasance.com/reference/ai-inference-onnx/auth/
+    was: https://github.com/Datasance/ai-inference-onnx/blob/develop/docs/reference/auth.md
     docs: /reference/ai-inference-onnx/auth/
-    status: new
+    status: live
     source: Datasance/ai-inference-onnx docs/reference/auth.md
     used_in: [content/edge-ai.md]
-  - website: https://github.com/Datasance/ai-inference-onnx/blob/develop/docs/reference/images.md
+  - website: https://docs.datasance.com/reference/ai-inference-onnx/images/
+    was: https://github.com/Datasance/ai-inference-onnx/blob/develop/docs/reference/images.md
     docs: /reference/ai-inference-onnx/images/
-    status: new
+    status: live
     source: Datasance/ai-inference-onnx docs/reference/images.md
     used_in: [content/edge-ai.md]
-  - website: https://github.com/Datasance/ai-inference-onnx/blob/develop/docs/reference/nats.md
+  - website: https://docs.datasance.com/reference/ai-inference-onnx/nats/
+    was: https://github.com/Datasance/ai-inference-onnx/blob/develop/docs/reference/nats.md
     docs: /reference/ai-inference-onnx/nats/
-    status: new
+    status: live
     source: Datasance/ai-inference-onnx docs/reference/nats.md
     used_in: [content/edge-ai.md]
-  - website: https://github.com/Datasance/Controller/blob/develop/docs
+  - website: https://docs.datasance.com/reference/controller/
+    was: https://github.com/Datasance/Controller/blob/develop/docs
     docs: /reference/controller/
-    status: new
+    status: live
     source: Datasance/Controller docs
     used_in: [app/platform/control-plane/page.tsx, app/platform/networking-and-messaging/page.tsx, app/platform/page.tsx, app/platform/security/page.tsx]
-  - website: https://github.com/Datasance/Controller/blob/develop/docs/architecture.md
+  - website: https://docs.datasance.com/reference/controller/architecture/
+    was: https://github.com/Datasance/Controller/blob/develop/docs/architecture.md
     docs: /reference/controller/architecture/
-    status: new
+    status: live
     source: Datasance/Controller docs/architecture.md
     used_in: [content/platform.md, content/platform/control-plane.md, content/platform/security.md]
-  - website: https://github.com/Datasance/Controller/blob/develop/docs/pki.md
+  - website: https://docs.datasance.com/reference/controller/pki/
+    was: https://github.com/Datasance/Controller/blob/develop/docs/pki.md
     docs: /reference/controller/pki/
-    status: new
+    status: live
     source: Datasance/Controller docs/pki.md
     used_in: [content/platform/security.md]
-  - website: https://github.com/Datasance/edgelet/blob/develop/README.md
+  - website: https://docs.datasance.com/reference/edgelet/
+    was: https://github.com/Datasance/edgelet/blob/develop/README.md
     docs: /reference/edgelet/
-    status: new
+    status: live
     source: Datasance/edgelet README.md
     used_in: [app/platform/edgelet/page.tsx, content/platform/edgelet.md]
-  - website: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet
+  - website: https://docs.datasance.com/reference/edgelet/
+    was: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet
     docs: /reference/edgelet/
-    status: new
+    status: live
     source: Datasance/edgelet docs/edgelet
     used_in: [app/edge-ai/page.tsx, app/platform/edgelet/page.tsx, app/platform/security/page.tsx]
-  - website: https://github.com/Datasance/iofog-operator/blob/develop/README.md
+  - website: https://docs.datasance.com/reference/operator/
+    was: https://github.com/Datasance/iofog-operator/blob/develop/README.md
     docs: /reference/operator/
-    status: new
+    status: live
     source: Datasance/iofog-operator README.md
     used_in: [app/platform/control-plane/page.tsx, content/platform/control-plane.md]
   - website: https://github.com/Datasance/ai-inference-onnx/blob/develop/SBOM.md
@@ -198,6 +227,7 @@ links:
     used_in: [app/page.tsx, content/home.md]
 
 # Pages under /learn/edgelet/ move to the Edgelet reference (D5). Old paths redirect.
+
 moves:
   - from: /learn/edgelet/api-rbac/
     to: /reference/edgelet/edgelet-api-v1-rbac-resources/

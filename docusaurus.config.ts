@@ -190,6 +190,7 @@ const v39SectionRedirects = [
   { from: '/platform-components/sdk/microservices', to: '/reference/go-sdk/microservices/' },
   { from: '/platform-components/sdk/apps', to: '/reference/go-sdk/apps/' },
   // The old developing-microservices pages were removed (D8.4); the Go SDK reference replaces them.
+  { from: '/developing-microservices', to: '/reference/go-sdk/' },
   { from: '/developing-microservices/overview', to: '/reference/go-sdk/' },
   { from: '/developing-microservices/sdk', to: '/reference/go-sdk/' },
   // Go SDK pages moved to the reference imported from Datasance/iofog-go-sdk (Phase 8, D8.3).
@@ -270,10 +271,10 @@ const learnMigrationFrom = new Set(learnMigrationRedirects.map((entry) => entry.
 const referenceMovedRedirects = toClientRedirects().filter((entry) => !learnMigrationFrom.has(entry.from));
 
 /**
- * The ioFog flavour under /iofog/ is gone (D1). Static hosts serve 404.html for those
- * paths; this script sends the reader to the same page on the Datasance site.
+ * Old paths with no page of their own (/iofog/ and /v3.9.0-2/): static hosts serve 404.html
+ * for them, and this script sends the reader to the current page (scripts/legacy-path-rewrite.js).
  */
-const IOFOG_REDIRECT_SCRIPT = `(function(){var p=location.pathname;if(p!=='/iofog'&&p.indexOf('/iofog/')!==0)return;var n=p.slice(6)||'/';n=n.replace(/iofogctl(?=_|\\/|$)/g,'potctl');location.replace(n+location.search+location.hash);})();`;
+const { LEGACY_REDIRECT_SCRIPT } = require('./scripts/legacy-path-rewrite.js');
 
 /**
  * Redoc (the API pages) bundles the global prismjs, which highlights every
@@ -305,7 +306,7 @@ const config: Config = {
   // client-side page change while it runs. Replaces @docusaurus/plugin-google-gtag.
   clientModules: [require.resolve('./src/consent/route-analytics.ts')],
   headTags: [
-    { tagName: 'script', attributes: {}, innerHTML: IOFOG_REDIRECT_SCRIPT },
+    { tagName: 'script', attributes: {}, innerHTML: LEGACY_REDIRECT_SCRIPT },
     { tagName: 'script', attributes: {}, innerHTML: PRISM_MANUAL_SCRIPT },
     // dds favicon set, as on datasance.com (static/dds/logo/favicon).
     { tagName: 'link', attributes: { rel: 'icon', type: 'image/svg+xml', href: '/dds/logo/favicon/favicon.svg' } },

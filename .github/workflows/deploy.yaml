@@ -71,6 +71,9 @@ jobs:
           persist-credentials: false
       - name: Add the frozen archive
         run: rsync -a --ignore-existing --exclude /.git --exclude /README.md .archive/ build/
+      # Every page of the live site before Phase 8 still answers, archive paths included.
+      - name: Live URLs (with archive)
+        run: npm run check:live-urls -- --with-archive
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: build

@@ -25,6 +25,16 @@
 
 /* ---------- Infima mapped to dds tokens ---------- */
 :root {
+  /* Type steps the cookie banner and dialog use, copied from the website's dds theme.css
+     (Tailwind theme, not vendored here). Without them the banner text fell back to 16/26 px
+     instead of 14/22 px (Phase 8.5 screenshot check). */
+  --text-small: 14px;
+  --text-small--line-height: 22px;
+  --text-h4: 21px;
+  --text-h4--line-height: 28px;
+  --text-h4--letter-spacing: -0.01em;
+  --text-h4--font-weight: 600;
+
   /* Row heights of the header: row 1 (website) scrolls away, row 2 (docs bar) sticks. */
   --dx-site-height: 64px;
   --ifm-navbar-height: 56px;
@@ -174,6 +184,13 @@ body {
   .dx-menu {
     display: none;
   }
+}
+/* The website shell uses Tailwind's base line height (1.5); Infima's 1.625 made each
+   footer and menu row 2 px taller than on datasance.com (Phase 8.5 screenshot check). */
+.dx-site,
+.dx-menu,
+.dx-footer {
+  line-height: 1.5;
 }
 /* Infima underlines links on hover; dds nav links and buttons are never underlined. */
 .dx-site a:hover,

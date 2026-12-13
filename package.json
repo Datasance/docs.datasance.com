@@ -17,6 +17,7 @@
     "check:url-redirects": "node scripts/check-url-migration-redirects.js",
     "audit:gate": "node scripts/audit/audit-gate.js",
     "check:website-map": "node scripts/check-website-url-map.js",
+    "check:live-urls": "node scripts/check-live-urls.js",
     "lint:docs": "node .claude/skills/datasance-docs/scripts/docs-lint.mjs",
     "test:skills": "node --test .claude/skills/datasance-docs/scripts/docs-lint.test.mjs",
     "sync:skills": "node scripts/skills/sync-docs-skills.js",

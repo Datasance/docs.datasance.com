@@ -67,6 +67,10 @@ jobs:
       # D8.5: every move and new page is done, and each old path still redirects.
       - name: Website URL map (strict)
         run: npm run check:website-map -- --strict
+      # Every page of the live site before Phase 8, also under /iofog/ and /v3.9.0-2/, still
+      # answers (Phase 8.5). Archive-served paths are checked by the deploy.
+      - name: Live URLs
+        run: npm run check:live-urls
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
