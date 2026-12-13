@@ -1,0 +1,142 @@
+---
+title: Quick start on Kubernetes
+description: Install the PoT control plane on a Kubernetes cluster with Helm, connect potctl, add an Edgelet node over SSH and deploy a first application.
+keywords: [quick start, kubernetes, helm, operator, edgelet, potctl]
+slug: /get-started/quick-start-kubernetes
+---
+
+# Quick start on Kubernetes
+
+This quick start installs the control plane on a Kubernetes cluster with Helm. The PoT operator then runs the Controller, Router and NATS in a namespace. You add one Linux machine as an Edgelet node and deploy a small web server on it.
+
+PoT doesn't run your microservices on Kubernetes worker nodes. They run on Edgelet nodes, which sit outside the cluster and connect out to it.
+
+For a production install, read [Deploy with Helm](/guides/deploy/kubernetes-helm).
+
+## What you need
+
+- A Kubernetes cluster, version 1.22 or later, that can give a Service an external IP address (`type: LoadBalancer`).
+- [kubectl](https://kubernetes.io/docs/tasks/tools/) and [Helm 3](https://helm.sh/docs/intro/install/), set up for that cluster.
+- One Linux machine for the Edgelet node, which you can reach over SSH with a key and which can reach the cluster's load balancer.
+- potctl <PlatformTrain /> on your workstation. See [Install potctl](/get-started/cli/introduction).
+
+## 1. Install the control plane
+
+Add the Helm repository:
+
+```bash
+helm repo add iofog-operator https://datasance.github.io/iofog-operator
+helm repo update
+```
+
+Install the chart. Pick your own bootstrap password: at least 12 characters, with one uppercase letter and one special character.
+
+```bash
+helm install pot iofog-operator/iofog-operator \
+  --namespace iofog-system --create-namespace \
+  --version {{OPERATOR_CHART_VERSION}} \
+  --set auth.bootstrap.password='ReplaceMe1!x'
+```
+
+The chart installs the operator and one `ControlPlane` resource named `pot`. Wait until the pods run and the Controller Service has an external IP:
+
+```bash
+kubectl -n iofog-system get pods
+kubectl -n iofog-system get services
+```
+
+## 2. Connect potctl
+
+Point potctl at the same namespace. With embedded sign-in, the email is the bootstrap user name, `admin`.
+
+```bash
+potctl create namespace iofog-system
+potctl connect --kube ~/.kube/config --namespace iofog-system \
+  --email admin --pass 'ReplaceMe1!x'
+potctl get controllers -n iofog-system
+```
+
+## 3. Add an Edgelet node
+
+Save this as `node.yaml`. Replace the host, SSH user and key file with your own, and set `arch` to match the machine's CPU.
+
+```yaml title="node.yaml"
+apiVersion: datasance.com/v3
+kind: Agent
+metadata:
+  name: edge-1
+spec:
+  host: 192.168.1.20
+  ssh:
+    user: ubuntu
+    keyFile: ~/.ssh/id_rsa
+  config:
+    arch: amd64
+```
+
+```bash
+potctl deploy -f node.yaml -n iofog-system
+potctl get agents -n iofog-system
+```
+
+potctl installs Edgelet on the machine over SSH and registers it with the Controller. The SSH user needs `sudo` rights. The node shows `RUNNING` when it is ready. It can show `UNKNOWN` for up to 30 seconds first.
+
+## 4. Deploy your first application
+
+Save this as `hello.yaml`:
+
+```yaml title="hello.yaml"
+apiVersion: datasance.com/v3
+kind: Application
+metadata:
+  name: hello
+spec:
+  microservices:
+    - name: web
+      agent:
+        name: edge-1
+      images:
+        registry: remote
+        amd64: nginx:1.27-alpine
+        arm64: nginx:1.27-alpine
+      container:
+        ports:
+          - internal: 80
+            external: 8080
+            protocol: tcp
+```
+
+```bash
+potctl deploy -f hello.yaml -n iofog-system
+potctl get microservices -n iofog-system
+```
+
+When the microservice shows `RUNNING`, open the web server on the node:
+
+```bash
+curl http://192.168.1.20:8080
+```
+
+You get the nginx welcome page.
+
+## 5. Open the EdgeOps Console
+
+```bash
+potctl view -n iofog-system
+```
+
+Sign in as `admin` with your bootstrap password. The [EdgeOps Console guide](/get-started/edgeops-console) explains each screen.
+
+## 6. Clean up
+
+```bash
+potctl delete application hello -n iofog-system
+potctl delete agent edge-1 -n iofog-system
+helm uninstall pot -n iofog-system
+```
+
+## Next steps
+
+- Use HTTPS, an Ingress or an external database: [Deploy with Helm](/guides/deploy/kubernetes-helm).
+- Learn how the control plane runs on Kubernetes: [Control plane](/learn/control-plane).
+- Every field of the node file is in the [Agent reference](/reference/yaml/agent).
