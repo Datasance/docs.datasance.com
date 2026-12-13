@@ -39,97 +39,6 @@ export function buildComponentReferenceCategories(): SidebarItem[] {
     });
 }
 
-export function buildGetToKnowEdgeletCategoryV39(): SidebarItem {
-  return {
-    type: 'category',
-    label: 'Get to know Edgelet',
-    link: {type: 'doc', id: 'learn/edgelet/overview'},
-    items: [
-      {type: 'doc', label: 'Architecture', id: 'learn/edgelet/architecture'},
-      {
-        type: 'category',
-        label: 'Install and operate',
-        collapsed: false,
-        items: [
-          {type: 'doc', label: 'Installation', id: 'learn/edgelet/installation'},
-          {type: 'doc', label: 'Deployment', id: 'learn/edgelet/deployment'},
-          {type: 'doc', label: 'Configuration', id: 'learn/edgelet/configuration'},
-          {type: 'doc', label: 'Init systems', id: 'learn/edgelet/init-systems'},
-          {type: 'doc', label: 'Troubleshooting', id: 'learn/edgelet/troubleshooting'},
-        ],
-      },
-      {
-        type: 'category',
-        label: 'Engines',
-        collapsed: true,
-        items: [
-          {type: 'doc', label: 'Container engines', id: 'learn/edgelet/container-engines'},
-          {type: 'doc', label: 'Engine lifecycle', id: 'learn/edgelet/engine-lifecycle'},
-          {type: 'doc', label: 'cgroups', id: 'learn/edgelet/cgroups'},
-          {type: 'doc', label: 'DNS', id: 'learn/edgelet/dns'},
-        ],
-      },
-      {
-        type: 'category',
-        label: 'Workloads on the engine',
-        collapsed: true,
-        items: [
-          {type: 'doc', label: 'Manifests', id: 'learn/edgelet/manifests'},
-          {type: 'doc', label: 'Models', id: 'learn/edgelet/models'},
-          {type: 'doc', label: 'Knowledge', id: 'learn/edgelet/knowledge'},
-          {type: 'doc', label: 'OCI artifacts', id: 'learn/edgelet/oci-artifacts'},
-          {type: 'doc', label: 'Volumes', id: 'learn/edgelet/volumes'},
-          {type: 'doc', label: 'Workload continuity', id: 'learn/edgelet/workload-continuity'},
-          {type: 'doc', label: 'Workload metadata', id: 'learn/edgelet/workload-metadata'},
-        ],
-      },
-      {
-        type: 'category',
-        label: 'On the node',
-        collapsed: true,
-        items: [
-          {type: 'doc', label: 'Local control plane', id: 'learn/edgelet/control-plane'},
-          {type: 'doc', label: 'Exec sessions', id: 'learn/edgelet/exec-sessions'},
-          {type: 'doc', label: 'EdgeGuard', id: 'learn/edgelet/edgeguard'},
-          {type: 'doc', label: 'Logging', id: 'learn/edgelet/logging'},
-          {type: 'doc', label: 'Persistence', id: 'learn/edgelet/persistence'},
-        ],
-      },
-      {type: 'doc', label: 'Edgelet API', id: 'learn/edgelet/api'},
-      {type: 'doc', label: 'API RBAC', id: 'learn/edgelet/api-rbac'},
-      {
-        type: 'category',
-        label: 'Modules',
-        collapsed: true,
-        items: [
-          {type: 'doc', label: 'Overview', id: 'learn/edgelet/modules/overview'},
-          {type: 'doc', label: 'Supervisor', id: 'learn/edgelet/modules/supervisor'},
-          {type: 'doc', label: 'Store', id: 'learn/edgelet/modules/store'},
-          {type: 'doc', label: 'Engines', id: 'learn/edgelet/modules/engines'},
-          {type: 'doc', label: 'Process manager', id: 'learn/edgelet/modules/processmanager'},
-          {type: 'doc', label: 'Network', id: 'learn/edgelet/modules/network'},
-          {type: 'doc', label: 'DNS resolver', id: 'learn/edgelet/modules/dnsresolver'},
-          {type: 'doc', label: 'Volume mount', id: 'learn/edgelet/modules/volumemount'},
-          {type: 'doc', label: 'Edgelet API', id: 'learn/edgelet/modules/edgeletapi'},
-          {type: 'doc', label: 'Auth', id: 'learn/edgelet/modules/auth'},
-          {type: 'doc', label: 'Control plane', id: 'learn/edgelet/modules/controlplane'},
-          {type: 'doc', label: 'EdgeGuard', id: 'learn/edgelet/modules/edgeguard'},
-          {type: 'doc', label: 'Pruning', id: 'learn/edgelet/modules/pruning'},
-          {type: 'doc', label: 'Resource manager', id: 'learn/edgelet/modules/resourcemanager'},
-          {type: 'doc', label: 'Resource consumption', id: 'learn/edgelet/modules/resourceconsumption'},
-          {type: 'doc', label: 'Status reporter', id: 'learn/edgelet/modules/statusreporter'},
-          {type: 'doc', label: 'Field agent', id: 'learn/edgelet/modules/fieldagent'},
-          {type: 'doc', label: 'Health check', id: 'learn/edgelet/modules/healthcheck'},
-          {type: 'doc', label: 'GPS', id: 'learn/edgelet/modules/gps'},
-          {type: 'doc', label: 'Proxy', id: 'learn/edgelet/modules/proxy'},
-          {type: 'doc', label: 'Runtime API', id: 'learn/edgelet/modules/runtimeapi'},
-          {type: 'doc', label: 'Service account', id: 'learn/edgelet/modules/serviceaccount'},
-        ],
-      },
-    ],
-  };
-}
-
 /**
  * EdgeOps Console user guide, imported from the edgeops-console submodule (D8.3). Its manifest
  * keeps the Get started URLs (/get-started/edgeops-console/); the chapter order comes from
@@ -257,7 +166,6 @@ export function buildLearnConfigureOperateItems(includeV39Only: boolean): Sideba
             {type: 'doc', label: 'NATS access', id: 'learn/workloads/nats-access'},
             {type: 'doc', label: 'NATS runtime', id: 'learn/workloads/nats-access-runtime'},
             {type: 'doc', label: 'NATS lifecycle', id: 'learn/workloads/nats-access-lifecycle'},
-            {type: 'doc', label: 'Logs and exec', id: 'learn/workloads/debugging'},
           ],
         },
         {
@@ -301,15 +209,6 @@ export function buildLearnConfigureOperateItems(includeV39Only: boolean): Sideba
     },
     buildLearnSecurityCategory(),
     buildLearnPlatformComponentsCategory(),
-    {
-      type: 'category',
-      label: 'Operate',
-      link: {type: 'doc', id: 'learn/operate/overview'},
-      items: [
-        {type: 'doc', label: 'Observe and troubleshoot', id: 'learn/operate/observe-troubleshoot'},
-        {type: 'doc', label: 'Node logs and exec', id: 'learn/operate/node-debugging'},
-      ],
-    },
   ];
 }
 
@@ -322,7 +221,8 @@ export function buildLearnSidebarV39(): SidebarItem[] {
     (item) => (item as {label?: string}).label === 'Edgelet nodes',
   );
   if (edgeletNodesAt >= 0) {
-    configureItems.splice(edgeletNodesAt + 1, 0, buildGetToKnowEdgeletCategoryV39());
+    // The Edgelet engine itself is documented in its reference, imported from the Edgelet repo (D8.4).
+    configureItems.splice(edgeletNodesAt + 1, 0, {type: 'link', label: 'Edgelet', href: '/reference/edgelet/'});
   }
   return [
     {type: 'doc', label: 'Overview', id: 'learn/overview'},
@@ -369,60 +269,6 @@ export function buildTutorialsSidebarV39(): SidebarItem[] {
   ];
 }
 
-export function buildCliGuidesCategoryV39(cliName: string): SidebarItem {
-  return {
-    type: 'category',
-    label: cliName,
-    items: [
-      {type: 'doc', label: 'Introduction', id: 'get-started/cli/introduction'},
-      {type: 'doc', label: 'Download', id: 'get-started/cli/download'},
-      {type: 'doc', label: 'Getting Familiar', id: 'get-started/cli/getting-familiar'},
-      {type: 'doc', label: 'Resource Management', id: 'get-started/cli/resource-management'},
-      {type: 'doc', label: 'Connect/Disconnect', id: 'get-started/cli/connect-disconnect'},
-    ],
-  };
-}
-
-export function buildPlatformDeploymentCategoryV39(cliName: string): SidebarItem {
-  return {
-    type: 'category',
-    label: 'Platform Deployment',
-    items: [
-      {type: 'doc', label: 'Introduction', id: 'get-started/deploy/introduction'},
-      {type: 'doc', label: 'Embedded OIDC Authentication', id: 'get-started/deploy/embedded-oidc'},
-      {type: 'doc', label: 'External OIDC Authentication', id: 'get-started/deploy/external-oidc'},
-      {type: 'doc', label: 'External OIDC Providers', id: 'get-started/deploy/external-oidc-providers'},
-      {type: 'doc', label: 'Prepare Your Network', id: 'get-started/deploy/prepare-your-network'},
-      {type: 'doc', label: 'Prepare Your Remote Hosts', id: 'get-started/deploy/prepare-your-remote-hosts'},
-      {type: 'doc', label: 'Remote Control Plane', id: 'get-started/deploy/remote-control-plane'},
-      {type: 'doc', label: 'Kubernetes Prepare Cluster', id: 'get-started/deploy/kubernetes-prepare-cluster'},
-      {type: 'doc', label: 'External Database Deployment', id: 'get-started/deploy/database'},
-      {type: 'doc', label: `Kubernetes ${cliName}`, id: 'get-started/deploy/kubernetes-cli'},
-      {type: 'doc', label: 'Kubernetes Helm', id: 'get-started/deploy/kubernetes-helm'},
-      {type: 'doc', label: 'Setup Edgelet Nodes', id: 'get-started/deploy/setup-edgelet-nodes'},
-      {type: 'doc', label: 'Airgap Deployment', id: 'get-started/deploy/airgap-deployment'},
-    ],
-  };
-}
-
-export function buildEdgeletNodeManagementCategoryV39(): SidebarItem {
-  return {
-    type: 'category',
-    label: 'Edgelet node management',
-    items: [
-      {type: 'doc', label: 'Introduction', id: 'get-started/edgelet-nodes/introduction'},
-      {type: 'doc', label: 'Configuration updates', id: 'get-started/edgelet-nodes/configuration-updates'},
-      {type: 'doc', label: 'EdgeGuard', id: 'get-started/edgelet-nodes/edgeguard'},
-      {type: 'doc', label: 'Attach and detach', id: 'get-started/edgelet-nodes/attach-detach'},
-      {type: 'doc', label: 'Volume distribution', id: 'get-started/edgelet-nodes/volume-distribution'},
-      {type: 'doc', label: 'Image and disk pruning', id: 'get-started/edgelet-nodes/image-pruning'},
-      {type: 'doc', label: 'Upgrade and rollback', id: 'get-started/edgelet-nodes/upgrade-rollback'},
-      {type: 'doc', label: 'Reconcile platform', id: 'get-started/edgelet-nodes/reconcile'},
-      {type: 'doc', label: 'Debugging', id: 'get-started/edgelet-nodes/debugging'},
-    ],
-  };
-}
-
 export function buildReleaseNotesSidebarV39(): SidebarItem[] {
   return [
     {type: 'doc', id: 'release-notes/index', label: 'Overview'},
@@ -432,47 +278,91 @@ export function buildReleaseNotesSidebarV39(): SidebarItem[] {
   ];
 }
 
-export function buildWorkloadOrchestrationCategoryV39(): SidebarItem {
-  return {
-    type: 'category',
-    label: 'Workload orchestration',
-    items: [
-      {type: 'doc', label: 'Overview', id: 'get-started/workloads/overview'},
-      {
-        type: 'doc',
-        label: 'Applications and microservices',
-        id: 'get-started/workloads/applications',
-      },
-      {type: 'doc', label: 'Templates', id: 'get-started/workloads/templates'},
-      {type: 'doc', label: 'Registries and catalog', id: 'get-started/workloads/registries'},
-      {
-        type: 'doc',
-        label: 'Models and knowledge',
-        id: 'get-started/workloads/models-and-knowledge',
-      },
-      {type: 'doc', label: 'Config, secrets, and volumes', id: 'get-started/workloads/config'},
-    ],
-  };
-}
-
 export function buildGetStartedSidebarV39(cliName: string): SidebarItem[] {
   return [
     {type: 'doc', label: 'Welcome', id: 'get-started/welcome'},
+    {type: 'doc', label: 'Core concepts', id: 'get-started/core-concepts'},
+    {type: 'doc', label: 'Architecture', id: 'get-started/architecture'},
+    {type: 'doc', label: 'Quick start on one machine', id: 'get-started/quick-start-local'},
     {
       type: 'category',
-      label: 'Getting Started',
+      label: `Install ${cliName}`,
+      link: {type: 'doc', id: 'get-started/cli/introduction'},
+      items: [{type: 'doc', label: 'Download', id: 'get-started/cli/download'}],
+    },
+    buildEdgeOpsConsoleCategoryV39(),
+    {type: 'doc', label: 'Coming from Eclipse ioFog', id: 'get-started/eclipse-iofog-users'},
+  ];
+}
+
+/** Guides: one task per page (D8.4). */
+export function buildGuidesSidebarV39(cliName: string): SidebarItem[] {
+  return [
+    {
+      type: 'category',
+      label: 'Deploy',
+      link: {type: 'doc', id: 'guides/deploy/overview'},
       items: [
-        {type: 'doc', label: 'Core Concepts', id: 'get-started/core-concepts'},
-        {type: 'doc', label: 'Architecture', id: 'get-started/architecture'},
-        {type: 'doc', label: 'Quick Start With Local Deployment', id: 'get-started/quick-start-local'},
-        {type: 'doc', label: 'Eclipse ioFog Users', id: 'get-started/eclipse-iofog-users'},
+        {type: 'doc', label: 'Prepare your network', id: 'guides/deploy/prepare-your-network'},
+        {type: 'doc', label: 'Prepare remote hosts', id: 'guides/deploy/prepare-your-remote-hosts'},
+        {type: 'doc', label: 'Control plane on remote hosts', id: 'guides/deploy/remote-control-plane'},
+        {type: 'doc', label: 'Prepare a Kubernetes cluster', id: 'guides/deploy/kubernetes-prepare-cluster'},
+        {type: 'doc', label: 'Kubernetes with Helm', id: 'guides/deploy/kubernetes-helm'},
+        {type: 'doc', label: `Kubernetes with ${cliName}`, id: 'guides/deploy/kubernetes-potctl'},
+        {type: 'doc', label: 'External database', id: 'guides/deploy/external-database'},
+        {type: 'doc', label: 'Embedded OIDC', id: 'guides/deploy/embedded-oidc'},
+        {type: 'doc', label: 'External OIDC', id: 'guides/deploy/external-oidc'},
+        {type: 'doc', label: 'External OIDC providers', id: 'guides/deploy/external-oidc-providers'},
+        {type: 'doc', label: 'Air-gapped install', id: 'guides/deploy/air-gapped'},
       ],
     },
-    buildCliGuidesCategoryV39(cliName),
-    buildPlatformDeploymentCategoryV39(cliName),
-    buildEdgeletNodeManagementCategoryV39(),
-    buildWorkloadOrchestrationCategoryV39(),
-    buildEdgeOpsConsoleCategoryV39(),
+    {
+      type: 'category',
+      label: 'Edgelet nodes',
+      link: {type: 'doc', id: 'guides/nodes/overview'},
+      items: [
+        {type: 'doc', label: 'Add Edgelet nodes', id: 'guides/nodes/add-edgelet-nodes'},
+        {type: 'doc', label: 'Change node configuration', id: 'guides/nodes/configuration-updates'},
+        {type: 'doc', label: 'EdgeGuard', id: 'guides/nodes/edgeguard'},
+        {type: 'doc', label: 'Attach and detach', id: 'guides/nodes/attach-detach'},
+        {type: 'doc', label: 'Distribute volumes', id: 'guides/nodes/volume-distribution'},
+        {type: 'doc', label: 'Prune images', id: 'guides/nodes/image-pruning'},
+        {type: 'doc', label: 'Upgrade and roll back', id: 'guides/nodes/upgrade-rollback'},
+        {type: 'doc', label: 'Reconcile', id: 'guides/nodes/reconcile'},
+      ],
+    },
+    {
+      type: 'category',
+      label: 'Workloads',
+      link: {type: 'doc', id: 'guides/workloads/overview'},
+      items: [
+        {type: 'doc', label: 'Applications and microservices', id: 'guides/workloads/applications'},
+        {type: 'doc', label: 'Templates', id: 'guides/workloads/templates'},
+        {type: 'doc', label: 'Registries and catalog', id: 'guides/workloads/registries'},
+        {type: 'doc', label: 'Models and knowledge', id: 'guides/workloads/models-and-knowledge'},
+        {type: 'doc', label: 'Config, secrets and volumes', id: 'guides/workloads/config'},
+      ],
+    },
+    {
+      type: 'category',
+      label: 'Operate',
+      link: {type: 'doc', id: 'guides/operate/overview'},
+      items: [
+        {type: 'doc', label: 'Observe and troubleshoot', id: 'guides/operate/observe-troubleshoot'},
+        {type: 'doc', label: 'Workload logs and exec', id: 'guides/operate/workload-logs-and-exec'},
+        {type: 'doc', label: 'Node logs and exec', id: 'guides/operate/node-logs-and-exec'},
+        {type: 'doc', label: 'Debug a node', id: 'guides/operate/debug-a-node'},
+      ],
+    },
+    {
+      type: 'category',
+      label: cliName,
+      items: [
+        {type: 'doc', label: 'Getting familiar', id: 'guides/potctl/getting-familiar'},
+        {type: 'doc', label: 'Manage resources', id: 'guides/potctl/resource-management'},
+        {type: 'doc', label: 'Connect and disconnect', id: 'guides/potctl/connect-disconnect'},
+      ],
+    },
   ];
 }
 

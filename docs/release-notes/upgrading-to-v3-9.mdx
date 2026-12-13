@@ -15,7 +15,7 @@ Platform train **v3.9.3** supports an **in-place upgrade** from **v3.9.2**, **v3
 
 From **v3.9.2** this release is a tag bump plus that column. No Control Plane YAML key was removed. `container.supplementalGroups` is optional. Existing microservices keep an empty group list until you set it.
 
-From **v3.9.1** or **v3.9.0** you use the same **v3.9.3** tags. If the external issuer uses a private CA, set **`auth.issuerCa`** before you roll the operator. A public CA needs no new field. On Kubernetes, rewrite a Helm values file from chart **3.9.1** to the flat keys before `helm upgrade`. Chart **3.9.2** values stay valid. See [Kubernetes with Helm](/get-started/deploy/kubernetes-helm).
+From **v3.9.1** or **v3.9.0** you use the same **v3.9.3** tags. If the external issuer uses a private CA, set **`auth.issuerCa`** before you roll the operator. A public CA needs no new field. On Kubernetes, rewrite a Helm values file from chart **3.9.1** to the flat keys before `helm upgrade`. Chart **3.9.2** values stay valid. See [Kubernetes with Helm](/guides/deploy/kubernetes-helm).
 
 From **v3.8.0** you use the same tags, and you also apply the v3.9 registry and catalog changes below.
 
@@ -32,7 +32,7 @@ There is no direct upgrade from **v3.7.x**, **v1.6.x**, or legacy Java Agent dep
 1. Read [What's New](/release-notes/whats-new).
 2. Export or commit your control plane YAML, `Agent` manifests, and application YAML.
 3. Plan a maintenance window. Upgrade the control plane first, then fleet Edgelet nodes.
-4. Air-gapped sites: stage wrapper images before you bump tags. See [Airgap deployment](/get-started/deploy/airgap-deployment) and [Offline images](/learn/config/offline-images).
+4. Air-gapped sites: stage wrapper images before you bump tags. See [Airgap deployment](/guides/deploy/air-gapped) and [Offline images](/learn/config/offline-images).
 5. If leafnode ACLs depended on an implicit `$MQTT.>` allow, add an explicit MQTT permission first.
 
 Default pins are on [Control plane](/learn/control-plane#default-image-pins-v390).
@@ -58,7 +58,7 @@ Container image tags omit the `v` prefix. The CLI binary and the Edgelet binary 
 | **v3.9.1** or **v3.9.0** | Same tag bump. Set `auth.issuerCa` only when the issuer uses a private CA. Rewrite Helm values if they still use chart 3.9.1. |
 | **v3.8.0** | Same tag bump, then the [v3.8 review](#if-you-are-on-v380). |
 | **v3.7.x or older** | Greenfield to **v3.8.0** first. See [Migrating to v3.8.0](/release-notes/migrating-to-v3-8). |
-| **New install** | Deploy **v3.9.3** directly. See [Getting started](/get-started/quick-start-local) or [Platform deployment](/get-started/deploy/introduction). |
+| **New install** | Deploy **v3.9.3** directly. See [Getting started](/get-started/quick-start-local) or [Platform deployment](/guides/deploy). |
 
 ## Recommended order
 
@@ -70,7 +70,7 @@ Keep **Controller**, **Operator** (Kubernetes), **Router**, **NATS**, system **E
 
 <CliBlock>{`{{CLI_NAME}} deploy -f controlplane.yaml`}</CliBlock>
 
-On Kubernetes, upgrade the operator or Helm chart to **3.9.3**, then apply the updated `KubernetesControlPlane` manifest. A Helm values file from chart 3.9.1 will not apply. Rewrite it to the flat keys in [Kubernetes with Helm](/get-started/deploy/kubernetes-helm) first. If you want the old chart's private NATS Service, set `services.nats.type: ClusterIP` in the new file.
+On Kubernetes, upgrade the operator or Helm chart to **3.9.3**, then apply the updated `KubernetesControlPlane` manifest. A Helm values file from chart 3.9.1 will not apply. Rewrite it to the flat keys in [Kubernetes with Helm](/guides/deploy/kubernetes-helm) first. If you want the old chart's private NATS Service, set `services.nats.type: ClusterIP` in the new file.
 
 If external OIDC uses a private CA, set `auth.issuerCa` in that manifest or values file in this step.
 

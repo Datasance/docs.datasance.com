@@ -17,7 +17,7 @@ Controller access on <ProductName /> uses one Role object for two callers.
 - A person or group calls the Controller HTTP API. The token is OIDC. A [RoleBinding](/learn/access-control/role-bindings) grants a Role to a User or Group subject.
 - A workload uses a [ServiceAccount](/learn/access-control/service-accounts). That identity belongs to one application. A microservice names the Role with `spec.serviceAccount.roleRef`.
 
-Sign-in and user records stay in Get started: [Embedded OIDC](/get-started/deploy/embedded-oidc), [External OIDC](/get-started/deploy/external-oidc), and [Identity and sign-in](/get-started/edgeops-console/identity). This section is what an authenticated caller is allowed to do.
+Sign-in and user records stay in Get started: [Embedded OIDC](/guides/deploy/embedded-oidc), [External OIDC](/guides/deploy/external-oidc), and [Identity and sign-in](/get-started/edgeops-console/identity). This section is what an authenticated caller is allowed to do.
 
 | Page | What it covers |
 | ---- | -------------- |
@@ -30,7 +30,7 @@ Sign-in and user records stay in Get started: [Embedded OIDC](/get-started/deplo
 
 Deploy with <CliName /> `deploy -f`. There is no `apply`.
 
-Subjects a workload may use on the bus are [account rules](/learn/message-bus/account-rules) and [user rules](/learn/message-bus/user-rules). Permission checks on the Edgelet API are [API RBAC](/learn/edgelet/api-rbac). A Kubernetes Role from the operator install is a different object. See [Kubernetes](/learn/control-plane/kubernetes).
+Subjects a workload may use on the bus are [account rules](/learn/message-bus/account-rules) and [user rules](/learn/message-bus/user-rules). Permission checks on the Edgelet API are [API RBAC](/reference/edgelet/edgelet-api-v1-rbac-resources). A Kubernetes Role from the operator install is a different object. See [Kubernetes](/learn/control-plane/kubernetes).
 
 ## Request path
 
@@ -69,7 +69,7 @@ The route list is the [Controller API](/api/v3.9.0/controller).
 | `agent-admin` | Edgelet API group. Not a human Controller user |
 | `microservice` | Limited self-service on the Edgelet API group for a running workload |
 
-`agent-admin` and `microservice` are for the Edgelet API group. See [API RBAC](/learn/edgelet/api-rbac).
+`agent-admin` and `microservice` are for the Edgelet API group. See [API RBAC](/reference/edgelet/edgelet-api-v1-rbac-resources).
 
 Which resources `sre`, `developer`, and `viewer` include is on [Roles](/learn/access-control/roles).
 

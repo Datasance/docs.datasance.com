@@ -13,7 +13,7 @@ import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 These verbs change an **Edgelet node** after the first `deploy -f`. Field reference stays on [Remote node](/learn/edgelet-nodes/remote), [Local node](/learn/edgelet-nodes/local), and [AgentConfig](/learn/edgelet-nodes/agent-config). Where Get started already has the steps, this page points there.
 
-Start, stop, and rename are microservice verbs. They do not start or stop the Edgelet node. See [Applications](/get-started/workloads/applications) and [Microservices](/learn/workloads/microservices). `move agent` moves the node between namespaces. Microservice move is a workload action.
+Start, stop, and rename are microservice verbs. They do not start or stop the Edgelet node. See [Applications](/guides/workloads/applications) and [Microservices](/learn/workloads/microservices). `move agent` moves the node between namespaces. Microservice move is a workload action.
 
 ## What each verb touches
 
@@ -32,7 +32,7 @@ Start, stop, and rename are microservice verbs. They do not start or stop the Ed
 
 The system Edgelet node on a Controller host is removed with control plane or controller delete, not with `delete agent` on a reserved system name. See [Remote](/learn/control-plane/remote) and [Local](/learn/control-plane/local).
 
-Logs and an interactive shell are in [Node logs and exec](/learn/operate/node-debugging). That page covers `logs agent`, `exec agent`, and enabling exec.
+Logs and an interactive shell are in [Node logs and exec](/guides/operate/node-logs-and-exec). That page covers `logs agent`, `exec agent`, and enabling exec.
 
 ## Delete, detach, attach, and move
 
@@ -40,31 +40,31 @@ Logs and an interactive shell are in [Node logs and exec](/learn/operate/node-de
 
 ## Attach, detach, and move {/* #attach-detach-and-move */}
 
-Detach removes the node from the cluster and keeps Edgelet installed so you can attach it later. Attach pushes AgentConfig and provisions from the stored spec. Move is detach in the source namespace and attach in the destination. Delete, `--force`, and SSH-only updates are in the same guide: [Attach and detach](/get-started/edgelet-nodes/attach-detach).
+Detach removes the node from the cluster and keeps Edgelet installed so you can attach it later. Attach pushes AgentConfig and provisions from the stored spec. Move is detach in the source namespace and attach in the destination. Delete, `--force`, and SSH-only updates are in the same guide: [Attach and detach](/guides/nodes/attach-detach).
 
 If SSH host, user, or key are missing, remote deprovision is skipped. Restore them with `configure agent`, then retry.
 
 ## Upgrade and rollback Edgelet {/* #upgrade-and-rollback-edgelet */}
 
-`upgrade agent` asks the Controller to upgrade that Edgelet node. It is asynchronous. Poll with `describe agent`. This is not the same as redeploying bootstrap with a new `package.version`. Rollback targets the previous Edgelet version. Steps, on-host OTA, and workload impact are in [Upgrade and rollback](/get-started/edgelet-nodes/upgrade-rollback).
+`upgrade agent` asks the Controller to upgrade that Edgelet node. It is asynchronous. Poll with `describe agent`. This is not the same as redeploying bootstrap with a new `package.version`. Rollback targets the previous Edgelet version. Steps, on-host OTA, and workload impact are in [Upgrade and rollback](/guides/nodes/upgrade-rollback).
 
 On this train, fleet nodes use Edgelet **v<EdgeletVersion />** after the control plane is healthy. See [Control plane](/learn/control-plane#upgrade-the-platform-train).
 
 ## Prune
 
-`prune agent` asks the Controller to reclaim images and disk on that node. It does not remove the node from the namespace. Scheduled thresholds use `pruningFrequency` and `availableDiskThreshold`. The commands are in [Image pruning](/get-started/edgelet-nodes/image-pruning).
+`prune agent` asks the Controller to reclaim images and disk on that node. It does not remove the node from the namespace. Scheduled thresholds use `pruningFrequency` and `availableDiskThreshold`. The commands are in [Image pruning](/guides/nodes/image-pruning).
 
 ## Reconcile
 
-`reconcile agent` enqueues platform reconcile and waits until provisioning finishes. Use it when router or NATS state on the node has drifted. The cases and the command are in [Reconcile](/get-started/edgelet-nodes/reconcile).
+`reconcile agent` enqueues platform reconcile and waits until provisioning finishes. Use it when router or NATS state on the node has drifted. The cases and the command are in [Reconcile](/guides/nodes/reconcile).
 
 ## EdgeGuard {/* #edgeguard */}
 
-`edgeGuardFrequency` sets how often the node scans hardware. `0` disables the scan. What a signature change does is in [EdgeGuard](/get-started/edgelet-nodes/edgeguard). The field is on [AgentConfig fields](/reference/yaml/agent-config).
+`edgeGuardFrequency` sets how often the node scans hardware. `0` disables the scan. What a signature change does is in [EdgeGuard](/guides/nodes/edgeguard). The field is on [AgentConfig fields](/reference/yaml/agent-config).
 
 ## Configure SSH
 
-`configure agent` updates `ssh.user`, `ssh.keyFile`, and `ssh.port` in the CLI cache for a remote node. It does not change AgentConfig on the Controller. Runtime limits, router, and NATS settings go through `deploy -f` with AgentConfig or `spec.config`. LocalAgent has no SSH cache. The flags are in [Attach and detach](/get-started/edgelet-nodes/attach-detach).
+`configure agent` updates `ssh.user`, `ssh.keyFile`, and `ssh.port` in the CLI cache for a remote node. It does not change AgentConfig on the Controller. Runtime limits, router, and NATS settings go through `deploy -f` with AgentConfig or `spec.config`. LocalAgent has no SSH cache. The flags are in [Attach and detach](/guides/nodes/attach-detach).
 
 ## Describe
 
@@ -74,11 +74,11 @@ On this train, fleet nodes use Edgelet **v<EdgeletVersion />** after the control
 
 ## Config push
 
-Limits, log paths, router mode, and NATS mode are an AgentConfig deploy or a console edit. How the push reaches the host is in [Configuration updates](/get-started/edgelet-nodes/configuration-updates).
+Limits, log paths, router mode, and NATS mode are an AgentConfig deploy or a console edit. How the push reaches the host is in [Configuration updates](/guides/nodes/configuration-updates).
 
 ## Volumes and offline images
 
-`kind: Volume` stages files onto listed Edgelet nodes through the CLI config. It is not a Controller API object. Distribution steps are in [Volume distribution](/get-started/edgelet-nodes/volume-distribution).
+`kind: Volume` stages files onto listed Edgelet nodes through the CLI config. It is not a Controller API object. Distribution steps are in [Volume distribution](/guides/nodes/volume-distribution).
 
 `kind: OfflineImage` loads images onto remote nodes. See [Offline images](/learn/config/offline-images).
 

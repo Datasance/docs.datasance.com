@@ -18,7 +18,7 @@ Use `kind: Agent` to install Edgelet on a remote host over SSH and register that
 
 Use this kind for a production host you can reach with SSH. Use [Local node](/learn/edgelet-nodes/local) when Edgelet should run on the machine where <CliName /> is running. Use [AgentConfig](/learn/edgelet-nodes/agent-config) when you only need to create or update the Controller record. The system Edgelet node on a Controller host belongs in control plane YAML, not in this kind. See [Edgelet nodes](/learn/edgelet-nodes).
 
-A [control plane](/learn/control-plane) must already be in the namespace. Host preparation is in [Setup Edgelet nodes](/get-started/deploy/setup-edgelet-nodes).
+A [control plane](/learn/control-plane) must already be in the namespace. Host preparation is in [Setup Edgelet nodes](/guides/nodes/add-edgelet-nodes).
 
 ## What `deploy -f` does
 
@@ -74,7 +74,7 @@ spec:
 
 </FlavorYaml>
 
-Air-gapped host with explicit fabric roles and resource limits. Stage binaries and images before deploy. See [Offline images](/learn/config/offline-images) and [Airgap deployment](/get-started/deploy/airgap-deployment).
+Air-gapped host with explicit fabric roles and resource limits. Stage binaries and images before deploy. See [Offline images](/learn/config/offline-images) and [Airgap deployment](/guides/deploy/air-gapped).
 
 <FlavorYaml title="remote-agent-airgap.yaml">
 

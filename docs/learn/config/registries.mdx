@@ -15,7 +15,7 @@ import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 A **registry** is a pull endpoint stored on the Controller. The type is `oci` for a container registry, or `hf` for a Hugging Face hub. Catalog items, models, knowledge artifacts, and microservice images refer to that row by numeric id.
 
-The short map is [Registries and catalog](/get-started/workloads/registries). Fields are on [Registry fields](/reference/yaml/registry).
+The short map is [Registries and catalog](/guides/workloads/registries). Fields are on [Registry fields](/reference/yaml/registry).
 
 Built-in aliases already exist:
 
@@ -24,7 +24,7 @@ Built-in aliases already exist:
 | `remote` | 1 | Default online pulls. |
 | `local` | 2 | Images loaded on the node, including [offline images](/learn/config/offline-images). |
 
-A Controller `kind: Registry` is the fleet pull record. The Edgelet host registry (`edgelet.iofog.org/v1`) is the engine manifest. See [Manifests](/learn/edgelet/manifests).
+A Controller `kind: Registry` is the fleet pull record. The Edgelet host registry (`edgelet.iofog.org/v1`) is the engine manifest. See [Manifests](/reference/edgelet/manifest-reference).
 
 ## When to use it
 

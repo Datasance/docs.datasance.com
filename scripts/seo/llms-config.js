@@ -9,10 +9,12 @@ const path = require('path');
 const DOCS_DIR = path.join(__dirname, '..', '..', 'docs');
 
 /** Directory groups, in corpus order. Paths are sorted inside each group. */
-const DIR_GROUPS_BEFORE_REFERENCE_ROOTS = ['get-started', 'learn', 'tutorials'];
+const DIR_GROUPS_BEFORE_REFERENCE_ROOTS = ['get-started', 'learn', 'guides', 'tutorials'];
 
 const DIR_GROUPS_AFTER_REFERENCE_ROOTS = [
   'reference/potctl',
+  'reference/edgelet',
+  'reference/ai-inference-onnx',
   'reference/controller',
   'reference/operator',
   'reference/router',
@@ -25,8 +27,6 @@ const REFERENCE_ROOT_IDS = [
   'reference/overview',
   'reference/documentation-archive',
 ];
-
-const LEGACY_AGENT_ID = 'home/legacy-agent-v3-7';
 
 /**
  * @param {string} relDir path relative to docs/
@@ -83,7 +83,6 @@ function listLlmsFullDocIds() {
     ...DIR_GROUPS_BEFORE_REFERENCE_ROOTS.flatMap((relDir) => collectMdxIds(relDir)),
     ...REFERENCE_ROOT_IDS,
     ...DIR_GROUPS_AFTER_REFERENCE_ROOTS.flatMap((relDir) => collectMdxIds(relDir)),
-    LEGACY_AGENT_ID,
   ];
 }
 

@@ -19,7 +19,7 @@ Use `kind: ControlPlane` to deploy <ProductName /> across one or more SSH hosts 
 
 Use this kind for bare metal or VMs, including a multi-host layout where the first system Edgelet node is the default router and the NATS hub. Additional hosts run interior system Edgelet nodes. See [Multi-controller HA](/learn/control-plane/remote-ha). Add a later host with [Controller add-on](/learn/control-plane/controller-add-on).
 
-The install steps are in [Remote control plane](/get-started/deploy/remote-control-plane). Prepare SSH and sudo with [Prepare your remote hosts](/get-started/deploy/prepare-your-remote-hosts).
+The install steps are in [Remote control plane](/guides/deploy/remote-control-plane). Prepare SSH and sudo with [Prepare your remote hosts](/guides/deploy/prepare-your-remote-hosts).
 
 ## What `deploy -f` does
 
@@ -64,7 +64,7 @@ Prerequisites:
 - A `systemAgent` block on every controller. `{}` is allowed. <CliName /> fills defaults when config is omitted, except airgap, which requires `arch`.
 - `endpoint` or `controller.publicUrl`, so the CLI can wait for the API and configure Edgelet nodes.
 
-Per-host translation merges the global spec with that `controllers[]` entry. `controllers[].tls` overrides global `spec.tls` for that host only. The Edgelet manifest shape is documented in [Edgelet control plane](/learn/edgelet/control-plane).
+Per-host translation merges the global spec with that `controllers[]` entry. `controllers[].tls` overrides global `spec.tls` for that host only. The Edgelet manifest shape is documented in [Edgelet control plane](/reference/edgelet/control-plane).
 
 Adding a host later with `kind: Controller` needs a full remote control plane record in namespace config (including `auth` and `controller`). Get that from the initial `deploy -f`, or from `connect -f` with the same full file. A URL-only connect does not store enough for the add-on.
 
@@ -265,7 +265,7 @@ Set `spec.controller.package.image`, `spec.systemMicroservices`, and the system 
 
 <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_deploy`}>deploy</Link>
 
-Fleet Edgelet nodes use <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_upgrade`}>upgrade</Link>. See [Upgrade and rollback Edgelet](/learn/edgelet-nodes#upgrade-and-rollback-edgelet). When Router or NATS on a Controller host looks stale, reconcile that system Edgelet node. See [Reconcile platform](/get-started/edgelet-nodes/reconcile).
+Fleet Edgelet nodes use <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_upgrade`}>upgrade</Link>. See [Upgrade and rollback Edgelet](/learn/edgelet-nodes#upgrade-and-rollback-edgelet). When Router or NATS on a Controller host looks stale, reconcile that system Edgelet node. See [Reconcile platform](/guides/nodes/reconcile).
 
 ## Fields
 

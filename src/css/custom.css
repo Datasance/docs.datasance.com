@@ -180,6 +180,25 @@
   text-decoration: none;
 }
 
+/* Six section links since Guides (D8.4): keep labels on one line and drop the section
+   icons on narrower desktops so the bar does not overlap the logo. */
+.navbar__brand {
+  flex-shrink: 0;
+}
+
+.navbar__link {
+  white-space: nowrap;
+}
+
+@media (max-width: 1599px) {
+  .theme-layout-navbar-left .navbar__link > span > svg {
+    display: none;
+  }
+  .navbar__link {
+    padding: 0.375rem 0.5rem;
+  }
+}
+
 /* Compact right-hand TOC */
 .theme-doc-toc-desktop .table-of-contents__link {
   font-size: 0.85rem;

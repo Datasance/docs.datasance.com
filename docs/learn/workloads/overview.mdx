@@ -14,7 +14,7 @@ import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 # Workloads
 
-Workloads are Controller objects. They are not Kubernetes custom resources. The short map is [Workload orchestration](/get-started/workloads). This section is the field-level guide.
+Workloads are Controller objects. They are not Kubernetes custom resources. The short map is [Workload orchestration](/guides/workloads). This section is the field-level guide.
 
 Deploy a file with <CliName />. The command is <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_deploy`}>deploy</Link> `-f`. There is no `apply`.
 
@@ -53,7 +53,7 @@ Operators inspect them with `get system-microservices` and `describe system-micr
 
 A [catalog item](/learn/config/catalog-microservices) supplies the image set. Fleet [models](/learn/config/ai-model-catalog) and [knowledge](/learn/config/ai-knowledge-catalog) bind through `spec.models` and `spec.knowledge`. Those pages stay the catalog reference. This section only shows how a workload names them.
 
-Two microservices on the same Edgelet node can reach each other by name on the bridge. The short name is `myapp.worker`, and the full name is `myapp.worker.svc.bridge.local`. See [Bridge DNS](/learn/workloads/microservices#bridge-dns) and [DNS](/learn/edgelet/dns).
+Two microservices on the same Edgelet node can reach each other by name on the bridge. The short name is `myapp.worker`, and the full name is `myapp.worker.svc.bridge.local`. See [Bridge DNS](/learn/workloads/microservices#bridge-dns) and [DNS](/reference/edgelet/dns).
 
 ## Deploy order
 
@@ -92,16 +92,16 @@ The first deploy is still <CliName /> `deploy -f`. Console lists, edits, and run
 
 ## Primers
 
-- [Workload orchestration](/get-started/workloads)
-- [Applications and microservices](/get-started/workloads/applications)
-- [Templates](/get-started/workloads/templates)
+- [Workload orchestration](/guides/workloads)
+- [Applications and microservices](/guides/workloads/applications)
+- [Templates](/guides/workloads/templates)
 
 ## Related
 
 - [Applications](/learn/workloads/applications) and [Application fields](/reference/yaml/application)
 - [Microservices](/learn/workloads/microservices) and [Microservice fields](/reference/yaml/microservice)
 - [NATS access](/learn/workloads/nats-access)
-- [Logs and exec](/learn/workloads/debugging)
-- [Node logs and exec](/learn/operate/node-debugging) for the node daemon, not the container
+- [Logs and exec](/guides/operate/workload-logs-and-exec)
+- [Node logs and exec](/guides/operate/node-logs-and-exec) for the node daemon, not the container
 
 <EditPageAdmonition />

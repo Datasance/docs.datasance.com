@@ -8,6 +8,27 @@ const {referenceExact, rewriteCliPrefix} = require('../../scripts/reference-move
   referenceExact: Record<string, string>;
   rewriteCliPrefix: (normalized: string) => string | undefined;
 };
+const {getLearnMigrationRedirects} = require('../../scripts/url-migration-redirects.js') as {
+  getLearnMigrationRedirects: () => {from: string; to: string}[];
+};
+
+/** Moves from scripts/url-migration-map.yaml (phase: migrate), applied after the rules below. */
+const MIGRATED: Record<string, string> = Object.fromEntries(
+  getLearnMigrationRedirects().map(({from, to}) => [from, to]),
+);
+
+function resolveMigrated(pathname: string): string {
+  let current = pathname;
+  for (let hops = 0; hops < 5; hops += 1) {
+    const normalized = current.length > 1 ? current.replace(/\/$/, '') : current;
+    const next = MIGRATED[normalized];
+    if (!next) {
+      return current;
+    }
+    current = next;
+  }
+  return current;
+}
 
 /**
  * Rewrite links that still use previous Get started, release-notes, and application paths.
@@ -18,9 +39,9 @@ const {referenceExact, rewriteCliPrefix} = require('../../scripts/reference-move
 const EXACT: Record<string, string> = {
   '/potctl/introduction': '/get-started/cli/introduction',
   '/potctl/download': '/get-started/cli/download',
-  '/potctl/getting-familiar': '/get-started/cli/getting-familiar',
-  '/potctl/resource-management': '/get-started/cli/resource-management',
-  '/potctl/connect-disconnect': '/get-started/cli/connect-disconnect',
+  '/potctl/getting-familiar': '/guides/potctl/getting-familiar',
+  '/potctl/resource-management': '/guides/potctl/resource-management',
+  '/potctl/connect-disconnect': '/guides/potctl/connect-disconnect',
   '/getting-started/welcome': '/get-started/welcome',
   '/getting-started/core-concepts': '/get-started/core-concepts',
   '/getting-started/architecture': '/get-started/architecture',
@@ -28,14 +49,14 @@ const EXACT: Record<string, string> = {
   '/home/whats-new': '/release-notes/whats-new',
   '/upgrading-to-v3-9': '/release-notes/upgrading-to-v3-9',
   '/migrating-to-v3-8': '/release-notes/migrating-to-v3-8',
-  '/applications': '/get-started/workloads',
-  '/applications/introduction': '/get-started/workloads',
-  '/applications/applications': '/get-started/workloads/applications',
-  '/applications/application-templates': '/get-started/workloads/templates',
-  '/applications/microservice-lifecycle-management': '/get-started/workloads/applications',
-  '/applications/microservice-logs': '/get-started/workloads/applications',
-  '/applications/microservice-move-rename': '/get-started/workloads/applications',
-  '/applications/microservice-registry-catalog': '/get-started/workloads/registries',
+  '/applications': '/guides/workloads',
+  '/applications/introduction': '/guides/workloads',
+  '/applications/applications': '/guides/workloads/applications',
+  '/applications/application-templates': '/guides/workloads/templates',
+  '/applications/microservice-lifecycle-management': '/guides/workloads/applications',
+  '/applications/microservice-logs': '/guides/workloads/applications',
+  '/applications/microservice-move-rename': '/guides/workloads/applications',
+  '/applications/microservice-registry-catalog': '/guides/workloads/registries',
   '/edgeops-console': '/get-started/edgeops-console',
   '/edgeops-console/introduction': '/get-started/edgeops-console',
   '/edgeops-console/configuration': '/get-started/edgeops-console/hosting',
@@ -53,25 +74,25 @@ const EXACT: Record<string, string> = {
   '/learn/operate/control-plane': '/learn/control-plane',
   '/learn/nodes/edgelet-nodes': '/learn/edgelet-nodes',
   '/learn/operate/nodes': '/learn/edgelet-nodes',
-  '/edgelet/introduction': '/learn/edgelet',
-  '/edgelet/architecture': '/learn/edgelet/architecture',
-  '/edgelet/installation': '/learn/edgelet/installation',
-  '/edgelet/deployment': '/learn/edgelet/deployment',
-  '/edgelet/configuration': '/learn/edgelet/configuration',
-  '/edgelet/configuration-reference': '/learn/edgelet/configuration',
-  '/edgelet/troubleshooting': '/learn/edgelet/troubleshooting',
-  '/edgelet/deploy-manifests': '/learn/edgelet/manifests',
-  '/edgelet/container-engines': '/learn/edgelet/container-engines',
-  '/edgelet/wasm-runtime': '/learn/edgelet/container-engines',
-  '/edgelet/dns': '/learn/edgelet/dns',
-  '/edgelet/volumes': '/learn/edgelet/volumes',
-  '/edgelet/workload-continuity': '/learn/edgelet/workload-continuity',
-  '/edgelet/control-plane': '/learn/edgelet/control-plane',
-  '/edgelet/control-plane-microservice': '/learn/edgelet/control-plane',
-  '/edgelet/exec-sessions': '/learn/edgelet/exec-sessions',
-  '/edgelet/persistence': '/learn/edgelet/persistence',
-  '/edgelet/logging': '/learn/edgelet/logging',
-  '/edgelet/edgelet-api': '/learn/edgelet/api',
+  '/edgelet/introduction': '/reference/edgelet',
+  '/edgelet/architecture': '/reference/edgelet/architecture',
+  '/edgelet/installation': '/reference/edgelet/installation',
+  '/edgelet/deployment': '/reference/edgelet/deployment',
+  '/edgelet/configuration': '/reference/edgelet/config',
+  '/edgelet/configuration-reference': '/reference/edgelet/config',
+  '/edgelet/troubleshooting': '/reference/edgelet/troubleshooting',
+  '/edgelet/deploy-manifests': '/reference/edgelet/manifest-reference',
+  '/edgelet/container-engines': '/reference/edgelet/container-engine',
+  '/edgelet/wasm-runtime': '/reference/edgelet/container-engine',
+  '/edgelet/dns': '/reference/edgelet/dns',
+  '/edgelet/volumes': '/reference/edgelet/volumes',
+  '/edgelet/workload-continuity': '/reference/edgelet/workload-continuity',
+  '/edgelet/control-plane': '/reference/edgelet/control-plane',
+  '/edgelet/control-plane-microservice': '/reference/edgelet/control-plane',
+  '/edgelet/exec-sessions': '/reference/edgelet/exec-sessions',
+  '/edgelet/persistence': '/reference/edgelet/persistence',
+  '/edgelet/logging': '/reference/edgelet/logging',
+  '/edgelet/edgelet-api': '/reference/edgelet/edgelet-api-v1',
   '/learn/workloads/overview': '/learn/workloads',
   '/learn/operate/workloads': '/learn/workloads',
   '/learn/config/application-templates': '/learn/workloads/application-templates',
@@ -193,7 +214,7 @@ function embeddedLegacyPath(pathname: string): string | undefined {
 
 function rewritePathname(pathname: string): string {
   if (pathname.includes('../../platform-deployment/')) {
-    return rewritePathname(pathname.replace('../../platform-deployment/', '/get-started/deploy/'));
+    return rewritePathname(pathname.replace('../../platform-deployment/', '/guides/deploy'));
   }
   if (pathname.includes('../../applications/')) {
     return rewritePathname(pathname.replace('../../applications/', '/applications/'));
@@ -260,7 +281,7 @@ export function rewriteMovedDocHref(url: string): string {
   const queryAt = beforeHash.indexOf('?');
   const query = queryAt >= 0 ? beforeHash.slice(queryAt) : '';
   const pathname = queryAt >= 0 ? beforeHash.slice(0, queryAt) : beforeHash;
-  const next = rewritePathname(pathname);
+  const next = pathname.startsWith('/') ? resolveMigrated(rewritePathname(pathname)) : rewritePathname(pathname);
   if (next === pathname) {
     return url;
   }

@@ -66,7 +66,7 @@ spec:
 For `edge` or `interior`, platform reconcile does the following without further YAML:
 
 1. Creates fabric CAs if needed, and issues this node's router certificates.
-2. Creates system application `system-<agentName>`. See [Applications](/get-started/workloads/applications).
+2. Creates system application `system-<agentName>`. See [Applications](/guides/workloads/applications).
 3. Creates catalog microservice `router` on that node.
 4. Writes router config: listeners, TLS profiles, and connectors to upstreams.
 5. Publishes listener ports on the microservice.

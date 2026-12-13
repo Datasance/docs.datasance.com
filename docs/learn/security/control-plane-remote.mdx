@@ -13,7 +13,7 @@ import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 A remote `kind: ControlPlane` has three trust layers: CLI trust of the Controller API, listener TLS on each host, and Router and NATS certificate authorities uploaded to the Controller API. Secret names match the ones the operator uses on Kubernetes. See [Kubernetes (operator)](/reference/operator/securing-cluster).
 
-Edgelet listener fields are [spec.tls](/learn/edgelet/control-plane#spec-tls). Field tables are [Remote ControlPlane fields](/reference/yaml/remote-control-plane).
+Edgelet listener fields are [spec.tls](/reference/edgelet/control-plane#spectls). Field tables are [Remote ControlPlane fields](/reference/yaml/remote-control-plane).
 
 ## Layers
 
@@ -42,7 +42,7 @@ Edgelet listener fields are [spec.tls](/learn/edgelet/control-plane#spec-tls). F
 
 `controllers[].tls` uses the same shape and replaces the global block for that host only. The host uses its own `tls` when set, and the global `spec.tls` otherwise.
 
-<CliName /> writes the effective block to Edgelet `spec.tls.base64`. It does not set `spec.tls.path`. See [spec.tls](/learn/edgelet/control-plane#spec-tls).
+<CliName /> writes the effective block to Edgelet `spec.tls.base64`. It does not set `spec.tls.path`. See [spec.tls](/reference/edgelet/control-plane#spectls).
 
 Align `controller.publicUrl`, `endpoint`, and the certificate SANs with the hostname or IP that Edgelet nodes and operators use.
 
