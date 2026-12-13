@@ -1,71 +1,8 @@
 /**
- * Sidebar blocks.
- * buildVersion380Sidebars and the helpers it calls keep the v3.8.0 doc ids.
- * The V39 builders are the current tree.
+ * Sidebar blocks for the current docs. Older versions are in the frozen archive (D8.1b).
  */
 
 export type SidebarItem = Record<string, unknown>;
-
-export function buildGetToKnowEdgeletItems(): SidebarItem[] {
-  return [
-    {type: 'doc', label: 'Introduction', id: 'edgelet/introduction'},
-    {type: 'doc', label: 'Architecture', id: 'edgelet/architecture'},
-    {
-      type: 'category',
-      label: 'Install & operate',
-      collapsed: false,
-      items: [
-        {type: 'doc', label: 'Installation', id: 'edgelet/installation'},
-        {type: 'doc', label: 'Configuration', id: 'edgelet/configuration'},
-        {type: 'doc', label: 'Configuration reference', id: 'edgelet/configuration-reference'},
-        {type: 'doc', label: 'Deployment', id: 'edgelet/deployment'},
-        {type: 'doc', label: 'Troubleshooting', id: 'edgelet/troubleshooting'},
-      ],
-    },
-    {
-      type: 'category',
-      label: 'Workloads',
-      collapsed: false,
-      items: [
-        {type: 'doc', label: 'Deploy manifests', id: 'edgelet/deploy-manifests'},
-        {type: 'doc', label: 'Container engines', id: 'edgelet/container-engines'},
-        {type: 'doc', label: 'Wasm runtime', id: 'edgelet/wasm-runtime'},
-        {type: 'doc', label: 'DNS & discovery', id: 'edgelet/dns'},
-        {type: 'doc', label: 'Volumes', id: 'edgelet/volumes'},
-        {type: 'doc', label: 'Workload continuity', id: 'edgelet/workload-continuity'},
-      ],
-    },
-    {
-      type: 'category',
-      label: 'Local Controller',
-      collapsed: false,
-      items: [
-        {type: 'doc', label: 'Control plane', id: 'edgelet/control-plane'},
-        {type: 'doc', label: 'Control plane microservice', id: 'edgelet/control-plane-microservice'},
-        {type: 'doc', label: 'Exec sessions', id: 'edgelet/exec-sessions'},
-      ],
-    },
-    {
-      type: 'category',
-      label: 'Data & logs',
-      collapsed: false,
-      items: [
-        {type: 'doc', label: 'Persistence', id: 'edgelet/persistence'},
-        {type: 'doc', label: 'Logging', id: 'edgelet/logging'},
-      ],
-    },
-    {type: 'doc', label: 'Edgelet API', id: 'edgelet/edgelet-api'},
-  ];
-}
-
-export function buildGetToKnowEdgeletCategory(): SidebarItem {
-  return {
-    type: 'category',
-    label: 'Get to know Edgelet',
-    link: {type: 'doc', id: 'edgelet/introduction'},
-    items: buildGetToKnowEdgeletItems(),
-  };
-}
 
 export function buildGetToKnowEdgeletCategoryV39(): SidebarItem {
   return {
@@ -154,98 +91,6 @@ export function buildGetToKnowEdgeletCategoryV39(): SidebarItem {
           {type: 'doc', label: 'Service account', id: 'learn/edgelet/modules/serviceaccount'},
         ],
       },
-    ],
-  };
-}
-
-export function buildApplicationManagementCategory(): SidebarItem {
-  return {
-    type: 'category',
-    label: 'Application Management',
-    items: [
-      {type: 'doc', label: 'Introduction', id: 'applications/introduction'},
-      {type: 'doc', label: 'Application Templates', id: 'applications/application-templates'},
-      {
-        type: 'doc',
-        label: 'Microservice Lifecycle Management',
-        id: 'applications/microservice-lifecycle-management',
-      },
-      {type: 'doc', label: 'Microservice Logs', id: 'applications/microservice-logs'},
-      {type: 'doc', label: 'Microservice Move/Rename', id: 'applications/microservice-move-rename'},
-      {
-        type: 'doc',
-        label: 'Microservice Registry Catalog',
-        id: 'applications/microservice-registry-catalog',
-      },
-    ],
-  };
-}
-
-export function buildCliGuidesCategory(cliName: string): SidebarItem {
-  return {
-    type: 'category',
-    label: cliName,
-    items: [
-      {type: 'doc', label: 'Introduction', id: 'potctl/introduction'},
-      {type: 'doc', label: 'Download', id: 'potctl/download'},
-      {type: 'doc', label: 'Getting Familiar', id: 'potctl/getting-familiar'},
-      {type: 'doc', label: 'Resource Management', id: 'potctl/resource-management'},
-      {type: 'doc', label: 'Connect/Disconnect', id: 'potctl/connect-disconnect'},
-    ],
-  };
-}
-
-export function buildPlatformDeploymentCategory(cliName: string): SidebarItem {
-  return {
-    type: 'category',
-    label: 'Platform Deployment',
-    // link: {type: 'doc', id: 'platform-deployment/introduction'},
-    items: [
-      {type: 'doc', label: 'Introduction', id: 'platform-deployment/introduction'},
-      {type: 'doc', label: 'Embedded OIDC Authentication', id: 'platform-deployment/embedded-oidc'},
-      {type: 'doc', label: 'External OIDC Authentication', id: 'platform-deployment/external-oidc'},
-      {type: 'doc', label: 'External OIDC Providers', id: 'platform-deployment/external-oidc-providers'},
-      {type: 'doc', label: 'Prepare Your Network', id: 'platform-deployment/prepare-your-network'},
-      {type: 'doc', label: 'Prepare Your Remote Hosts', id: 'platform-deployment/prepare-your-remote-hosts'},
-      {type: 'doc', label: 'Remote Control Plane', id: 'platform-deployment/remote-control-plane'},
-      {type: 'doc', label: 'Kubernetes Prepare Cluster', id: 'platform-deployment/kubernetes-prepare-cluster'},
-      {type: 'doc', label: 'External Database Deployment', id: 'platform-deployment/database'},
-      {type: 'doc', label: `Kubernetes ${cliName}`, id: 'platform-deployment/kubernetes-potctl'},
-      {type: 'doc', label: 'Kubernetes Helm', id: 'platform-deployment/kubernetes-helm'},
-      {type: 'doc', label: 'Setup Edgelet Nodes', id: 'platform-deployment/setup-your-agents'},
-      {type: 'doc', label: 'Airgap Deployment', id: 'platform-deployment/airgap-deployment'},
-    ],
-  };
-}
-
-export function buildEdgeletManagementCategory(): SidebarItem {
-  return {
-    type: 'category',
-    label: 'Edgelet node management',
-    // link: {type: 'doc', id: 'edgelet-management/introduction'},
-    items: [
-      {type: 'doc', label: 'Introduction', id: 'edgelet-management/introduction'},
-      {type: 'doc', label: 'Configuration updates', id: 'edgelet-management/configuration-updates'},
-      {type: 'doc', label: 'EdgeGuard', id: 'edgelet-management/edgeguard'},
-      {type: 'doc', label: 'Attach and detach', id: 'edgelet-management/attach-detach'},
-      {type: 'doc', label: 'Volume distribution', id: 'edgelet-management/volume-distribution'},
-      {type: 'doc', label: 'Image and disk pruning', id: 'edgelet-management/image-pruning'},
-      {type: 'doc', label: 'Upgrade and rollback', id: 'edgelet-management/upgrade-rollback'},
-      {type: 'doc', label: 'Reconcile platform', id: 'edgelet-management/reconcile'},
-      {type: 'doc', label: 'Debugging', id: 'edgelet-management/debugging'},
-    ],
-  };
-}
-
-export function buildEdgeOpsConsoleCategory(): SidebarItem {
-  return {
-    type: 'category',
-    label: 'EdgeOps Console',
-    link: {type: 'doc', id: 'edgeops-console/introduction'},
-    items: [
-      {type: 'doc', label: 'Introduction', id: 'edgeops-console/introduction'},
-      {type: 'doc', label: 'Configuration', id: 'edgeops-console/configuration'},
-      {type: 'doc', label: 'Features', id: 'edgeops-console/features'},
     ],
   };
 }
@@ -470,34 +315,6 @@ export function buildLearnConfigureOperateItems(includeV39Only: boolean): Sideba
   ];
 }
 
-export function buildLearnCategory(options: {includeConfigureOperate: boolean; includeV39Only: boolean}): SidebarItem {
-  const items: SidebarItem[] = [];
-  if (options.includeConfigureOperate) {
-    const blocks = buildLearnConfigureOperateItems(options.includeV39Only);
-    const configure = blocks[0] as {items?: SidebarItem[]};
-    const configureItems = configure.items ?? [];
-    const edgeletNodesAt = configureItems.findIndex(
-      (item) => (item as {label?: string}).label === 'Edgelet nodes',
-    );
-    if (edgeletNodesAt >= 0) {
-      configureItems.splice(edgeletNodesAt + 1, 0, buildGetToKnowEdgeletCategoryV39());
-    } else {
-      items.push(buildGetToKnowEdgeletCategoryV39());
-    }
-    items.push(...blocks);
-  } else {
-    items.push(buildGetToKnowEdgeletCategory());
-  }
-  return {
-    type: 'category',
-    label: 'Learn',
-    link: options.includeConfigureOperate
-      ? {type: 'doc', id: 'learn/overview'}
-      : {type: 'doc', id: 'edgelet/introduction'},
-    items,
-  };
-}
-
 /** Current Learn sidebar. Flat sections. v3.8 still uses buildLearnCategory. */
 export function buildLearnSidebarV39(): SidebarItem[] {
   const blocks = buildLearnConfigureOperateItems(true);
@@ -514,97 +331,6 @@ export function buildLearnSidebarV39(): SidebarItem[] {
     ...configureItems,
     ...blocks.slice(1),
   ];
-}
-
-export function buildAcmeSmartPlantCategory(): SidebarItem {
-  return {
-    type: 'category',
-    label: 'Acme Smart Plant',
-    link: {type: 'doc', id: 'tutorials/acme-smart-plant/overview'},
-    items: [
-      {type: 'doc', label: 'Operating the demo', id: 'tutorials/acme-smart-plant/runbook'},
-      {type: 'doc', label: 'Step 1 - NATS user rules', id: 'tutorials/acme-smart-plant/step-01-nats-user-rules'},
-      {type: 'doc', label: 'Step 2 - NATS account export', id: 'tutorials/acme-smart-plant/step-02-nats-account-export'},
-      {
-        type: 'doc',
-        label: 'Step 3 - Production monitoring',
-        id: 'tutorials/acme-smart-plant/step-03-application-production-monitoring',
-      },
-      {type: 'doc', label: 'Step 4 - Copy account key', id: 'tutorials/acme-smart-plant/step-04-copy-account-key'},
-      {
-        type: 'doc',
-        label: 'Step 5 - NATS account import',
-        id: 'tutorials/acme-smart-plant/step-05-nats-account-import',
-      },
-      {type: 'doc', label: 'Step 6 - Diagnostic Service', id: 'tutorials/acme-smart-plant/step-06-service-diagnostic'},
-      {type: 'doc', label: 'Step 7 - Note bridge port', id: 'tutorials/acme-smart-plant/step-07-note-bridge-port'},
-      {
-        type: 'doc',
-        label: 'Step 8 - Operations center',
-        id: 'tutorials/acme-smart-plant/step-08-application-operations-center',
-      },
-      {
-        type: 'doc',
-        label: 'Step 9 - Alert dashboard Service',
-        id: 'tutorials/acme-smart-plant/step-09-service-alert-dashboard',
-      },
-      {
-        type: 'doc',
-        label: 'Step 11 - Vision NATS user rules',
-        id: 'tutorials/acme-smart-plant/step-11-nats-user-rules-vision',
-      },
-      {
-        type: 'doc',
-        label: 'Step 12 - Vision NATS account rule',
-        id: 'tutorials/acme-smart-plant/step-12-nats-account-vision',
-      },
-      {
-        type: 'doc',
-        label: 'Step 13 - Vision inspection',
-        id: 'tutorials/acme-smart-plant/step-13-application-vision-inspection',
-      },
-      {type: 'doc', label: 'Step 14 - Snapshot Service', id: 'tutorials/acme-smart-plant/step-14-service-snapshot'},
-      {type: 'doc', label: 'Step 15 - Set SNAPSHOT_URL', id: 'tutorials/acme-smart-plant/step-15-snapshot-verify'},
-    ],
-  };
-}
-
-export function buildEdgeAiWaferDefectCategory(): SidebarItem {
-  return {
-    type: 'category',
-    label: 'Edge AI wafer defect',
-    link: {type: 'doc', id: 'tutorials/edge-ai-wafer-defect/overview'},
-    items: [
-      {type: 'doc', label: 'Step 1 - OCI registry', id: 'tutorials/edge-ai-wafer-defect/step-01-oci-registry'},
-      {
-        type: 'doc',
-        label: 'Step 2 - Fleet Model',
-        id: 'tutorials/edge-ai-wafer-defect/step-02-fleet-model-wafer-defect',
-      },
-      {
-        type: 'doc',
-        label: 'Step 3 - Attach model',
-        id: 'tutorials/edge-ai-wafer-defect/step-03-attach-model-edge-c',
-      },
-      {type: 'doc', label: 'Step 4 - Vision bind', id: 'tutorials/edge-ai-wafer-defect/step-04-vision-models-bind'},
-    ],
-  };
-}
-
-export function buildTutorialsCategory(options: {includeOverview: boolean; includeEdgeAi: boolean}): SidebarItem {
-  const tutorialItems: SidebarItem[] = [buildAcmeSmartPlantCategory()];
-  if (options.includeEdgeAi) {
-    tutorialItems.push(buildEdgeAiWaferDefectCategory());
-  }
-  const category: SidebarItem = {
-    type: 'category',
-    label: 'Tutorials',
-    items: tutorialItems,
-  };
-  if (options.includeOverview) {
-    category.link = {type: 'doc', id: 'tutorials/overview'};
-  }
-  return category;
 }
 
 /** Current tutorials sidebar. Flat list. v3.8 still uses buildTutorialsCategory. */
@@ -642,129 +368,6 @@ export function buildTutorialsSidebarV39(): SidebarItem[] {
         {type: 'doc', label: 'Fab gallery link', id: 'tutorials/acme-smart-plant/fab-gallery-link'},
       ],
     },
-  ];
-}
-
-export function buildReleaseNotesSidebar(options: {includeV39Upgrade: boolean}): SidebarItem[] {
-  const items: SidebarItem[] = [];
-  if (options.includeV39Upgrade) {
-    items.push({type: 'doc', id: 'release-notes/index', label: 'Overview'});
-  }
-  items.push({type: 'doc', label: "What's New", id: 'home/whats-new'});
-  if (options.includeV39Upgrade) {
-    items.push({type: 'doc', label: 'Upgrading to v3.9.0', id: 'home/upgrading-to-v3-9'});
-  }
-  items.push({type: 'doc', label: 'Migrating to v3.8.0', id: 'home/migrating-to-v3-8'});
-  if (!options.includeV39Upgrade) {
-    items.push({type: 'doc', label: 'Legacy Agent (v3.7)', id: 'home/legacy-agent-v3-7'});
-  }
-  return items;
-}
-
-export function buildReferenceYamlAndBelow(cliName: string, cliSection: string): SidebarItem[] {
-  return [
-    {
-      type: 'category',
-      label: 'YAML References',
-      items: [
-        {type: 'doc', label: 'YAML Kinds', id: 'yaml-references/reference-kinds'},
-        {type: 'doc', label: 'Control Plane', id: 'yaml-references/reference-control-plane'},
-        {type: 'doc', label: 'Agent', id: 'yaml-references/reference-agent'},
-        {type: 'doc', label: 'Application', id: 'yaml-references/reference-application'},
-        {type: 'doc', label: 'Application Template', id: 'yaml-references/reference-application-template'},
-        {type: 'doc', label: 'Registry', id: 'yaml-references/reference-registry'},
-        {type: 'doc', label: 'Catalog', id: 'yaml-references/reference-catalog'},
-        {type: 'doc', label: 'OfflineImage', id: 'yaml-references/reference-offlineimage'},
-        {type: 'doc', label: 'Secret', id: 'yaml-references/reference-secret'},
-        {type: 'doc', label: 'Certificate', id: 'yaml-references/reference-certificate'},
-        {type: 'doc', label: 'ConfigMap', id: 'yaml-references/reference-configmap'},
-        {type: 'doc', label: 'VolumeMount', id: 'yaml-references/reference-volumemount'},
-        {type: 'doc', label: 'Service', id: 'yaml-references/reference-service'},
-        {type: 'doc', label: 'Role', id: 'yaml-references/reference-roles'},
-        {type: 'doc', label: 'RoleBinding', id: 'yaml-references/reference-role-binding'},
-        {type: 'doc', label: 'NatsAccountRule', id: 'yaml-references/reference-nats-account-rule'},
-        {type: 'doc', label: 'NatsUserRule', id: 'yaml-references/reference-nats-user-rule'},
-      ],
-    },
-    {
-      type: 'category',
-      label: 'Controller',
-      items: [
-        {type: 'doc', label: 'Overview', id: 'reference-controller/overview'},
-        {type: 'doc', label: 'Configuration', id: 'reference-controller/configuration'},
-        {type: 'doc', label: 'REST API', id: 'reference-controller/rest-api'},
-      ],
-    },
-    {
-      type: 'category',
-      label: `${cliName} CLI Reference`,
-      link: {type: 'doc', id: `${cliSection}/cli/${cliName}`},
-      items: [{type: 'autogenerated', dirName: `${cliSection}/cli`}],
-    },
-    {
-      type: 'category',
-      label: 'Edgelet CLI Reference',
-      link: {type: 'doc', id: 'edgelet/cli/index'},
-      items: [{type: 'autogenerated', dirName: 'edgelet/cli'}],
-    },
-    {
-      type: 'category',
-      label: 'Catalog Microservices',
-      items: [
-        {type: 'doc', label: 'HAL', id: 'reference-microservices-catalog/hal'},
-        {type: 'doc', label: 'REST Blue', id: 'reference-microservices-catalog/rest-blue'},
-      ],
-    },
-  ];
-}
-
-export function buildReferenceSidebar(
-  cliName: string,
-  cliSection: string,
-  options: {includeClusterResourcesHub: boolean},
-): SidebarItem[] {
-  const items: SidebarItem[] = [];
-  if (options.includeClusterResourcesHub) {
-    items.push(
-      {
-        type: 'category',
-        label: 'Reference',
-        link: {type: 'doc', id: 'reference/cluster-resources'},
-        items: [
-          {type: 'doc', label: 'Cluster resources', id: 'reference/cluster-resources'},
-          {type: 'doc', label: 'Documentation archive', id: 'reference/documentation-archive'},
-        ],
-      },
-    );
-  } else {
-    items.push({
-      type: 'category',
-      label: 'Reference',
-      link: {type: 'doc', id: 'yaml-references/README'},
-      items: [{type: 'doc', label: 'YAML overview', id: 'yaml-references/README'}],
-    });
-  }
-  items.push(...buildReferenceYamlAndBelow(cliName, cliSection));
-  return items;
-}
-
-export function buildGetStartedSidebar(cliName: string): SidebarItem[] {
-  return [
-    {type: 'doc', label: 'Welcome', id: 'home/welcome'},
-    {
-      type: 'category',
-      label: 'Getting Started',
-      items: [
-        {type: 'doc', label: 'Core Concepts', id: 'getting-started/core-concepts'},
-        {type: 'doc', label: 'Architecture', id: 'getting-started/architecture'},
-        {type: 'doc', label: 'Quick Start With Local Deployment', id: 'getting-started/quick-start-local'},
-      ],
-    },
-    buildCliGuidesCategory(cliName),
-    buildPlatformDeploymentCategory(cliName),
-    buildEdgeletManagementCategory(),
-    buildApplicationManagementCategory(),
-    buildEdgeOpsConsoleCategory(),
   ];
 }
 
@@ -864,6 +467,7 @@ export function buildGetStartedSidebarV39(cliName: string): SidebarItem[] {
         {type: 'doc', label: 'Core Concepts', id: 'get-started/core-concepts'},
         {type: 'doc', label: 'Architecture', id: 'get-started/architecture'},
         {type: 'doc', label: 'Quick Start With Local Deployment', id: 'get-started/quick-start-local'},
+        {type: 'doc', label: 'Eclipse ioFog Users', id: 'get-started/eclipse-iofog-users'},
       ],
     },
     buildCliGuidesCategoryV39(cliName),
@@ -982,13 +586,3 @@ export function buildReferenceSidebarV39(cliName: string, cliSection: string): S
   ];
 }
 
-/** v3.8.0 versioned sidebar JSON (Datasance doc ids; ioFog patch script rewrites CLI paths). */
-export function buildVersion380Sidebars(cliName: string, cliSection: string): Record<string, SidebarItem[]> {
-  return {
-    getStartedSidebar: buildGetStartedSidebar(cliName),
-    learnSidebar: [buildLearnCategory({includeConfigureOperate: false, includeV39Only: false})],
-    releaseNotesSidebar: buildReleaseNotesSidebar({includeV39Upgrade: false}),
-    tutorialsSidebar: [buildTutorialsCategory({includeOverview: false, includeEdgeAi: false})],
-    referenceSidebar: buildReferenceSidebar(cliName, cliSection, {includeClusterResourcesHub: false}),
-  };
-}

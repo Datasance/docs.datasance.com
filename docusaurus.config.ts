@@ -21,7 +21,6 @@ import {
   getSiteCustomFields,
 } from './src/config/distribution';
 import { applySitemapPriorities, SITEMAP_IGNORE_PATTERNS } from './scripts/seo/sitemap-utils';
-import flavorEnvPlugin from './src/plugins/flavorEnvPlugin';
 import flavorYamlMdxPlugin from './src/plugins/flavorYamlMdxPlugin';
 import remarkFlavorPlaceholders from './src/remark/remarkFlavorPlaceholders';
 import remarkMovedDocLinks from './src/remark/remarkMovedDocLinks';
@@ -30,7 +29,17 @@ const require = createRequire(import.meta.url);
 const { getLearnMigrationRedirects } = require('./scripts/url-migration-redirects.js');
 const { toClientRedirects, createReferenceRedirects } = require('./scripts/reference-moved-redirects.js');
 
-const distribution = (process.env.DOCUSAURUS_DISTRIBUTION as 'datasance' | 'iofog') ?? 'datasance';
+/** Frozen archive versions served from the `archive` branch (D8.1b), with their start page. */
+const ARCHIVED_VERSIONS: [string, string][] = [
+  ['v3.8.0', '/v3.8.0/'],
+  ['v3.7.3', '/v3.7.3/'],
+  ['v3.7.1', '/v3.7.1/'],
+  ['v3.7.0', '/v3.7.0/'],
+  ['v3.6.0', '/v3.6.0/'],
+  ['v3.5.11', '/v3.5.11/'],
+  ['v3.5.8', '/v3.5.8/home/welcome'],
+  ['v3.4.10', '/v3.4.10/home/welcome'],
+];
 
 const legacyManualRedirects = [
   { from: '/ECN-Viewer/', to: '/get-started/edgeops-console' },
@@ -47,31 +56,12 @@ const legacyManualRedirects = [
     to: '/get-started/edgelet-nodes/image-pruning',
   },
   {
-    from: '/agent-management/edge-resources',
-    to: '/v3.7.3/agent-management/edge-resources',
-  },
-  {
     from: '/agent-management/upgrade-rollback',
     to: '/get-started/edgelet-nodes/upgrade-rollback',
   },
   { from: '/agent-management/volumes', to: '/get-started/edgelet-nodes/volume-distribution' },
   { from: '/reference-agent', to: '/learn/edgelet' },
   { from: '/reference-agent/overview', to: '/learn/edgelet' },
-  { from: '/reference-agent/cli-usage', to: '/v3.7.3/reference-agent/cli-usage' },
-  {
-    from: '/reference-agent/configuration',
-    to: '/v3.7.3/reference-agent/configuration',
-  },
-  { from: '/reference-agent/local-api', to: '/v3.7.3/reference-agent/local-api' },
-  { from: '/reference-agent/agent-logs', to: '/v3.7.3/reference-agent/agent-logs' },
-  {
-    from: '/platform-deployment/prepare-realm',
-    to: '/v3.7.3/platform-deployment/prepare-realm',
-  },
-  {
-    from: '/platform-deployment/keycloak-deployment',
-    to: '/v3.7.3/platform-deployment/keycloak-deployment',
-  },
 ] as const;
 
 const v39SectionRedirects = [
@@ -249,11 +239,18 @@ const tutorialRedirects = [
   },
 ] as const;
 
-const learnMigrationRedirects = getLearnMigrationRedirects({ distribution });
+const learnMigrationRedirects = getLearnMigrationRedirects();
 const learnMigrationFrom = new Set(learnMigrationRedirects.map((entry) => entry.from));
 const referenceMovedRedirects = toClientRedirects().filter((entry) => !learnMigrationFrom.has(entry.from));
 
+/**
+ * The ioFog flavour under /iofog/ is gone (D1). Static hosts serve 404.html for those
+ * paths; this script sends the reader to the same page on the Datasance site.
+ */
+const IOFOG_REDIRECT_SCRIPT = `(function(){var p=location.pathname;if(p!=='/iofog'&&p.indexOf('/iofog/')!==0)return;var n=p.slice(6)||'/';n=n.replace(/iofogctl(?=_|\\/|$)/g,'potctl');location.replace(n+location.search+location.hash);})();`;
+
 const config: Config = {
+  headTags: [{ tagName: 'script', attributes: {}, innerHTML: IOFOG_REDIRECT_SCRIPT }],
   markdown: {
     mermaid: true,
   },
@@ -286,7 +283,6 @@ const config: Config = {
   },
 
   plugins: [
-    flavorEnvPlugin,
     flavorYamlMdxPlugin,
     [
       '@docusaurus/plugin-google-gtag',
@@ -322,31 +318,13 @@ const config: Config = {
           beforeDefaultRemarkPlugins: [remarkMovedDocLinks],
           remarkPlugins: [remarkFlavorPlaceholders],
           lastVersion: 'current',
+          // v3.8.0 and older are the frozen archive (scripts/archive/, D8.1b).
           versions: {
             current: {
               label: 'v3.9.3',
             },
-            'v3.9.2': {
-              label: 'v3.9.2',
-            },
-            'v3.9.1': {
-              label: 'v3.9.1',
-            },
-            'v3.9.0': {
-              label: 'v3.9.0',
-            },
-            'v3.8.0': {
-              label: 'v3.8.0',
-            },
           },
-          exclude: [
-            '**/reference/cli/*/md/**',
-            '**/potctl/md/**',
-            '**/iofogctl/md/**',
-            ...(distribution === 'datasance'
-              ? ['**/reference/cli/iofogctl/**', '**/iofogctl/cli/**']
-              : ['**/reference/cli/potctl/**', '**/potctl/cli/**']),
-          ],
+          exclude: ['**/reference/cli/*/md/**', '**/potctl/md/**'],
         },
         blog: false,
         theme: {
@@ -385,20 +363,12 @@ const config: Config = {
             route: '/api/controller',
           },
           {
-            spec: 'openapi/controller-api-v3.8.0.yaml',
-            route: '/api/v3.8.0/controller',
-          },
-          {
             spec: 'openapi/edgelet-api.yaml',
             route: '/api/v1.1.0/edgelet',
           },
           {
             spec: 'openapi/edgelet-api.yaml',
             route: '/api/edgelet',
-          },
-          {
-            spec: 'openapi/edgelet-api-v1.0.0.yaml',
-            route: '/api/v1.0.0/edgelet',
           },
         ],
         // Theme Options for modifying how redoc renders them
@@ -508,7 +478,11 @@ const config: Config = {
         {
           type: 'docsVersionDropdown',
           position: 'right',
-          versions: ['current', 'v3.9.2', 'v3.9.1', 'v3.9.0', 'v3.8.0'],
+          // Archived versions are static files, so they load as full pages.
+          dropdownItemsAfter: ARCHIVED_VERSIONS.map(([label, start]) => ({
+            href: `pathname://${start}`,
+            label: `${label} (archive)`,
+          })),
         },
         {
           href: GITHUB_ORG_URL,

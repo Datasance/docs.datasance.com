@@ -5,32 +5,26 @@ const matter = require('gray-matter');
 const DOCS_DIR = path.join(__dirname, '..', '..', 'docs');
 const SITE_URL = 'https://docs.datasance.com';
 
-const FLAVOR =
-  process.env.DOCUSAURUS_DISTRIBUTION === 'iofog' ? 'iofog' : 'datasance';
 
-const DOCS_BASE_PATH = FLAVOR === 'iofog' ? '/iofog' : '';
-const CLI_NAME = FLAVOR === 'datasance' ? 'potctl' : 'iofogctl';
-const PRODUCT_NAME = FLAVOR === 'datasance' ? 'Datasance PoT' : 'Eclipse ioFog';
-const REGISTRY = `ghcr.io/${FLAVOR === 'datasance' ? 'datasance' : 'eclipse-iofog'}`;
-const API_VERSION = FLAVOR === 'datasance' ? 'datasance.com/v3' : 'iofog.org/v3';
+const DOCS_BASE_PATH = '';
+const CLI_NAME = 'potctl';
+const PRODUCT_NAME = 'Datasance PoT';
+const REGISTRY = 'ghcr.io/datasance';
+const API_VERSION = 'datasance.com/v3';
 /** Keep in step with src/config/distribution.ts. Current docs only; snapshots stay literal. */
 const PLATFORM_TRAIN = '3.9.3';
 const EDGELET_VERSION = '1.1.3';
 const GITHUB_ORG_URL =
-  FLAVOR === 'datasance'
-    ? 'https://github.com/Datasance'
-    : 'https://github.com/eclipse-iofog';
+  'https://github.com/Datasance';
 const HELM_REPO_URL =
-  FLAVOR === 'datasance'
-    ? 'https://datasance.github.io/iofog-operator'
-    : 'https://eclipse-iofog.github.io/iofog-operator';
+  'https://datasance.github.io/iofog-operator';
 const OPERATOR_CHART_README_URL = `${GITHUB_ORG_URL}/iofog-operator/blob/develop/charts/iofog-operator/README.md`;
 const OPERATOR_CHART_VALUES_SCHEMA_URL = OPERATOR_CHART_README_URL.replace(
   '/README.md',
   '/values.schema.json',
 );
 const CONTROLPLANE_CRD_RESOURCE =
-  FLAVOR === 'datasance' ? 'controlplanes.datasance.com' : 'controlplanes.iofog.org';
+  'controlplanes.datasance.com';
 const CLI_REPO_EDGELET_ASSETS_URL = `${GITHUB_ORG_URL}/${CLI_NAME}/tree/develop/assets/edgelet`;
 /** Download page export. Matches the current platform train. */
 const CLI_VERSION = PLATFORM_TRAIN;
@@ -140,7 +134,6 @@ module.exports = {
   DOCS_BASE_PATH,
   CLI_NAME,
   PRODUCT_NAME,
-  FLAVOR,
   docLink,
   loadDocContent,
   slugToUrl,

@@ -8,7 +8,6 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './index.module.css';
 
 type SiteCustomFields = {
-  distribution: 'datasance' | 'iofog';
   productName: string;
   heroLogoSrc: string;
   siteTagline: string;
@@ -24,17 +23,13 @@ function HomepageHeader(): React.JSX.Element {
       className={clsx(
         'hero',
         styles.heroBanner,
-        styles[`heroBanner_${fields.distribution}`],
+        styles.heroBanner_datasance,
       )}>
       <div className="container">
         <img
           src={heroLogo}
           alt={fields.productName}
-          className={clsx(
-            styles.heroLogo,
-            fields.distribution === 'datasance' && styles.heroLogo_datasance,
-            fields.distribution === 'iofog' && styles.heroLogo_iofog,
-          )}
+          className={clsx(styles.heroLogo, styles.heroLogo_datasance)}
         />
         <h1 className={clsx('hero__title', styles.heroTitle)}>
           {fields.productName} documentation

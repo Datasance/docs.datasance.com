@@ -87,7 +87,7 @@ const EXACT_PAIRS = [
 /** Old prefix, new prefix. Match the CLI trees only. */
 const CLI_PREFIXES = [
   ['/potctl/cli', '/reference/cli/potctl'],
-  ['/iofogctl/cli', '/reference/cli/iofogctl'],
+  ['/iofogctl/cli', '/reference/cli/potctl'],
   ['/edgelet/cli', '/reference/cli/edgelet'],
 ];
 

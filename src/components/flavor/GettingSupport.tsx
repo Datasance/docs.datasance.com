@@ -1,27 +1,5 @@
 import React from 'react';
-import {useSiteFlavor} from '@site/src/components/flavor/useSiteFlavor';
-
 export default function GettingSupport(): React.JSX.Element {
-  const {distribution, githubOrgUrl} = useSiteFlavor();
-
-  if (distribution === 'iofog') {
-    return (
-      <ul>
-        <li>
-          <strong>General inquiries</strong>:{' '}
-          <a href="mailto:iofog-dev@eclipse.org">iofog-dev@eclipse.org</a>
-        </li>
-        <li>
-          <strong>Technical support</strong>: open an issue in the relevant{' '}
-          <a href={githubOrgUrl} target="_blank" rel="noopener noreferrer">
-            eclipse-iofog GitHub
-          </a>{' '}
-          component repository.
-        </li>
-      </ul>
-    );
-  }
-
   return (
     <ul>
       <li>

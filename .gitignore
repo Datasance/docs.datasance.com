@@ -3,7 +3,6 @@
 
 # Production
 /build
-.build-iofog
 
 # Generated files
 .docusaurus
@@ -25,4 +24,6 @@ NOTES.md
 zz_materials
 .cursor
 
-versioned_sidebars/*.datasance.bak
+# Stray build caches that were once committed
+/.next
+*.tsbuildinfo

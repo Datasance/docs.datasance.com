@@ -1,5 +1,5 @@
 # URL migration map — current (v3.9) docs only.
-# Redirect generation: Plan 13-2. ioFog: duplicate each legacy_path and canonical_path with /iofog prefix.
+# Redirect generation: Plan 13-2. /iofog/* URLs redirect to the same Datasance path (Phase 8, D1).
 #
 # phase:
 #   migrate — permanent redirect to canonical_path

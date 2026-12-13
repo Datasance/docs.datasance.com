@@ -130,12 +130,6 @@ function getLlmsSections() {
       entries: [
         {
           docId: '__url__',
-          title: 'v3.9.0 docs snapshot',
-          note: 'Previous patch on this train.',
-          url: sitePath('/v3.9.0/'),
-        },
-        {
-          docId: '__url__',
           title: 'v3.8.0 docs snapshot',
           note: 'Greenfield train. In-place upgrade to the current docs is supported.',
           url: sitePath('/v3.8.0/'),

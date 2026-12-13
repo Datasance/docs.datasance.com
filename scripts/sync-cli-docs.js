@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Copy pre-generated CLI markdown from the potctl repo into this docs repo.
- * Source: potctl/docs/potctl_md and potctl/docs/iofogctl_md (no cobra docgen).
+ * Source: potctl/docs/potctl_md (no cobra docgen).
  */
 
 const fs = require('fs');
@@ -12,7 +12,6 @@ const DOCS_ROOT = path.join(__dirname, '..');
 
 const SOURCES = [
   { src: 'docs/potctl_md', dest: 'docs/reference/cli/potctl/md' },
-  { src: 'docs/iofogctl_md', dest: 'docs/reference/cli/iofogctl/md' },
 ];
 
 function syncDir(srcDir, destDir) {

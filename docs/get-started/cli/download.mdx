@@ -7,7 +7,7 @@ keywords: [potctl, iofogctl, install, homebrew, download, v3.9]
 import CliBlock from '@site/src/components/CliBlock';
 import CliDownloadWindowsSteps from '@site/src/components/docs/CliDownloadWindowsSteps';
 import CliDocsLink from '@site/src/components/flavor/CliDocsLink';
-import { CLI_NAME, FLAVOR } from '@site/src/config/distribution';
+import { CLI_NAME } from '@site/src/config/distribution';
 
 export const CLI_VERSION = '3.9.3';
 
@@ -19,17 +19,11 @@ Platform train **v3.9.3** ships **{CLI_NAME}** v{CLI_VERSION}. Install the binar
 
 Mac users can use Homebrew:
 
-{FLAVOR === 'datasance' ? (
 <CliBlock>{`brew tap Datasance/potctl
 brew install potctl`}</CliBlock>
-) : (
-<CliBlock>{`brew tap eclipse-iofog/iofogctl
-brew install iofogctl`}</CliBlock>
-)}
 
 ## Install on Linux
 
-{FLAVOR === 'datasance' ? (
 <>
 <p>Install the Debian package:</p>
 <CliBlock>{`wget -qO- https://downloads.datasance.com/datasance.gpg | sudo tee /etc/apt/trusted.gpg.d/datasance.gpg >/dev/null
@@ -42,20 +36,6 @@ curl https://downloads.datasance.com/datasance.repo -LO
 sudo yum update
 sudo yum install potctl`}</CliBlock>
 </>
-) : (
-<>
-<p>Install the Debian package:</p>
-<CliBlock>{`wget -qO- https://iofog.datasance.com/iofog.gpg | sudo tee /etc/apt/trusted.gpg.d/iofog.gpg >/dev/null
-echo "deb [arch=all signed-by=/etc/apt/trusted.gpg.d/iofog.gpg] https://iofog.datasance.com/deb stable main" | sudo tee /etc/apt/sources.list.d/iofog.list >/dev/null
-sudo apt update
-sudo apt install iofogctl -y`}</CliBlock>
-<p>Or install the RPM package:</p>
-<CliBlock>{`cd /etc/yum.repos.d
-curl https://iofog.datasance.com/iofog.repo -LO
-sudo yum update
-sudo yum install iofogctl`}</CliBlock>
-</>
-)}
 
 ## Install on Windows
 
@@ -70,7 +50,7 @@ You should see version **v{CLI_VERSION}** (or a matching release tag).
 :::info[Next steps?]
   <ul>
     <li><CliDocsLink path="/getting-familiar">Getting familiar with {CLI_NAME}.</CliDocsLink></li>
-    <li><a href={`/${CLI_NAME === 'potctl' ? 'potctl' : 'iofogctl'}/cli/${CLI_NAME}`}>CLI reference.</a></li>
+    <li><a href="/reference/cli/potctl/potctl">CLI reference.</a></li>
   </ul>
 :::
 

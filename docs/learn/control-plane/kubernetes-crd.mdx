@@ -6,7 +6,6 @@ slug: /learn/control-plane/kubernetes-crd
 ---
 
 import FlavorYaml from '@site/src/components/FlavorYaml';
-import FlavorOnly from '@site/src/components/flavor/FlavorOnly';
 import CliName from '@site/src/components/flavor/CliName';
 import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
@@ -26,17 +25,7 @@ The operator turns this object into a Controller Deployment, a Router Deployment
 | Subresources | `status` |
 | Controller | Operator (`ControlPlaneReconciler`) |
 
-<FlavorOnly distribution="datasance">
-
 The custom resource name is **`pot`**.
-
-</FlavorOnly>
-
-<FlavorOnly distribution="iofog">
-
-The custom resource name is **`iofog`**.
-
-</FlavorOnly>
 
 `metadata.name` is the instance name. It is used in labels (`app.kubernetes.io/instance`) and in derived names such as the JetStream key secret `nats-jetstream-key-<name>`.
 
@@ -403,8 +392,6 @@ NATS container environment includes `NATS_TLS_DIR=/etc/nats/certs`. Certificates
 
 ## Minimal example
 
-<FlavorOnly distribution="datasance">
-
 <FlavorYaml title="ControlPlane pot">
 
 ```yaml
@@ -450,58 +437,6 @@ spec:
 ```
 
 </FlavorYaml>
-
-</FlavorOnly>
-
-<FlavorOnly distribution="iofog">
-
-<FlavorYaml title="ControlPlane iofog">
-
-```yaml
-apiVersion: {{API_VERSION}}
-kind: ControlPlane
-metadata:
-  name: iofog
-  namespace: iofog
-spec:
-  auth:
-    mode: embedded
-    bootstrap:
-      username: admin
-      passwordSecretRef:
-        name: controller-bootstrap
-        key: password
-  database:
-    provider: postgres
-    host: postgres.iofog.svc
-    port: 5432
-    user: controller
-    password: changeme
-    databaseName: controller
-  controller:
-    publicUrl: https://controller.example.com
-  services:
-    controller:
-      type: ClusterIP
-    router:
-      type: LoadBalancer
-  ingresses:
-    controller:
-      host: controller.example.com
-      ingressClassName: nginx
-      secretName: controller-tls
-    router:
-      messagePort: 5671
-      interiorPort: 55671
-      edgePort: 45671
-  nats:
-    jetStream:
-      storageSize: 10Gi
-```
-
-</FlavorYaml>
-
-</FlavorOnly>
 
 <CliName /> writes this object for you from a `KubernetesControlPlane` file. Helm can apply it directly. See [Kubernetes with Helm](/get-started/deploy/kubernetes-helm).
 

@@ -9,7 +9,6 @@ import CliBlock from '@site/src/components/CliBlock';
 import FlavorYaml from '@site/src/components/FlavorYaml';
 import ProductName from '@site/src/components/flavor/ProductName';
 import CliName from '@site/src/components/flavor/CliName';
-import FlavorOnly from '@site/src/components/flavor/FlavorOnly';
 import {
   API_VERSION,
   CONTROLPLANE_CRD_RESOURCE,
@@ -33,17 +32,7 @@ This guide installs **<ProductName />** on Kubernetes using the **iofog-operator
 
 Chart **3.9.3** values are flat. `auth`, `images`, `database`, `services`, `controller`, `nats`, `vault`, and `events` sit at the top of `values.yaml`. The templates build the ControlPlane spec from those keys. The chart always installs the CRD, RBAC, and one ControlPlane.
 
-<FlavorOnly distribution="datasance">
-
 The legacy repo [Datasance/helm](https://github.com/Datasance/helm) (chart `pot`, `https://datasance.github.io/helm`) is **deprecated**. Use the Helm repository index linked below.
-
-</FlavorOnly>
-
-<FlavorOnly distribution="iofog">
-
-Charts publish from the Eclipse ioFog mirror. Use the Helm repository index linked below.
-
-</FlavorOnly>
 
 | Reference | Where to read |
 | --------- | ------------- |

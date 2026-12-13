@@ -1,44 +1,31 @@
-# Website
+# docs.datasance.com
 
-This website is built using [Docusaurus](https://docusaurus.io/), a modern static website generator.
+The Datasance PoT documentation site, built with [Docusaurus](https://docusaurus.io/).
 
-### Installation
+## Local development
 
-```bash
-npm install
-```
-
-### Local Development
-
-The site ships two documentation flavors (Datasance and Eclipse ioFog). A single dev server uses one `baseUrl` at a time. Production serves both from one origin after a merged build.
-
-| Command | Use when |
-|---------|----------|
-| `npm run start` | Datasance docs at [http://localhost:3000/](http://localhost:3000/) (hot reload). |
-| `npm run start:iofog` | ioFog docs at [http://localhost:3000/iofog/](http://localhost:3000/iofog/) (hot reload). |
-| `npm run serve:merged` | Full dual-flavor build, then static serve on one origin (both `/` and `/iofog/`). Matches production layout; no hot reload. |
+Node version: `.nvmrc`.
 
 ```bash
-npm run start
+npm ci
+npm run start     # http://localhost:3000/ with hot reload
+npm run build     # static site in build/
+npm run serve     # serve build/ locally
 ```
 
-Most edits reload in the browser without restarting the server.
+## Archived versions
 
-### Build
+v3.8.0 and older are a frozen static build on the orphan `archive` branch. Deploys copy it into `build/`. To see archived pages locally, copy them in after a build:
 
 ```bash
-npm run build
+git fetch origin archive
+git worktree add .archive origin/archive
+rsync -a --ignore-existing --exclude /.git --exclude /README.md .archive/ build/
 ```
 
-This command generates static content into the `build` directory (Datasance at the root, ioFog under `build/iofog/`) and can be served using any static contents hosting service.
+Rebuild the archive only with `scripts/archive/build-archive.sh`.
 
-To build and preview both flavors locally:
-
-```bash
-npm run serve:merged
-```
-
-### Upstream control plane docs
+## Upstream control plane docs
 
 When **potctl** or **iofog-operator** update `docs/operators/controlplane` or `docs/controlplane`, re-sync Learn pages and examples:
 
@@ -46,20 +33,8 @@ When **potctl** or **iofog-operator** update `docs/operators/controlplane` or `d
 npm run sync:controlplane-docs
 ```
 
-Requires sibling clones at `../potctl` and `../iofog-operator` (same layout as `sync:cli`).
+This needs sibling clones at `../potctl` and `../iofog-operator`, the same layout as `sync:cli`.
 
-### Deployment
+## Deployment
 
-Using SSH:
-
-```bash
-USE_SSH=true npm run deploy
-```
-
-Not using SSH:
-
-```bash
-GIT_USER=<Your GitHub username> npm run deploy
-```
-
-If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
+`develop` deploys a preview to Cloudflare Pages. `main` deploys production to GitHub Pages (`.github/workflows/deploy.yaml`).

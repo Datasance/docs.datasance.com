@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
  * Converts CLI markdown (cobra output) to MDX for Docusaurus.
- * Usage: node scripts/convert-cli-md-to-mdx.js potctl|iofogctl
+ * Usage: node scripts/convert-cli-md-to-mdx.js potctl
  */
 
 const fs = require('fs');
 const path = require('path');
 
 const CLI = process.argv[2];
-if (!CLI || !['potctl', 'iofogctl'].includes(CLI)) {
-  console.error('Usage: node scripts/convert-cli-md-to-mdx.js <potctl|iofogctl>');
+if (!CLI || !['potctl'].includes(CLI)) {
+  console.error('Usage: node scripts/convert-cli-md-to-mdx.js <potctl>');
   process.exit(1);
 }
 

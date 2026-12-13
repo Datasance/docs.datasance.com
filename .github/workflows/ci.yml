@@ -32,8 +32,6 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Type check
         run: npm run typecheck
-      - name: CLI name fences
-        run: npm run check:cli-fences
       - name: URL migration redirects
         run: npm run check:url-redirects
 

@@ -270,43 +270,7 @@
   margin-top: 0.5rem;
 }
 
-/* Eclipse ioFog flavor (iofog.org release/3.7 palette) */
-html[data-distribution='iofog'] {
-  --ifm-color-primary: #4668fd;
-  --ifm-color-primary-dark: #3d5ce0;
-  --ifm-color-primary-darker: #3956d4;
-  --ifm-color-primary-darkest: #2f46ae;
-  --ifm-color-primary-light: #5f7bfd;
-  --ifm-color-primary-lighter: #6b85fd;
-  --ifm-color-primary-lightest: #8fa2fe;
-  --homepage-accent-teal: #6abec1;
-  --homepage-accent-navy: #375c93;
-}
-
-html[data-distribution='iofog'] .button.button--primary {
-  background-color: #4668fd;
-  border-color: #4668fd;
-}
-
-html[data-distribution='iofog'] .button {
-  background-color: #4668fd;
-  border-color: #375c93;
-}
-
-html[data-distribution='iofog'][data-theme='dark'] {
-  --ifm-color-primary: #6b85fd;
-  --ifm-color-primary-dark: #4668fd;
-  --ifm-color-primary-darker: #3d5ce0;
-  --ifm-color-primary-darkest: #2f46ae;
-  --ifm-color-primary-light: #8fa2fe;
-  --ifm-color-primary-lighter: #9fafff;
-  --ifm-color-primary-lightest: #c2ccff;
-}
-
-html[data-distribution='datasance'] .footer--dark {
+html .footer--dark {
   --ifm-footer-background-color: #10253d;
 }
 
-html[data-distribution='iofog'] .footer--dark {
-  --ifm-footer-background-color: #375c93;
-}
