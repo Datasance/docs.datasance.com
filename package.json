@@ -26,7 +26,8 @@
     "convert:cli": "node scripts/convert-cli-md-to-mdx.js potctl && node scripts/convert-cli-md-to-mdx.js iofogctl",
     "prepare:cli": "npm run sync:cli && npm run convert:cli",
     "sync:version-sidebar": "node scripts/sync-version-v380-sidebars.js",
-    "sync:controlplane-docs": "node scripts/sync-controlplane-docs.js"
+    "sync:controlplane-docs": "node scripts/sync-controlplane-docs.js",
+    "check:website-map": "node scripts/check-website-url-map.js"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",
