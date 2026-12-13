@@ -8,7 +8,9 @@
  * docs/reference/<component>/ (generated, git-ignored):
  *
  *  - Pages are read as CommonMark: the importer adds `mdx: {format: md}` to the front matter.
- *  - URL: /reference/<component>/<file name>/; the manifest's index page is /reference/<component>/.
+ *  - URL: /reference/<route>/<file name>/, where a section's route defaults to the component name;
+ *    the manifest's index page is /reference/<component>/, a section's index is /reference/<route>/.
+ *    Two pages of any components never share a URL. A section `glob` lists generated pages.
  *  - Sidebar: one folder per manifest section (with _category_.json), in manifest order.
  *  - Links: to a listed page -> its site URL; to the OpenAPI spec -> /api/<component>;
  *    to anything else in the repo -> GitHub at the pinned commit. Images are copied.
@@ -100,6 +102,22 @@ function resolveTarget(target, ctx, isImage) {
   return `${GITHUB_ORG}/${ctx.repo}/${kind}/${ctx.commit}/${repoRel}${anchor}`;
 }
 
+// URLs taken by pages of every component imported so far: no two pages may share one.
+const claimedUrls = new Map();
+
+// Section `glob`: a docs-relative pattern whose last segment may hold * and ?, for example
+// potctl_md/potctl*.md. Matches are sorted by file name and follow the section's `pages`.
+function expandGlob(repoDir, pattern, listed, sectionIndex) {
+  if (!pattern) return [];
+  const dir = path.posix.dirname(pattern);
+  const re = new RegExp(`^${path.posix.basename(pattern).replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]*').replace(/\?/g, '[^/]')}$`);
+  const abs = path.join(repoDir, 'docs', dir);
+  if (!fs.existsSync(abs)) throw new Error(`${path.basename(repoDir)}: glob ${pattern} names a missing folder`);
+  const skip = new Set([...listed.map((p) => (typeof p === 'string' ? p : p.path)), sectionIndex].filter(Boolean));
+  return fs.readdirSync(abs).filter((f) => re.test(f)).sort()
+    .map((f) => (dir === '.' ? f : `${dir}/${f}`)).filter((p) => !skip.has(p));
+}
+
 function importComponent(repo) {
   const repoDir = path.join(COMPONENTS, repo);
   const own = path.join(repoDir, 'docs', 'docs.yaml');
@@ -122,10 +140,15 @@ function importComponent(repo) {
   // Collect pages and their URLs first, so links between them resolve.
   const pageUrls = new Map(); // docs-relative path -> site URL
   const apiUrls = new Map();
-  const names = new Map();
+  const names = new Map(); // "<route>/<name>" -> docs-relative path
   const pages = [];
   const apis = [];
-  const add = (p, section, position) => {
+  const claim = (url, entryPath) => {
+    const owner = claimedUrls.get(url);
+    if (owner && owner !== `${repo}:${entryPath}`) throw new Error(`${comp}: ${entryPath} maps to ${url}, which ${owner} already uses`);
+    claimedUrls.set(url, `${repo}:${entryPath}`);
+  };
+  const add = (p, section, position, asSectionIndex = false) => {
     const entry = typeof p === 'string' ? { path: p, type: 'page' } : { type: 'page', ...p };
     if (entry.type === 'openapi') {
       apiUrls.set(entry.path, `/api/${comp}`);
@@ -133,22 +156,35 @@ function importComponent(repo) {
       return;
     }
     const name = baseName(entry.path);
+    let url;
     if (!section) {
-      pageUrls.set(entry.path, `/reference/${comp}/`);
+      url = `/reference/${comp}/`;
+    } else if (asSectionIndex) {
+      url = `/reference/${section.route}/`;
     } else {
-      if (names.has(name)) throw new Error(`${comp}: ${entry.path} and ${names.get(name)} both map to /reference/${comp}/${name}/`);
-      names.set(name, entry.path);
-      pageUrls.set(entry.path, `/reference/${comp}/${name}`);
+      const key = `${section.route}/${name}`;
+      if (names.has(key)) throw new Error(`${comp}: ${entry.path} and ${names.get(key)} both map to /reference/${key}/`);
+      names.set(key, entry.path);
+      url = `/reference/${key}`;
     }
-    pages.push({ ...entry, name, section, position });
+    claim(url.replace(/\/$/, ''), entry.path);
+    pageUrls.set(entry.path, url);
+    pages.push({ ...entry, name, section, position, url, sectionIndex: asSectionIndex });
   };
   if (man.index) add(man.index, null, 0);
-  man.sections.forEach((sec, si) => (sec.pages || []).forEach((p, pi) => add(p, { ...sec, index: si }, pi + 1)));
+  man.sections.forEach((sec, si) => {
+    const route = sec.route || comp;
+    if (!/^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(route)) throw new Error(`${comp}: section "${sec.title}": route must be a lower-case path under /reference/, for example ${comp}/modules`);
+    const section = { ...sec, index: si, route };
+    if (sec.index) add(sec.index, section, 0, true);
+    const listed = [...(sec.pages || []), ...expandGlob(repoDir, sec.glob, sec.pages || [], sec.index)];
+    listed.forEach((p, pi) => add(p, section, pi + 1));
+  });
 
   const gaps = [];
   const stats = { pages: 0, siteLinks: 0, githubLinks: 0, images: 0 };
   man.sections.forEach((sec, si) => {
-    if (!(sec.pages || []).some((p) => typeof p === 'string' || (p.type || 'page') === 'page')) return;
+    if (!pages.some((pg) => pg.section && pg.section.index === si)) return;
     const dir = path.join(outDir, `${String(si + 1).padStart(2, '0')}-${slugify(sec.title)}`);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, '_category_.json'), JSON.stringify({ label: sec.title, position: si + 2, collapsed: false }, null, 2) + '\n');
@@ -160,7 +196,8 @@ function importComponent(repo) {
     if (!fs.existsSync(src)) { gaps.push(`${srcRel}: listed in the manifest but missing`); continue; }
     const { fm, body, hadFrontMatter } = parsePage(fs.readFileSync(src, 'utf8'));
     const sub = pg.section ? `${String(pg.section.index + 1).padStart(2, '0')}-${slugify(pg.section.title)}/` : '';
-    const outRel = `${sub}${pg.section ? pg.name : 'index'}.md`;
+    // A section index is the folder's index.md, so the sidebar uses it as the category page.
+    const outRel = `${sub}${pg.section && !pg.sectionIndex ? pg.name : 'index'}.md`;
     const ctx = { repo, repoDir, commit, srcRel, outDir, outRel, pageUrls, apiUrls, gaps, stats };
 
     if (!hadFrontMatter) gaps.push(`${srcRel}: no front matter`);
@@ -181,7 +218,7 @@ function importComponent(repo) {
       title,
       ...(description ? { description } : {}),
       mdx: { format: 'md' },
-      slug: pg.section ? `/reference/${comp}/${pg.name}` : `/reference/${comp}/`,
+      slug: pg.url,
       sidebar_position: pg.position,
       ...(pg.section ? {} : { sidebar_label: 'Overview' }),
       custom_edit_url: `${GITHUB_ORG}/${repo}/edit/develop/${srcRel}`,
