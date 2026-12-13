@@ -362,11 +362,11 @@ const config: Config = {
         // Plugin Options for loading OpenAPI files
         specs: [
           {
-            spec: 'openapi/controller-api.yaml',
+            spec: 'components/controller/docs/swagger.yaml',
             route: '/api/v3.9.0/controller',
           },
           {
-            spec: 'openapi/controller-api.yaml',
+            spec: 'components/controller/docs/swagger.yaml',
             route: '/api/controller',
           },
           {

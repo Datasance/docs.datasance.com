@@ -33,7 +33,10 @@ const CLI_VERSION = PLATFORM_TRAIN;
 
 /** @param {string} docId */
 function docFilePath(docId) {
-  return path.join(DOCS_DIR, `${docId}.mdx`);
+  // Authored pages are .mdx. Component reference pages imported from the submodules are .md.
+  const mdx = path.join(DOCS_DIR, `${docId}.mdx`);
+  const md = path.join(DOCS_DIR, `${docId}.md`);
+  return fs.existsSync(mdx) || !fs.existsSync(md) ? mdx : md;
 }
 
 /**
@@ -90,6 +93,8 @@ function mdxToPlainMarkdown(raw) {
   return (
     content
       // Drop MDX imports/exports and JSX component tags we cannot render offline.
+      // Drop HTML comments: import notes, linter switches and review markers.
+      .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/^import .+$/gm, '')
       .replace(/^export .+$/gm, '')
       .replace(/<PlatformTrain\s*\/>/g, PLATFORM_TRAIN)

@@ -89,7 +89,7 @@ function getLlmsSections() {
       entries: [
         { docId: 'reference/overview' },
         { docId: 'reference/documentation-archive' },
-        { docId: 'reference/controller/controller-config' },
+        { docId: 'reference/controller/index' },
         { docId: 'reference/cli/edgelet/index', title: 'Edgelet CLI' },
         {
           docId: `reference/cli/${CLI_NAME}/${CLI_NAME}`,
