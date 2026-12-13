@@ -22,6 +22,10 @@
 	path = components/nats-server
 	url = https://github.com/Datasance/nats-server
 	branch = develop
+[submodule "components/iofog-operator"]
+	path = components/iofog-operator
+	url = https://github.com/Datasance/iofog-operator
+	branch = develop
 [submodule "components/edgeops-console"]
 	path = components/edgeops-console
 	url = https://github.com/Datasance/edgeops-console

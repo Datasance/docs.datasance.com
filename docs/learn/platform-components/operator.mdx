@@ -27,25 +27,28 @@ spec:
 
 </FlavorYaml>
 
-## Guides
+## Reference
 
-| Guide | What it covers |
+The operator reference comes from the operator repository. Start at the [Operator reference](/reference/operator/).
+
+| Reference page | What it covers |
 | ----- | -------------- |
-| [How the operator works](/learn/platform-components/operator/how-it-works) | Process, status, and the Controller reconcile path |
-| [ControlPlane CRD reference](/learn/platform-components/operator/controlplane-crd) | `spec`, `status`, objects the operator creates, and environment mapping |
-| [Router and NATS](/learn/platform-components/operator/router-and-nats) | Router Deployment, NATS StatefulSet, certificates, `skrouterd.json`, `server.conf`, and Controller registration |
+| [How the operator works](/reference/operator/how-it-works) | Process, status, and the Controller reconcile path |
+| [ControlPlane CRD reference](/reference/operator/controlplane-crd) | `spec`, `status`, objects the operator creates, and environment mapping |
+| [Router and NATS](/reference/operator/router-and-nats) | Router Deployment, NATS StatefulSet, certificates, `skrouterd.json`, `server.conf`, and Controller registration |
+| [Helm chart](/reference/operator/helm/) | Chart values, validation rules, install, upgrade, and uninstall |
 
-Controller HTTPS, Ingress TLS, Router and NATS certificates, cert-manager, and CA import are on [Securing Kubernetes cluster (operator)](/learn/security/control-plane-kubernetes-operator). [Securing the cluster](/learn/security/securing-cluster) says which deploy path owns each TLS layer.
+Controller HTTPS, Ingress TLS, Router and NATS certificates, cert-manager, and CA import are on [Securing the cluster (operator reference)](/reference/operator/securing-cluster). [Securing the cluster](/learn/security/securing-cluster) says which deploy path owns each TLS layer.
 
 | Goal | Typical setup | See |
 | ---- | ------------- | --- |
-| Public Controller API over HTTPS on a cloud LoadBalancer | `services.controller.type: LoadBalancer`, `controller.https: true`, TLS Secret on the pod | [Pattern A](/learn/security/control-plane-kubernetes-operator#pattern-a-loadbalancer--pod-tls) |
-| HTTPS via an ingress controller | `services.controller.type: ClusterIP`, `ingresses.controller.host`, TLS Secret on the Ingress | [Pattern B](/learn/security/control-plane-kubernetes-operator#pattern-b-clusterip-and-ingress) |
-| Router and NATS TLS | Operator-generated or pre-created Secrets | [Router and NATS](/learn/platform-components/operator/router-and-nats) and [Router TLS](/learn/security/control-plane-kubernetes-operator#router-tls-secrets) |
+| Public Controller API over HTTPS on a cloud LoadBalancer | `services.controller.type: LoadBalancer`, `controller.https: true`, TLS Secret on the pod | [Pattern A](/reference/operator/securing-cluster#pattern-a-loadbalancer-and-pod-tls) |
+| HTTPS via an ingress controller | `services.controller.type: ClusterIP`, `ingresses.controller.host`, TLS Secret on the Ingress | [Pattern B](/reference/operator/securing-cluster#pattern-b-clusterip-and-ingress-tls) |
+| Router and NATS TLS | Operator-generated or pre-created Secrets | [Router and NATS](/reference/operator/router-and-nats) and [Router TLS](/reference/operator/securing-cluster#router-tls-secrets) |
 
 ## Removed in v3.8
 
-v3.8 removed the Application CRD, Keycloak fields, and ECN Viewer fields. The operator watches `ControlPlane` only.
+v3.8 removed the Application CRD, Keycloak fields, and the fields of the old web console (now EdgeOps Console). The operator watches `ControlPlane` only.
 
 Platform train **v3.9** supports an in-place upgrade from **v3.8.0**. Follow [Upgrading to v3.9](/release-notes/upgrading-to-v3-9).
 
@@ -90,8 +93,8 @@ operator-sdk run bundle "{{REGISTRY}}/operator-bundle:\${VERSION}" \\
 
 ## Reconcile, status, and TLS
 
-How the operator reconciles, how status is set, and which Router and NATS objects it creates are on [How the operator runs](/learn/control-plane/kubernetes#how-the-operator-runs) and the [ControlPlane CRD](/learn/control-plane/kubernetes-crd).
+How the operator reconciles, how status is set, and which Router and NATS objects it creates are on [How the operator runs](/learn/control-plane/kubernetes#how-the-operator-runs) and the [ControlPlane CRD](/reference/operator/controlplane-crd).
 
-TLS for the Controller, Router, and NATS on the cluster is on [Kubernetes (operator)](/learn/security/control-plane-kubernetes-operator).
+TLS for the Controller, Router, and NATS on the cluster is on [Kubernetes (operator)](/reference/operator/securing-cluster).
 
 <EditPageAdmonition />
