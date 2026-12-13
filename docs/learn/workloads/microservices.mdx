@@ -22,7 +22,7 @@ Field tables, including volume mappings, environment, and `extraHosts`, are on [
 
 ## Where it runs
 
-The container shape follows the target node's `containerEngine`. See [Container engines](/learn/edgelet/container-engines).
+The container shape follows the target node's `containerEngine`. See [Container engines](/reference/edgelet/container-engine).
 
 | `containerEngine` | What runs |
 | ----------------- | --------- |
@@ -37,7 +37,7 @@ Deploy `kind: Microservice` when the application already exists, or when you wan
 
 Use `spec.template` when the container shape comes from a [microservice template](/learn/workloads/microservice-templates).
 
-User deploy cannot create system microservices. Updates to those use the system microservice API. See [Logs and exec](/learn/workloads/debugging).
+User deploy cannot create system microservices. Updates to those use the system microservice API. See [Logs and exec](/guides/operate/workload-logs-and-exec).
 
 ## Name
 
@@ -155,7 +155,7 @@ For application `myapp` and microservice `worker`:
 
 Reserved names on that same bridge are `router.default.svc.bridge.local`, `nats.default.svc.bridge.local`, and `edgelet.default.svc.bridge.local`.
 
-The engine, the resolver, Docker and Podman aliases, and `extraHosts` are documented on [DNS](/learn/edgelet/dns).
+The engine, the resolver, Docker and Podman aliases, and `extraHosts` are documented on [DNS](/reference/edgelet/dns).
 
 ## Models, knowledge, and runtime classes {/* #fleet-models-knowledge-and-runtime-classes */}
 
@@ -255,14 +255,14 @@ spec:
 
 ## Console
 
-Running microservices are in [EdgeOps Console → Workloads](/get-started/edgeops-console/workloads). Logs and shells are on [Logs and exec](/learn/workloads/debugging). Node daemon logs stay on [Node logs and exec](/learn/operate/node-debugging).
+Running microservices are in [EdgeOps Console → Workloads](/get-started/edgeops-console/workloads). Logs and shells are on [Logs and exec](/guides/operate/workload-logs-and-exec). Node daemon logs stay on [Node logs and exec](/guides/operate/node-logs-and-exec).
 
 ## Related
 
 - [Microservice fields](/reference/yaml/microservice)
 - [Applications](/learn/workloads/applications)
 - [NATS access](/learn/workloads/nats-access)
-- [DNS](/learn/edgelet/dns)
-- [Applications and microservices](/get-started/workloads/applications)
+- [DNS](/reference/edgelet/dns)
+- [Applications and microservices](/guides/workloads/applications)
 
 <EditPageAdmonition />

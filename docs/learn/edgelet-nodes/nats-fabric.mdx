@@ -38,7 +38,7 @@ For `leaf` or `server`:
 1. Fabric CAs, plus server and MQTT certificates for this node.
 2. A JetStream encryption key in secret `nats-jetstream-key-<agent>`, injected as `JETSTREAM_KEY`.
 3. A NATS operator and system account. A leaf also gets `SYS-leaf-<agentName>`.
-4. System application `system-<agentName>` and catalog microservice `nats`. See [Applications](/get-started/workloads/applications).
+4. System application `system-<agentName>` and catalog microservice `nats`. See [Applications](/guides/workloads/applications).
 5. `server.conf` or `leaf.conf` in ConfigMap `nats-server-conf-<agent>`, mounted at `/etc/nats/config`.
 6. An account-JWT resolver bundle. The scope differs for server and leaf.
 7. TLS secret mounts. A server also gets system-user credentials.
@@ -75,7 +75,7 @@ System users are `admin-hub` on the hub and `admin-server-<agent>` on other serv
 
 Adding or removing server nodes recomputes cluster routes for every server. A single-member cluster that gains a second member rebuilds the NATS container config.
 
-How account JWTs update when applications change is in [NATS JWT authentication](/security/nats-jwt-authentication) and [Message bus](/learn/message-bus).
+How account JWTs update when applications change is in [NATS JWT authentication](/learn/message-bus) and [Message bus](/learn/message-bus).
 
 ## Leaf
 

@@ -16,7 +16,7 @@ import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 An **Edgelet node** is a member of a <ProductName /> cluster. It runs Edgelet, receives workloads, and joins the router and NATS fabrics. These pages cover the YAML kinds, the bootstrap pipeline, and how the Controller builds those fabrics.
 
-A [control plane](/learn/control-plane) must already exist in the namespace. Edgelet as a standalone engine is documented under [Edgelet](/learn/edgelet).
+A [control plane](/learn/control-plane) must already exist in the namespace. Edgelet as a standalone engine is documented under [Edgelet](/reference/edgelet).
 
 ## Three kinds
 
@@ -100,30 +100,30 @@ Get started already has the operator steps. Use these links. Do not treat this s
 
 | Procedure | Guide |
 | --------- | ----- |
-| Install on a host | [Setup Edgelet nodes](/get-started/deploy/setup-edgelet-nodes) |
-| Config push | [Configuration updates](/get-started/edgelet-nodes/configuration-updates) |
-| EdgeGuard | [EdgeGuard](/get-started/edgelet-nodes/edgeguard) |
-| Attach and detach | [Attach and detach](/get-started/edgelet-nodes/attach-detach) |
-| Volumes | [Volume distribution](/get-started/edgelet-nodes/volume-distribution) |
-| Prune | [Image pruning](/get-started/edgelet-nodes/image-pruning) |
-| Upgrade and rollback | [Upgrade and rollback](/get-started/edgelet-nodes/upgrade-rollback) |
-| Reconcile | [Reconcile](/get-started/edgelet-nodes/reconcile) |
-| Logs and exec | [Node logs and exec](/learn/operate/node-debugging) |
+| Install on a host | [Setup Edgelet nodes](/guides/nodes/add-edgelet-nodes) |
+| Config push | [Configuration updates](/guides/nodes/configuration-updates) |
+| EdgeGuard | [EdgeGuard](/guides/nodes/edgeguard) |
+| Attach and detach | [Attach and detach](/guides/nodes/attach-detach) |
+| Volumes | [Volume distribution](/guides/nodes/volume-distribution) |
+| Prune | [Image pruning](/guides/nodes/image-pruning) |
+| Upgrade and rollback | [Upgrade and rollback](/guides/nodes/upgrade-rollback) |
+| Reconcile | [Reconcile](/guides/nodes/reconcile) |
+| Logs and exec | [Node logs and exec](/guides/operate/node-logs-and-exec) |
 | Console screens | [Nodes](/get-started/edgeops-console/nodes) |
 
 Day-2 verbs are summarized on [Lifecycle](/learn/edgelet-nodes/lifecycle).
 
 ## EdgeGuard {/* #edgeguard */}
 
-`edgeGuardFrequency` on the node config is the scan interval in seconds. `0` disables scans. What a signature change does, and how to turn scans on, is in [EdgeGuard](/get-started/edgelet-nodes/edgeguard). The field is listed on [AgentConfig fields](/reference/yaml/agent-config).
+`edgeGuardFrequency` on the node config is the scan interval in seconds. `0` disables scans. What a signature change does, and how to turn scans on, is in [EdgeGuard](/guides/nodes/edgeguard). The field is listed on [AgentConfig fields](/reference/yaml/agent-config).
 
 ## Upgrade and rollback Edgelet {/* #upgrade-and-rollback-edgelet */}
 
-Fleet nodes move to Edgelet **v<EdgeletVersion />** with `upgrade agent` after the control plane is healthy. Rollback uses the same flow with the previous version. Steps and workload impact are in [Upgrade and rollback](/get-started/edgelet-nodes/upgrade-rollback).
+Fleet nodes move to Edgelet **v<EdgeletVersion />** with `upgrade agent` after the control plane is healthy. Rollback uses the same flow with the previous version. Steps and workload impact are in [Upgrade and rollback](/guides/nodes/upgrade-rollback).
 
 ## Attach, detach, and move {/* #attach-detach-and-move */}
 
-Detach removes the Controller record and keeps Edgelet on the host so you can attach the node again. Move is that transfer across namespaces. Commands, delete, and SSH cache updates are in [Attach and detach](/get-started/edgelet-nodes/attach-detach).
+Detach removes the Controller record and keeps Edgelet on the host so you can attach the node again. Move is that transfer across namespaces. Commands, delete, and SSH cache updates are in [Attach and detach](/guides/nodes/attach-detach).
 
 ## Service distribution tags
 

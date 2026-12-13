@@ -25,7 +25,7 @@ Use `kind: AgentConfig` to create or update an **Edgelet node** record on the Co
 | Order upstream names in one file | Put AgentConfig documents before the nodes that depend on those names. |
 | System node on a Controller host | Control plane deploy builds that record. It is not a standalone `kind: Agent`. |
 
-A [control plane](/learn/control-plane) must already be in the namespace. How a pushed config reaches the host is in [Configuration updates](/get-started/edgelet-nodes/configuration-updates).
+A [control plane](/learn/control-plane) must already be in the namespace. How a pushed config reaches the host is in [Configuration updates](/guides/nodes/configuration-updates).
 
 ## What `deploy -f` does
 
@@ -38,7 +38,7 @@ A [control plane](/learn/control-plane) must already be in the namespace. How a 
 3. Create the node when it is missing. Otherwise patch the configuration.
 4. Wait until the node platform is ready, except a quiet system-node path.
 
-Platform reconcile then creates the system application `system-<agentName>` with `router` and `nats` microservices, fabric CAs, and upstream links. See [Networking](/learn/edgelet-nodes/networking) and [Applications](/get-started/workloads/applications).
+Platform reconcile then creates the system application `system-<agentName>` with `router` and `nats` microservices, fabric CAs, and upstream links. See [Networking](/learn/edgelet-nodes/networking) and [Applications](/guides/workloads/applications).
 
 In one file with `Agent` or `LocalAgent`, AgentConfig documents run in a batch before host bootstrap. When `metadata.name` matches, <CliName /> merges host and tags from the node spec. After bootstrap, the node path may update AgentConfig again when `spec.config` is present.
 

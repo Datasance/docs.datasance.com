@@ -15,7 +15,7 @@ import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 A **runtime class** registers a handler name on the Controller, such as a WASM shim. Attach it to Edgelet nodes. A microservice then sets `container.runtime` to that handler.
 
-Fields are on [RuntimeClass fields](/reference/yaml/runtime-class). Installing shim binaries is host setup. See [Container engines](/learn/edgelet/container-engines).
+Fields are on [RuntimeClass fields](/reference/yaml/runtime-class). Installing shim binaries is host setup. See [Container engines](/reference/edgelet/container-engine).
 
 This object uses the fleet `apiVersion`. An Edgelet install manifest uses `edgelet.iofog.org/v1` and `edgelet deploy`. Those are different documents.
 
@@ -78,7 +78,7 @@ spec:
 
 ## Related
 
-- [Container engines](/learn/edgelet/container-engines)
+- [Container engines](/reference/edgelet/container-engine)
 - [Microservices](/learn/workloads/microservices#fleet-models-knowledge-and-runtime-classes)
 - [Configuration](/learn/config)
 

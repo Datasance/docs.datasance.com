@@ -15,7 +15,7 @@ import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 A Service publishes a TCP port through the router. It is a Controller object. It is separate from a [microservice](/learn/workloads/microservices). On a Kubernetes control plane, the Controller may also create a Kubernetes Service that forwards to the router pods.
 
-Containers on the same Edgelet node still use bridge names. See [DNS](/learn/edgelet/dns) and [Bridge DNS](/learn/workloads/microservices#bridge-dns).
+Containers on the same Edgelet node still use bridge names. See [DNS](/reference/edgelet/dns) and [Bridge DNS](/learn/workloads/microservices#bridge-dns).
 
 Field tables are on [Service fields](/reference/yaml/service). Which nodes open the port is on [Distribution tags](/learn/network/distribution). The connector and listener are on [TCP bridge](/learn/network/interconnection).
 

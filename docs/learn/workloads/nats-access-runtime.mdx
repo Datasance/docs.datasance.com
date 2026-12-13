@@ -67,7 +67,7 @@ Microservice users are not bearer tokens. Their JWTs have no expiry.
 
 The default port is `4222`. If the node has no local NATS and no hub exists, enabling NATS fails validation.
 
-`nats.default.svc.bridge.local` is a reserved bridge name. See [Bridge DNS](/learn/workloads/microservices#bridge-dns) and [DNS](/learn/edgelet/dns).
+`nats.default.svc.bridge.local` is a reserved bridge name. See [Bridge DNS](/learn/workloads/microservices#bridge-dns) and [DNS](/reference/edgelet/dns).
 
 When a microservice moves to another Edgelet node, the Controller recomputes `NATS_SERVER_URL` for the new placement.
 

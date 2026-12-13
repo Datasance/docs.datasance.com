@@ -39,11 +39,11 @@ Install steps stay in Get started. Use these pages for the manifest and for what
 
 | Target | Install |
 | ------ | ------- |
-| Kubernetes with <CliName /> | [Kubernetes CLI](/get-started/deploy/kubernetes-cli) |
-| Kubernetes with Helm | [Helm](/get-started/deploy/kubernetes-helm) |
-| Remote hosts | [Remote control plane](/get-started/deploy/remote-control-plane) |
+| Kubernetes with <CliName /> | [Kubernetes CLI](/guides/deploy/kubernetes-potctl) |
+| Kubernetes with Helm | [Helm](/guides/deploy/kubernetes-helm) |
+| Remote hosts | [Remote control plane](/guides/deploy/remote-control-plane) |
 | This machine | [Quick start (local)](/get-started/quick-start-local) |
-| Sign-in | [Embedded OIDC](/get-started/deploy/embedded-oidc), [External OIDC](/get-started/deploy/external-oidc) |
+| Sign-in | [Embedded OIDC](/guides/deploy/embedded-oidc), [External OIDC](/guides/deploy/external-oidc) |
 
 Greenfield files use `auth.mode: embedded` or `auth.mode: external`. When NATS is on, bind [NATS account rules](/learn/message-bus/account-rules) and [NATS user rules](/learn/message-bus/user-rules). After the control plane is ready, add fleet nodes with `kind: Agent`. See [Edgelet nodes](/learn/edgelet-nodes).
 
@@ -93,7 +93,7 @@ The command that sends a file is `deploy`. Open the generated page for each verb
 
 ### Connect
 
-Use connect when the control plane is already running and this workstation only needs namespace state. Use an empty namespace. See [Connect and disconnect](/get-started/cli/connect-disconnect).
+Use connect when the control plane is already running and this workstation only needs namespace state. Use an empty namespace. See [Connect and disconnect](/guides/potctl/connect-disconnect).
 
 <CliBlock>{`{{CLI_NAME}} connect -f controlplane.yaml
 {{CLI_NAME}} describe controlplane`}</CliBlock>
@@ -134,7 +134,7 @@ A remote add-on host needs the full control plane file in that namespace, from a
 
 <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_deploy`}>deploy</Link>
 
-Air-gapped sites stage images first. See [Airgap deployment](/get-started/deploy/airgap-deployment) and [Offline images](/learn/config/offline-images).
+Air-gapped sites stage images first. See [Airgap deployment](/guides/deploy/air-gapped) and [Offline images](/learn/config/offline-images).
 
 To drop local CLI state and leave the running control plane in place:
 

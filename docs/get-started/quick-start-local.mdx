@@ -21,7 +21,7 @@ This guide targets **<ProductName /> v3.9** (Controller and **<CliName /> v3.9**
 
 This guide deploys a minimal local ECN on one machine:
 
-1. **LocalControlPlane** with [embedded OIDC](/get-started/deploy/embedded-oidc)
+1. **LocalControlPlane** with [embedded OIDC](/guides/deploy/embedded-oidc)
 2. A **system Edgelet node** on the same host (via `spec.systemAgent`)
 3. A pointer to deploy sample workloads ([Acme Smart Plant Tutorial](/tutorials/acme-smart-plant))
 
@@ -49,7 +49,7 @@ Use the manifest and prerequisites for your OS below. Both paths produce the sam
 
 :::info[Authentication]
 
-**<ProductName /> v3.9** uses [embedded OIDC](/get-started/deploy/embedded-oidc) by default. You do not need an external IdP for this quick start.
+**<ProductName /> v3.9** uses [embedded OIDC](/guides/deploy/embedded-oidc) by default. You do not need an external IdP for this quick start.
 
 :::
 
@@ -226,7 +226,7 @@ docker ps
 
 You should see **controller**, **router**, and **edgelet** images from your distribution registry (same prefix as in the YAML above).
 
-See [Edgelet introduction](/learn/edgelet) and [Control plane in Learn](/learn/control-plane) for field details.
+See [Edgelet introduction](/reference/edgelet) and [Control plane in Learn](/learn/control-plane) for field details.
 
 ## Sign in to EdgeOps Console
 
@@ -234,14 +234,14 @@ Open `http://<your-host-ip>` in a browser, or run:
 
 <CliBlock>{`{{CLI_NAME}} view`}</CliBlock>
 
-Sign in with bootstrap user **`admin`** and password **`QuickStart12!`**, or the registered **`iofogUser`** **`user@domain.com`** and password **`QuickStartUser12!`**. See [Embedded OIDC](/get-started/deploy/embedded-oidc) for MFA and CLI login.
+Sign in with bootstrap user **`admin`** and password **`QuickStart12!`**, or the registered **`iofogUser`** **`user@domain.com`** and password **`QuickStartUser12!`**. See [Embedded OIDC](/guides/deploy/embedded-oidc) for MFA and CLI login.
 
 ## Deploy sample workloads
 
 This quick start stops after the Control Plane and system Edgelet node are running. To deploy applications and microservices on your local ECN:
 
 - **[Acme Smart Plant Tutorial](/tutorials/acme-smart-plant)** - end-to-end plant demo (recommended next step)
-- [Developing microservices](/developing-microservices/overview) - write your own workloads
+- [Developing microservices](/reference/go-sdk/) - write your own workloads
 - [Applications in Learn](/learn/workloads/applications) - deploy from YAML with <CliName />
 
 ## Teardown
@@ -252,7 +252,7 @@ Remove the local ECN and any deployed microservices:
 
 ## Next steps
 
-- **[Platform Deployment](/get-started/deploy/introduction)** - remote hosts, Kubernetes, air-gap, and production auth
+- **[Platform Deployment](/guides/deploy)** - remote hosts, Kubernetes, air-gap, and production auth
 - **[Architecture](/get-started/architecture)** - how Controller, Router, NATS, Edgelet, and EdgeOps Console fit together
 - **[Acme Smart Plant Tutorial](/tutorials/acme-smart-plant)** - full demo topology
 

@@ -87,7 +87,7 @@ The CLI sends the terminal size when the session starts. On Unix it sends a new 
 
 Edgelet accepts a resize frame after the shell has started: `{"type":"resize","cols":N,"rows":M}`. Columns run from 2 through 4096. Rows run from 1 through 4096. When the shell finishes, remaining output is sent before the close frame.
 
-See [Logs and exec](/learn/workloads/debugging) and [Exec sessions](/learn/edgelet/exec-sessions).
+See [Logs and exec](/guides/operate/workload-logs-and-exec) and [Exec sessions](/reference/edgelet/exec-sessions).
 
 ## Embedded auth users
 
@@ -105,7 +105,7 @@ Leafnode ACLs no longer add an implicit allow for `$MQTT.>`. If a leaf relied on
 
 **Router** image tag **`3.9.3`** still embeds **Skupper Router 3.5.3**. The wrapper behavior is unchanged. The operator image and Helm chart move to **3.9.3** with the same flat values file as chart **3.9.2**.
 
-See [NATS Server](/reference/nats-server/), [Router](/reference/router/), and [Kubernetes with Helm](/get-started/deploy/kubernetes-helm).
+See [NATS Server](/reference/nats-server/), [Router](/reference/router/), and [Kubernetes with Helm](/guides/deploy/kubernetes-helm).
 
 ## Edgelet v1.1.3
 
@@ -123,7 +123,7 @@ sudo sh /usr/share/edgelet/install.sh --upgrade --version=v1.1.3
 
 Or use **`upgrade agent`** as described in [Upgrade and rollback Edgelet](/learn/edgelet-nodes#upgrade-and-rollback-edgelet).
 
-See [Edgelet nodes](/learn/edgelet-nodes), [Edgelet introduction](/learn/edgelet), and [Edgelet management](/get-started/edgelet-nodes/introduction).
+See [Edgelet nodes](/learn/edgelet-nodes), [Edgelet introduction](/reference/edgelet), and [Edgelet management](/guides/nodes).
 
 ## EdgeOps Console
 
@@ -180,9 +180,9 @@ See [Microservices](/learn/workloads/microservices) and [Microservice fields](/r
 | **v3.9.2**, **v3.9.1**, or **v3.9.0** | In-place tag bump: [Upgrading to v3.9.3](/release-notes/upgrading-to-v3-9) |
 | **v3.8.0** | In-place upgrade: [Upgrading to v3.9.3](/release-notes/upgrading-to-v3-9) |
 | **v3.7.x or v1.6.x** | Greenfield to v3.8 first: [Migrating to v3.8.0](/release-notes/migrating-to-v3-8), [Documentation archive](/reference/documentation-archive) |
-| **Greenfield v3.9.3** | [Quick start (local)](/get-started/quick-start-local) or [Platform deployment](/get-started/deploy/introduction) |
+| **Greenfield v3.9.3** | [Quick start (local)](/get-started/quick-start-local) or [Platform deployment](/guides/deploy) |
 
-After upgrade, reconcile stalled platform microservices on Controller hosts if Router or NATS pods look stale: [Reconcile](/get-started/edgelet-nodes/reconcile).
+After upgrade, reconcile stalled platform microservices on Controller hosts if Router or NATS pods look stale: [Reconcile](/guides/nodes/reconcile).
 
 ## v3.8 foundation
 
@@ -196,7 +196,7 @@ New to the platform? Start with [Welcome](/), [Learn](/learn), and the [Acme Sma
 
 **Go SDK v3.9.3** adds `supplementalGroups` on the microservice container. GET returns an array (`[]` when there are none). On YAML, omit the key to leave the stored list unchanged. An empty list clears it.
 
-See [CLI introduction](/get-started/cli/introduction), [{CLI_NAME} getting familiar](/get-started/cli/getting-familiar), and [Go SDK](/reference/go-sdk/).
+See [CLI introduction](/get-started/cli/introduction), [{CLI_NAME} getting familiar](/guides/potctl/getting-familiar), and [Go SDK](/reference/go-sdk/).
 
 import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 

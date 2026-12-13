@@ -4,14 +4,16 @@ import {
   RocketIcon,
   LearnIcon,
   TutorialsIcon,
+  GuidesIcon,
   ReferenceIcon,
   ReleaseNotesIcon,
 } from '@site/src/components/Icons';
 import type {Props} from '@theme/NavbarItem/DocSidebarNavbarItem';
 
 const iconMap: Record<string, React.ComponentType<{width?: number; height?: number}>> = {
-  'Get Started': RocketIcon,
+  'Get started': RocketIcon,
   Learn: LearnIcon,
+  Guides: GuidesIcon,
   Tutorials: TutorialsIcon,
   Reference: ReferenceIcon,
   'Release Notes': ReleaseNotesIcon,

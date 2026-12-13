@@ -13,7 +13,7 @@ import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 An **offline image** pulls container images on the operator machine, copies them to remote Edgelet nodes, and creates or updates a [catalog item](/learn/config/catalog-microservices) on registry id 2 (`local`).
 
-Fields are on [OfflineImage fields](/reference/yaml/offline-image). Air-gapped install context is on [Airgap deployment](/get-started/deploy/airgap-deployment).
+Fields are on [OfflineImage fields](/reference/yaml/offline-image). Air-gapped install context is on [Airgap deployment](/guides/deploy/air-gapped).
 
 This kind is not a long-lived Controller object. Re-running deploy repeats the pull, the transfer, and the catalog upsert.
 
@@ -76,7 +76,7 @@ Offline images are a CLI flow. The console chapter has no OfflineImage screen. A
 
 - [Catalog microservices](/learn/config/catalog-microservices)
 - [Registries](/learn/config/registries)
-- [Airgap deployment](/get-started/deploy/airgap-deployment)
+- [Airgap deployment](/guides/deploy/air-gapped)
 - [Configuration](/learn/config)
 
 <EditPageAdmonition />

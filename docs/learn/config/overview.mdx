@@ -12,7 +12,7 @@ import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 These objects are created before the microservice that names them. Deploy each file with <CliName /> `deploy -f`. There is no `apply`.
 
-The short map is [Registries and catalog](/get-started/workloads/registries), [Models and knowledge](/get-started/workloads/models-and-knowledge), and [Config, secrets, and volumes](/get-started/workloads/config). This section is how each object is declared, updated, and consumed. Field tables sit on the fields page beside each guide.
+The short map is [Registries and catalog](/guides/workloads/registries), [Models and knowledge](/guides/workloads/models-and-knowledge), and [Config, secrets, and volumes](/guides/workloads/config). This section is how each object is declared, updated, and consumed. Field tables sit on the fields page beside each guide.
 
 ## Objects
 
@@ -31,7 +31,7 @@ The short map is [Registries and catalog](/get-started/workloads/registries), [M
 | [Volume mount](/learn/config/volume-mounts) | `VolumeMount` | Attaches a Secret or ConfigMap onto nodes. Microservice `type: volumeMount`. |
 | [Offline image](/learn/config/offline-images) | `OfflineImage` | Pulls on the operator machine, copies to remote nodes, and upserts a catalog item on registry id 2. Re-running deploy repeats the transfer. It is not a long-lived Controller object. |
 
-A Controller `kind: Registry` registers a pull endpoint with the Controller API. The Edgelet host registry uses `edgelet.iofog.org/v1`. That manifest is on [Manifests](/learn/edgelet/manifests).
+A Controller `kind: Registry` registers a pull endpoint with the Controller API. The Edgelet host registry uses `edgelet.iofog.org/v1`. That manifest is on [Manifests](/reference/edgelet/manifest-reference).
 
 A Volume lists Edgelet nodes in its own spec. Attach applies to the volume mount, the model, the knowledge object, and the runtime class.
 

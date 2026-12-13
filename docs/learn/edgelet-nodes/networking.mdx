@@ -42,7 +42,7 @@ flowchart LR
 2. Create returns the node UUID. Provisioning continues in the background.
 3. The Controller flags the node. Edgelet applies the `system-<agentName>` workloads.
 
-System applications such as `system-<agentName>` are created by the platform. Operators inspect them. They do not deploy them as user applications. See [Applications](/get-started/workloads/applications).
+System applications such as `system-<agentName>` are created by the platform. Operators inspect them. They do not deploy them as user applications. See [Applications](/guides/workloads/applications).
 
 <CliBlock>{`{{CLI_NAME}} get system-microservices -n my-ecn
 {{CLI_NAME}} describe system-microservice system-plant-a/router -n my-ecn
@@ -53,7 +53,7 @@ System applications such as `system-<agentName>` are created by the platform. Op
 - <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_describe`}>describe</Link>
 - <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_reconcile`}>reconcile</Link>
 
-Stuck platform reconcile is covered in [Reconcile](/get-started/edgelet-nodes/reconcile).
+Stuck platform reconcile is covered in [Reconcile](/guides/nodes/reconcile).
 
 ## Defaults on a typical edge node
 

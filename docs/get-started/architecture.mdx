@@ -65,7 +65,7 @@ The Controller can run on bare-metal, virtual hardware, or Kubernetes. Every Edg
 
 You can also place the Controller behind an HTTP ingress. The Controller is fully functional through its REST and WebSocket APIs.
 
-The Controller image embeds **EdgeOps Console** (**v1.1.2**) on port **8008**. Default installs use [embedded OIDC](/get-started/deploy/embedded-oidc) for authentication.
+The Controller image embeds **EdgeOps Console** (**v1.1.2**) on port **8008**. Default installs use [embedded OIDC](/guides/deploy/embedded-oidc) for authentication.
 
 On **v3.9**, the Controller catalog pulls AI **weights** and **knowledge** artifacts from **`type: oci`** and **`type: hf`** [registries](/learn/config/registries), tracks attach state per **Edgelet node**, and prepares mounts for microservices that bind **`spec.models`** and **`spec.knowledge`**. See [AI Model Catalog](/learn/config/ai-model-catalog) and [AI Knowledge Catalog](/learn/config/ai-knowledge-catalog).
 
@@ -80,7 +80,7 @@ On **v3.9**, the Controller catalog pulls AI **weights** and **knowledge** artif
 
 For configuration and the operator notes, see [Controller configuration](/reference/controller/controller-config). HTTP routes are the [Controller API](/api/v3.9.0/controller).
 
-To deploy a Control Plane with **<CliName />**, see [Platform deployment](/get-started/deploy/introduction).
+To deploy a Control Plane with **<CliName />**, see [Platform deployment](/guides/deploy).
 
 Source code: <GitHubRepoLink repo="Controller">Controller</GitHubRepoLink>.
 
@@ -119,9 +119,9 @@ Day-2 operations use the [Controller](#controller), [EdgeOps Console](#edgeops-c
 
 :::tip[Want to know more about Edgelet?]
 
-For installation, configuration, EdgeletAPI, and CLI reference, see [Edgelet documentation](/learn/edgelet).
+For installation, configuration, EdgeletAPI, and CLI reference, see [Edgelet documentation](/reference/edgelet).
 
-To provision Edgelet nodes with **<CliName />**, see [Setup Edgelet nodes](/get-started/deploy/setup-edgelet-nodes).
+To provision Edgelet nodes with **<CliName />**, see [Setup Edgelet nodes](/guides/nodes/add-edgelet-nodes).
 
 For YAML fields, see [Edgelet nodes in Learn](/learn/edgelet-nodes).
 
@@ -137,7 +137,7 @@ On **v3.9**, microservices can bind fleet **Model** and **Knowledge** catalog en
 
 :::tip[Want to know more about microservices?]
 
-For application and microservice management, see [Applications introduction](/get-started/workloads).
+For application and microservice management, see [Applications introduction](/guides/workloads).
 
 For a hands-on walkthrough, see the [Acme Smart Plant tutorial](/tutorials/acme-smart-plant) or [Edge AI wafer defect](/tutorials/edge-ai-wafer-defect).
 
@@ -287,7 +287,7 @@ spec:
 
 To enable and configure NATS on a Control Plane, see [Control plane in Learn](/learn/control-plane).
 
-For access control, see [NATS Account Rule](/security/nats-account-rule) and [NATS User Rule](/security/nats-user-rule).
+For access control, see [NATS Account Rule](/learn/message-bus/account-rules) and [NATS User Rule](/learn/message-bus/user-rules).
 
 See also the [NATS Server platform component](/reference/nats-server/) page.
 
@@ -352,7 +352,7 @@ The diagram below shows an ECN with the Control Plane on Kubernetes. Edgelet nod
 
 Start with the <CliDocsLink path="/introduction"><CliName /> introduction</CliDocsLink>.
 
-After nodes are deployed, see [Edgelet node management](/get-started/edgelet-nodes/introduction).
+After nodes are deployed, see [Edgelet node management](/guides/nodes).
 
 For YAML kinds and command reference, see [Cluster resources index](/reference).
 
@@ -363,7 +363,7 @@ Source code: <CliGitHubRepoLink />.
 :::info[Where to go from here?]
 
 - Deploy locally: [Quick start with local deployment](/get-started/quick-start-local).
-- Production remote or Kubernetes deployment: [Platform deployment](/get-started/deploy/introduction).
+- Production remote or Kubernetes deployment: [Platform deployment](/guides/deploy).
 - Upgrade from v3.8: [Upgrading to v3.9](/release-notes/upgrading-to-v3-9).
 - Developer walkthrough: [Acme Smart Plant tutorial](/tutorials/acme-smart-plant).
 

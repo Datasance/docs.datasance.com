@@ -15,7 +15,7 @@ import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 A fleet **model** is a registry-backed artifact on the Controller, such as weights or a GGUF bundle. It is not a container. Attach it to the Edgelet nodes that should hold a copy, then bind it on the microservice.
 
-The short map is [Models and knowledge](/get-started/workloads/models-and-knowledge). Fields are on [Model fields](/reference/yaml/model).
+The short map is [Models and knowledge](/guides/workloads/models-and-knowledge). Fields are on [Model fields](/reference/yaml/model).
 
 A Model and a [Knowledge](/learn/config/ai-knowledge-catalog) object may share a name. They are separate lists.
 
@@ -78,7 +78,7 @@ A model-only change on an existing microservice can use `deploy -f --patch-model
 
 ## Edgelet-local models {/* #edgelet-local-models */}
 
-On-node model files use `edgelet deploy`. That path has no Controller catalog row and no `attach model`. See [Models](/learn/edgelet/models).
+On-node model files use `edgelet deploy`. That path has no Controller catalog row and no `attach model`. See [Models](/reference/edgelet/models).
 
 ## Console
 

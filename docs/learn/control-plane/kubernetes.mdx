@@ -21,10 +21,10 @@ Pick this kind when you already run Kubernetes and want the operator to own repl
 
 Install walkthroughs:
 
-- [Kubernetes with <CliName />](/get-started/deploy/kubernetes-cli)
-- [Helm](/get-started/deploy/kubernetes-helm)
+- [Kubernetes with <CliName />](/guides/deploy/kubernetes-potctl)
+- [Helm](/guides/deploy/kubernetes-helm)
 
-More than one Controller replica needs an external database. Auth setup is in [Embedded OIDC](/get-started/deploy/embedded-oidc) and [External OIDC](/get-started/deploy/external-oidc).
+More than one Controller replica needs an external database. Auth setup is in [Embedded OIDC](/guides/deploy/embedded-oidc) and [External OIDC](/guides/deploy/external-oidc).
 
 ## Two layers
 
@@ -58,7 +58,7 @@ Prerequisites:
 Sequence:
 
 1. Parse the file and validate it. Rules cover auth, database versus Controller replicas, Ingress when a Service is ClusterIP, NATS replicas, and vault. See [KubernetesControlPlane fields](/reference/yaml/kubernetes-control-plane).
-2. Install the operator Deployment, ServiceAccount, Role, and RoleBinding in that namespace through the Kubernetes API. The default CLI path does not use Helm. Helm is a separate install: [Kubernetes with Helm](/get-started/deploy/kubernetes-helm).
+2. Install the operator Deployment, ServiceAccount, Role, and RoleBinding in that namespace through the Kubernetes API. The default CLI path does not use Helm. Helm is a separate install: [Kubernetes with Helm](/guides/deploy/kubernetes-helm).
 3. Apply or update the `ControlPlane` custom resource under the fixed name for this flavor.
 4. Wait until the custom resource reports **ready**. The operator reconciles Router, NATS when it is enabled, and Controller.
 5. Resolve the Controller API address from a LoadBalancer, from the Ingress named `controller`, or from `spec.controller.publicUrl`.
@@ -326,7 +326,7 @@ Mounts: site and MQTT certificates under `/etc/nats/certs/`, `server.conf` at `/
 
 `server.conf` is rewritten on every NATS reconcile so replica routes stay current. Cluster routes are `nats://nats-<i>.nats-headless:6222` for each replica, plus any non-ordinal routes already in the ConfigMap (routes the Controller added for Edgelet NATS servers). Operator ordinals are replaced. Routes that contain `nats-headless` stay when the Controller patches Edgelet servers in.
 
-The resolver directory is `/home/runner/nats/jwt`, interval 2 minutes. ConfigMap `iofog-nats-jwt-bundle` starts as the system-account JWT. The operator creates it when it is missing and does not replace an existing ConfigMap. The Controller fills application account keys afterward. See [NATS JWT authentication](/security/nats-jwt-authentication) and [NATS Server](/reference/nats-server/).
+The resolver directory is `/home/runner/nats/jwt`, interval 2 minutes. ConfigMap `iofog-nats-jwt-bundle` starts as the system-account JWT. The operator creates it when it is missing and does not replace an existing ConfigMap. The Controller fills application account keys afterward. See [NATS JWT authentication](/learn/message-bus) and [NATS Server](/reference/nats-server/).
 
 After the default router is registered, the operator calls `PUT /api/v3/nats/hub`. The Controller stores one hub record (`isHub: true`, no Edgelet node uuid).
 
@@ -446,7 +446,7 @@ On this kind, set `spec.images` (`operator`, `controller`, `router`, `nats`) and
 
 <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_deploy`}>deploy</Link>
 
-If you installed with Helm, upgrade the chart on the **v3.9** train, then apply the updated file. See [Helm](/get-started/deploy/kubernetes-helm).
+If you installed with Helm, upgrade the chart on the **v3.9** train, then apply the updated file. See [Helm](/guides/deploy/kubernetes-helm).
 
 Fleet Edgelet nodes use <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_upgrade`}>upgrade</Link>. See [Upgrade and rollback Edgelet](/learn/edgelet-nodes#upgrade-and-rollback-edgelet).
 

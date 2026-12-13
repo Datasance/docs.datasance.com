@@ -44,7 +44,7 @@ base64 -i controller-ca.pem | tr -d '\n'
 
 If you set `cert` or `key`, set both.
 
-<CliName /> maps this block to Edgelet `spec.tls.base64`. It does not set `spec.tls.path`. Listener fields on the Edgelet manifest: [spec.tls](/learn/edgelet/control-plane#spec-tls).
+<CliName /> maps this block to Edgelet `spec.tls.base64`. It does not set `spec.tls.path`. Listener fields on the Edgelet manifest: [spec.tls](/reference/edgelet/control-plane#spectls).
 
 Set `spec.controller.publicUrl`, and `spec.controller.consoleUrl` when the console hostname differs, to `https://` URLs that match the certificate SANs.
 

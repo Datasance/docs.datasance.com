@@ -25,17 +25,11 @@ rsync -a --ignore-existing --exclude /.git --exclude /README.md .archive/ build/
 
 Rebuild the archive only with `scripts/archive/build-archive.sh`.
 
-## Upstream control plane docs
+## Component docs and the learning path
 
-The operator reference (`/reference/operator/`) is imported from the `components/iofog-operator` submodule at every build, like the other components.
+Component reference, including the operator (`/reference/operator/`), is imported from the submodules in `components/` at every build.
 
-When **potctl** updates `docs/operators/controlplane`, re-sync the Learn deploy guides and examples from the `components/potctl` submodule:
-
-```bash
-npm run sync:controlplane-docs
-```
-
-Review the diff before you commit: the Learn pages have hand edits that the sync would overwrite.
+The learning path (Get started, Learn, Guides, Tutorials) is written in this repo. The control-plane and node guides used to be synced from potctl's `docs/operators/`. Since D8.4 they are owned here, and potctl's guides are source material only.
 
 ## Deployment
 
