@@ -1,0 +1,189 @@
+---
+title: Run a small open-source LLM
+description: Add a GGUF model from Hugging Face to the model catalog, attach it to an Edgelet node, and serve it with the llama.cpp server over an OpenAI-compatible API.
+keywords: [tutorial, llm, gguf, llama.cpp, hugging face, model catalog, edgelet, openai api]
+slug: /tutorials/small-llm
+---
+
+# Run a small open-source LLM
+
+In this tutorial you run a small language model on an Edgelet node. You add a GGUF model from Hugging Face to the model catalog, let Edgelet pull it to the node, and serve it with the open-source [llama.cpp](https://github.com/ggml-org/llama.cpp) server. Then you send it a chat request over its OpenAI-compatible API.
+
+llama.cpp is a third-party project. Its server image comes from the llama.cpp project, not from Datasance. PoT delivers the model file and runs the container.
+
+## Before you begin
+
+- A PoT cluster and potctl connected to it. No cluster yet? Start with the [local quick start](/get-started/quick-start-local) or [Deploy PoT](/guides/deploy).
+- An amd64 or arm64 Edgelet node with 12 GB of free memory and enough free disk for the model file. This tutorial names it **site-a**. With another name, change it in the commands and in `agent.name`.
+- The node can reach `huggingface.co` and `ghcr.io`. Edgelet pulls the model and the image itself.
+- The model's license allows your use. Read it on the model's Hugging Face page.
+
+## Find the Hugging Face registry
+
+The Controller ships with a registry row for `https://huggingface.co`, of type `hf`. Models refer to it by id.
+
+```bash
+potctl get registries
+```
+
+On a new install the Hugging Face row has id 3. If yours differs, use your id in the next file. See [Registries](/learn/config/registries).
+
+## Add the model to the catalog
+
+This file adds a Gemma 4 E2B instruction model in GGUF format. It comes from the `ggml-org` organization on Hugging Face. `revision` pins one commit of the repo, and `files` picks the one file to pull.
+
+```yaml title="gemma4-e2b.yaml"
+apiVersion: datasance.com/v3
+kind: Model
+metadata:
+  name: gemma4-e2b-q8
+spec:
+  repo: ggml-org/gemma-4-E2B-it-GGUF
+  registryId: 3
+  revision: 6938c58e698502037401a5f19f6905f2fb2f7dee
+  format: gguf
+  files:
+    - gemma-4-E2B-it-Q8_0.gguf
+```
+
+```bash
+potctl deploy -f gemma4-e2b.yaml
+potctl describe model gemma4-e2b-q8
+```
+
+## Attach it to the node
+
+Attach the model so Edgelet starts the download now. The file takes a while to pull.
+
+```bash
+potctl attach model gemma4-e2b-q8 site-a
+potctl describe agent site-a
+```
+
+`describe model` lists **site-a** under `status.linkedAgents`. The model is ready on the node once `describe agent` shows it in `activeModels`. A microservice that uses the model waits for it before it starts. See [AI Model Catalog](/learn/config/ai-model-catalog).
+
+## Run the llama.cpp server
+
+```yaml title="llm.yaml"
+apiVersion: datasance.com/v3
+kind: Application
+metadata:
+  name: llm
+spec:
+  microservices:
+    - name: llama-server
+      agent:
+        name: site-a
+      images:
+        registry: remote
+        amd64: ghcr.io/ggml-org/llama.cpp:server-b13235
+        arm64: ghcr.io/ggml-org/llama.cpp:server-b13235
+      models:
+        bindPath: /models
+        permissions: ro
+        items:
+          - name: gemma4-e2b-q8
+      container:
+        commands:
+          - --models-dir
+          - /models
+          - --host
+          - 0.0.0.0
+          - --port
+          - "8080"
+          - --ctx-size
+          - "2048"
+          - --threads
+          - "4"
+          - --load-mode
+          - mlock
+        cpus: 2
+        memoryLimit: 12000
+        ulimits:
+          memlock:
+            soft: -1
+            hard: -1
+        ports:
+          - internal: 8080
+            external: 8081
+            protocol: tcp
+        healthCheck:
+          test:
+            - CMD-SHELL
+            - curl -f -s http://127.0.0.1:8080/health || exit 1
+          interval: 30
+          timeout: 10
+          startPeriod: 60
+          retries: 5
+```
+
+```bash
+potctl deploy -f llm.yaml
+potctl get microservices
+```
+
+**llama-server** reaches `RUNNING` on **site-a**.
+
+A few fields to note:
+
+- `server-b13235` pins one llama.cpp build. The image is multi-arch. Newer builds are on the [llama.cpp packages page](https://github.com/ggml-org/llama.cpp/pkgs/container/llama.cpp).
+- Edgelet mounts each model at `/models/<model name>/`. With `--models-dir /models`, the server finds each GGUF file there and names the model after its directory, here `gemma4-e2b-q8`.
+- `--load-mode mlock` keeps the model in memory. It needs the `memlock` ulimit set to unlimited. Remove both if your node has little memory.
+- `memoryLimit` is in MiB. The model, its context and the server all fit in it.
+
+## Send a chat request
+
+From a machine that reaches the node:
+
+```bash
+curl http://NODE_HOST:8081/v1/models
+
+curl http://NODE_HOST:8081/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gemma4-e2b-q8",
+    "messages": [{"role": "user", "content": "In one sentence, what is edge computing?"}]
+  }'
+```
+
+`/v1/models` lists `gemma4-e2b-q8`. The first chat request loads the model, so it takes longer than the next ones. The reply is an OpenAI-style JSON object, with the answer in `choices[0].message.content`.
+
+Any OpenAI-compatible client works. Set its base URL to `http://NODE_HOST:8081/v1` and its model to `gemma4-e2b-q8`.
+
+The server has no authentication here. Keep port 8081 on a closed network, or publish the server through the Router with a [Service](/learn/network/services) instead of a host port.
+
+## Use a smaller model
+
+On a node with less memory, such as a Raspberry Pi with 8 GB, use a smaller GGUF file. This one is a Gemma 2 2B model, quantized to 4 bits:
+
+```yaml title="gemma2-2b.yaml"
+apiVersion: datasance.com/v3
+kind: Model
+metadata:
+  name: gemma-2-2b
+spec:
+  repo: bartowski/gemma-2-2b-it-GGUF
+  registryId: 3
+  revision: 855f67caed130e1befc571b52bd181be2e858883
+  format: gguf
+  files:
+    - gemma-2-2b-it-Q4_K_M.gguf
+```
+
+In `llm.yaml`, change the model item to `gemma-2-2b` and `memoryLimit` to `6000`. Use `gemma-2-2b` as the model name in requests.
+
+## Common mistakes
+
+| What you see | What to check |
+| --- | --- |
+| The model deploy fails on the registry | `registryId` is not the id of the `https://huggingface.co` row in `potctl get registries`. |
+| **llama-server** stays waiting and never starts | The model is still downloading, or the pull failed. Check `activeModels` with `potctl describe agent site-a`, and that the node reaches `huggingface.co`. |
+| The container restarts with an out-of-memory error | `memoryLimit` is too low for the model. Raise it, or use a smaller file. |
+| The server log warns that it can't lock memory | The `memlock` ulimit is missing. Add it, or remove `--load-mode mlock`. |
+| The chat request returns an error about the model | The `model` field must match the catalog model name, the directory under `/models`. |
+
+## Next steps
+
+- [AI Model Catalog](/learn/config/ai-model-catalog) covers attach, detach and model updates.
+- [Models and knowledge](/guides/workloads/models-and-knowledge) explains how models reach nodes.
+- [Edge AI wafer defect](/tutorials/edge-ai-wafer-defect) serves an ONNX model with the ONNX inference server.
