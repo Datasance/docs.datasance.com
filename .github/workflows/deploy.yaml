@@ -26,6 +26,15 @@ jobs:
         run: npm run check:url-redirects
       - name: Build website
         run: npm run build
+      # Frozen archive of v3.8.0 and older (D8.1b): files from the orphan `archive`
+      # branch, copied without overwriting anything the live build made.
+      - uses: actions/checkout@v4
+        with:
+          ref: archive
+          path: .archive
+          persist-credentials: false
+      - name: Add the frozen archive
+        run: rsync -a --ignore-existing --exclude /.git --exclude /README.md .archive/ build/
 
       - name: Upload Build Artifact
         uses: actions/upload-pages-artifact@v3

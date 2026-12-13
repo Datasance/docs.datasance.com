@@ -35,6 +35,15 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run build
+      # Frozen archive of v3.8.0 and older (D8.1b): files from the orphan `archive`
+      # branch, copied without overwriting anything the live build made.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: archive
+          path: .archive
+          persist-credentials: false
+      - name: Add the frozen archive
+        run: rsync -a --ignore-existing --exclude /.git --exclude /README.md .archive/ build/
       - name: Add the noindex header
         run: |
           printf '/*\n  X-Robots-Tag: noindex, nofollow\n' >> build/_headers
