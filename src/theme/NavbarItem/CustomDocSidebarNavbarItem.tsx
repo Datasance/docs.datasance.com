@@ -16,7 +16,7 @@ const iconMap: Record<string, React.ComponentType<{width?: number; height?: numb
   Guides: GuidesIcon,
   Tutorials: TutorialsIcon,
   Reference: ReferenceIcon,
-  'Release Notes': ReleaseNotesIcon,
+  'Release notes': ReleaseNotesIcon,
 };
 
 export default function CustomDocSidebarNavbarItem(props: Props): React.JSX.Element {

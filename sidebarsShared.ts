@@ -281,14 +281,16 @@ export function buildReleaseNotesSidebarV39(): SidebarItem[] {
 export function buildGetStartedSidebarV39(cliName: string): SidebarItem[] {
   return [
     {type: 'doc', label: 'Welcome', id: 'get-started/welcome'},
-    {type: 'doc', label: 'Core concepts', id: 'get-started/core-concepts'},
-    {type: 'doc', label: 'Architecture', id: 'get-started/architecture'},
-    {type: 'doc', label: 'Quick start on one machine', id: 'get-started/quick-start-local'},
+    {type: 'doc', label: `Install ${cliName}`, id: 'get-started/cli/introduction'},
     {
       type: 'category',
-      label: `Install ${cliName}`,
-      link: {type: 'doc', id: 'get-started/cli/introduction'},
-      items: [{type: 'doc', label: 'Download', id: 'get-started/cli/download'}],
+      label: 'Quick starts',
+      collapsed: false,
+      items: [
+        {type: 'doc', label: 'On one machine', id: 'get-started/quick-start-local'},
+        {type: 'doc', label: 'On Kubernetes', id: 'get-started/quick-start-kubernetes'},
+        {type: 'doc', label: 'On remote hosts', id: 'get-started/quick-start-remote'},
+      ],
     },
     buildEdgeOpsConsoleCategoryV39(),
     {type: 'doc', label: 'Coming from Eclipse ioFog', id: 'get-started/eclipse-iofog-users'},

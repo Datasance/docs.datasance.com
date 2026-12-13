@@ -39,7 +39,7 @@ function HomepageHeader(): React.JSX.Element {
           <Link
             className={clsx('button button--lg', styles.heroCta, styles.heroCtaPrimary)}
             to="/get-started/welcome">
-            Get Started
+            Get started
           </Link>
           <Link className={clsx('button button--lg', styles.heroCta, styles.heroCtaSecondary)} to="/learn">
             Learn

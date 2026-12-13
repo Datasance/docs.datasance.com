@@ -67,11 +67,11 @@ const legacyManualRedirects = [
 
 const v39SectionRedirects = [
   { from: '/getting-started/welcome', to: '/get-started/welcome' },
-  { from: '/getting-started/core-concepts', to: '/get-started/core-concepts' },
-  { from: '/getting-started/architecture', to: '/get-started/architecture' },
+  { from: '/getting-started/core-concepts', to: '/get-started/welcome' },
+  { from: '/getting-started/architecture', to: '/get-started/welcome' },
   { from: '/getting-started/quick-start-local', to: '/get-started/quick-start-local' },
   { from: '/potctl/introduction', to: '/get-started/cli/introduction' },
-  { from: '/potctl/download', to: '/get-started/cli/download' },
+  { from: '/potctl/download', to: '/get-started/cli/introduction' },
   { from: '/potctl/getting-familiar', to: '/guides/potctl/getting-familiar' },
   { from: '/potctl/resource-management', to: '/guides/potctl/resource-management' },
   { from: '/potctl/connect-disconnect', to: '/guides/potctl/connect-disconnect' },
@@ -508,7 +508,7 @@ const config: Config = {
           type: 'custom-docSidebar',
           sidebarId: 'releaseNotesSidebar',
           position: 'left',
-          label: 'Release Notes',
+          label: 'Release notes',
           href: '/release-notes',
         },
         {
@@ -562,7 +562,7 @@ const config: Config = {
             { label: 'Guides', to: '/guides/deploy' },
             { label: 'Tutorials', to: '/tutorials' },
             { label: 'Reference', to: '/reference' },
-            { label: 'Release Notes', to: '/release-notes' },
+            { label: 'Release notes', to: '/release-notes' },
             { label: 'Controller API', to: '/api/v3.9.0/controller' },
             { label: 'Edgelet API', to: '/api/v1.1.0/edgelet' },
           ],

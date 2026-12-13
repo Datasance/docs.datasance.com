@@ -7,7 +7,6 @@ keywords: [platform deployment, kubernetes edge, remote deployment, edge compute
 
 import ProductName from '@site/src/components/flavor/ProductName';
 import CliName from '@site/src/components/flavor/CliName';
-import CliDocsLink from '@site/src/components/flavor/CliDocsLink';
 import { CLI_NAME } from '@site/src/config/distribution';
 
 :::info[Authentication first]
@@ -20,7 +19,7 @@ Upgrading from **v3.8.0**? See [Upgrading to v3.9.0](/release-notes/upgrading-to
 
 :::tip[New to {CLI_NAME}?]
 
-Download and install **<CliName />** from the <CliDocsLink path="/download">download page</CliDocsLink> before continuing.
+Install potctl first: see [Install potctl](/get-started/cli/introduction).
 
 :::
 
@@ -36,7 +35,7 @@ An **Edge Compute Network (ECN)** has two main parts: a **Control Plane** (Contr
 
 <CliName /> deploys and manages both from YAML manifests. This guide walks through a distributed ECN on remote hosts or a Kubernetes cluster.
 
-For architecture context, see [Architecture](/get-started/architecture).
+For architecture context, see [Welcome to PoT](/get-started/welcome).
 
 ## Deployment path
 

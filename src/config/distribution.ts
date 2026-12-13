@@ -68,7 +68,7 @@ export const HERO_LOGO = {
   src: 'img/logo-white.svg',
 };
 
-export const SITE_TAGLINE = 'Securely deploy, manage, and scale containerized workloads and AI applications across thousands of heterogeneous far-edge and IoT environments.';
+export const SITE_TAGLINE = 'Install PoT, run Edgelet nodes, and deploy apps and AI models from one control plane.';
 
 export const GITHUB_ORG_URL = 'https://github.com/Datasance';
 

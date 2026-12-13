@@ -38,13 +38,13 @@ function resolveMigrated(pathname: string): string {
 
 const EXACT: Record<string, string> = {
   '/potctl/introduction': '/get-started/cli/introduction',
-  '/potctl/download': '/get-started/cli/download',
+  '/potctl/download': '/get-started/cli/introduction',
   '/potctl/getting-familiar': '/guides/potctl/getting-familiar',
   '/potctl/resource-management': '/guides/potctl/resource-management',
   '/potctl/connect-disconnect': '/guides/potctl/connect-disconnect',
   '/getting-started/welcome': '/get-started/welcome',
-  '/getting-started/core-concepts': '/get-started/core-concepts',
-  '/getting-started/architecture': '/get-started/architecture',
+  '/getting-started/core-concepts': '/get-started/welcome',
+  '/getting-started/architecture': '/get-started/welcome',
   '/getting-started/quick-start-local': '/get-started/quick-start-local',
   '/home/whats-new': '/release-notes/whats-new',
   '/upgrading-to-v3-9': '/release-notes/upgrading-to-v3-9',

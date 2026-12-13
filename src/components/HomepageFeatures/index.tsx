@@ -5,6 +5,7 @@ import Link from '@docusaurus/Link';
 import {
   RocketIcon,
   LearnIcon,
+  GuidesIcon,
   TutorialsIcon,
   ReferenceIcon,
   ReleaseNotesIcon,
@@ -22,11 +23,11 @@ type DocSection = {
 
 const DocSections: DocSection[] = [
   {
-    title: 'Get Started',
+    title: 'Get started',
     Icon: RocketIcon,
     accent: '#644A92',
     description: (
-      <>Core concepts, architecture, local quick start, and production deployment.</>
+      <>What PoT is, how to install potctl, and three quick starts that end with a running app.</>
     ),
     link: '/get-started/welcome',
   },
@@ -36,18 +37,27 @@ const DocSections: DocSection[] = [
     accent: '#6ABEC1',
     description: (
       <>
-        The deep dive: control plane, Edgelet nodes, the engine, workloads, and day-2 diagnosis.
-        Field tables are in Reference.
+        How each part works: the control plane, Edgelet nodes, workloads, networking, messaging
+        and security.
       </>
     ),
     link: '/learn',
+  },
+  {
+    title: 'Guides',
+    Icon: GuidesIcon,
+    accent: '#3E8E5E',
+    description: (
+      <>One task per page: production deploys, node upgrades, air-gapped installs and day-2 work.</>
+    ),
+    link: '/guides/deploy',
   },
   {
     title: 'Tutorials',
     Icon: TutorialsIcon,
     accent: '#E76467',
     description: (
-      <>Learn by example. Edge AI wafer defect, then Acme Smart Plant.</>
+      <>Complete scenarios, built step by step from an empty cluster.</>
     ),
     link: '/tutorials',
   },
@@ -56,12 +66,12 @@ const DocSections: DocSection[] = [
     Icon: ReferenceIcon,
     accent: '#10253D',
     description: (
-      <>YAML for every kind, the fleet CLI, the Edgelet CLI, and the documentation archive.</>
+      <>Every YAML kind, potctl command, API route and component setting.</>
     ),
     link: '/reference',
   },
   {
-    title: 'Release Notes',
+    title: 'Release notes',
     Icon: ReleaseNotesIcon,
     accent: '#4668fd',
     description: (
@@ -98,7 +108,7 @@ export default function HomepageFeatures(): ReactNode {
       <div className="container">
         <div className={styles.sectionHeader}>
           <Heading as="h2">Explore the documentation</Heading>
-          <p>Find guides, reference material, and release information for your platform train.</p>
+          <p>Start with Get started, then go where your task takes you.</p>
         </div>
         <div className="row">
           {DocSections.map((props, idx) => (

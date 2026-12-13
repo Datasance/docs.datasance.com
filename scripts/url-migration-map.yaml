@@ -350,6 +350,16 @@ redirects:
   - legacy_path: /learn/edgelet/modules/volumemount
     canonical_path: /reference/edgelet/modules/volumemount
     phase: migrate
+  # D8.4 B2: Core concepts and Architecture merged into Welcome; Download merged into Install potctl.
+  - legacy_path: /get-started/core-concepts
+    canonical_path: /get-started/welcome
+    phase: migrate
+  - legacy_path: /get-started/architecture
+    canonical_path: /get-started/welcome
+    phase: migrate
+  - legacy_path: /get-started/cli/download
+    canonical_path: /get-started/cli/introduction
+    phase: migrate
 
 new_canonical_only:
   - /learn/config/ai-model-catalog
