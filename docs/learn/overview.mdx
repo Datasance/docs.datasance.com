@@ -11,16 +11,18 @@ Learn explains how PoT works, one part at a time. Read it after you have run a [
 
 Each page explains one idea and shows a short example. The step-by-step instructions are in [Guides](/guides/deploy), and every field and command is in [Reference](/reference).
 
+<DdsDiagram id="t1-platform-overview" />
+
 ## In learning order
 
 | Section | What you learn |
 | --- | --- |
-| [Control plane](/learn/control-plane) | The three ways to run the Controller, Router and NATS hub, and how upgrades work |
-| [Edgelet nodes](/learn/edgelet-nodes) | How an edge machine joins the cluster, gets its configuration and stays connected |
-| [Workloads](/learn/workloads) | Applications, microservices and templates, and how they reach a node |
-| [Configuration](/learn/config) | Registries, models, knowledge, config maps, secrets, certificates and volumes |
-| [Network](/learn/network) | Services that connect microservices across nodes through the Router |
-| [Message bus](/learn/message-bus) | NATS on every node, and the account and user rules that control it |
-| [Access control](/learn/access-control) | Roles, role bindings and service accounts |
-| [Security](/learn/security/securing-cluster) | Who issues which certificate, and how to secure each kind of control plane |
-| [Platform components](/learn/platform-components) | The components in a release, and where their reference lives |
+| <PlatformIcon name="control-plane" />[Control plane](/learn/control-plane) | The three ways to run the Controller, Router and NATS hub, and how upgrades work |
+| <PlatformIcon name="edgelet-node" />[Edgelet nodes](/learn/edgelet-nodes) | How an edge machine joins the cluster, gets its configuration and stays connected |
+| <PlatformIcon name="application" />[Workloads](/learn/workloads) | Applications, microservices and templates, and how they reach a node |
+| <PlatformIcon name="config-map" />[Configuration](/learn/config) | Registries, models, knowledge, config maps, secrets, certificates and volumes |
+| <PlatformIcon name="service" />[Network](/learn/network) | Services that connect microservices across nodes through the Router |
+| <PlatformIcon name="nats" />[Message bus](/learn/message-bus) | NATS on every node, and the account and user rules that control it |
+| <PlatformIcon name="role" />[Access control](/learn/access-control) | Roles, role bindings and service accounts |
+| <PlatformIcon name="certificate" />[Security](/learn/security/securing-cluster) | Who issues which certificate, and how to secure each kind of control plane |
+| <PlatformIcon name="system-microservice" />[Platform components](/learn/platform-components) | The components in a release, and where their reference lives |

@@ -23,6 +23,10 @@ On Kubernetes, the operator runs the Controller, Router and NATS as Kubernetes w
 
 To run more than one Controller for availability, use several replicas on Kubernetes or several hosts in a `ControlPlane`. Both need an external PostgreSQL or MySQL database. See [Several controllers](/learn/control-plane/remote-ha).
 
+The diagram shows the parts inside the Controller and who calls them.
+
+<DdsDiagram id="t4-inside-controller" />
+
 ## What every kind shares
 
 The three kinds take the same settings for the parts that matter most. Each field is in the YAML reference for its kind: [KubernetesControlPlane](/reference/yaml/kubernetes-control-plane), [ControlPlane](/reference/yaml/remote-control-plane) and [LocalControlPlane](/reference/yaml/local-control-plane).

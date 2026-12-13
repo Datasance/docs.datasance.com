@@ -5,7 +5,6 @@ keywords: [pot, datasance, edgelet, controller, architecture, getting started, e
 slug: /get-started/welcome
 ---
 
-import ArchitectureDiagram from '@site/src/components/flavor/ArchitectureDiagram';
 import GettingSupport from '@site/src/components/flavor/GettingSupport';
 
 # Welcome to PoT
@@ -33,31 +32,23 @@ A cluster is one control plane and the Edgelet nodes connected to it.
 
 | Part | What it does | Where it runs |
 | --- | --- | --- |
-| Controller | The control plane. It stores desired state, schedules microservices on nodes, issues certificates, and serves the REST API and the EdgeOps Console. | Kubernetes, a Linux host, or a VM |
-| EdgeOps Console | The web console. It uses the same API and access rules as potctl. | Built into the Controller |
-| Edgelet | The node agent and container runtime in one binary, less than 35 MB. It runs the microservices on its node. | Each edge machine |
-| Router | Connects services across nodes over mutual TLS. | The Controller, and each Edgelet node by default |
-| NATS | The message bus for publish/subscribe and request/reply between microservices. | The Controller, and each Edgelet node by default |
-| potctl | The command-line tool. It deploys the control plane and nodes, and applies your YAML files. | Your workstation |
-| Kubernetes operator | Runs the control plane on Kubernetes. | Your Kubernetes cluster |
+| <PlatformIcon name="controller" />Controller | The control plane. It stores desired state, schedules microservices on nodes, issues certificates, and serves the REST API and the EdgeOps Console. | Kubernetes, a Linux host, or a VM |
+| <PlatformIcon name="edgeops-console" />EdgeOps Console | The web console. It uses the same API and access rules as potctl. | Built into the Controller |
+| <PlatformIcon name="edgelet" />Edgelet | The node agent and container runtime in one binary, less than 35 MB. It runs the microservices on its node. | Each edge machine |
+| <PlatformIcon name="router" />Router | Connects services across nodes over mutual TLS. | The Controller, and each Edgelet node by default |
+| <PlatformIcon name="nats" />NATS | The message bus for publish/subscribe and request/reply between microservices. | The Controller, and each Edgelet node by default |
+| <PlatformIcon name="potctl" />potctl | The command-line tool. It deploys the control plane and nodes, and applies your YAML files. | Your workstation |
+| <PlatformIcon name="operator" />Kubernetes operator | Runs the control plane on Kubernetes. | Your Kubernetes cluster |
 
 Edgelet nodes connect out to the Controller. The Controller never needs to reach a node, so nodes can sit behind NAT or a firewall. Each node proves its identity with its own Ed25519 key.
 
-The diagram shows a control plane on a remote host with two Edgelet nodes. Each node has its own Router, connected to the Router on the control plane.
+The diagram shows one control plane and one Edgelet node, and who connects to whom. Each arrow starts at the side that opens the connection.
 
-<ArchitectureDiagram
-  train="3.9"
-  name="Remote_ControlPlane"
-  alt="A control plane host running the Controller and an interior Router, connected to two Edgelet nodes. Each node runs one microservice and an edge Router."
-/>
+<DdsDiagram id="t1-platform-overview" />
 
 On Kubernetes, the operator runs the Controller, Router and NATS in a namespace. The Edgelet nodes stay on edge machines. PoT doesn't schedule microservices on Kubernetes worker nodes.
 
-<ArchitectureDiagram
-  train="3.9"
-  name="K8S_ControlPlane"
-  alt="A Kubernetes cluster running the operator, Controller, Router and NATS, connected to Edgelet nodes outside the cluster."
-/>
+<DdsDiagram id="t2a-kubernetes-control-plane" />
 
 Learn explains each part in depth, starting with the [Learn overview](/learn).
 

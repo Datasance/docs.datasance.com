@@ -12,6 +12,8 @@ The short map is [Models and knowledge](/guides/workloads/models-and-knowledge).
 
 A Model and a [Knowledge](/learn/config/ai-knowledge-catalog) object may share a name. They are separate lists.
 
+<DdsDiagram id="t6-edge-ai-flow" />
+
 ## When to use it
 
 Use `kind: Model` when the artifact lives in a registry and more than one Edgelet node may need it. The [registry](/learn/config/registries) row must exist. Aliases `remote` and `local` are valid. A new registry id is known only after `get registries`.

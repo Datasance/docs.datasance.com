@@ -2,20 +2,13 @@ import type {ComponentType, ReactNode} from 'react';
 import clsx from 'clsx';
 import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
-import {
-  RocketIcon,
-  LearnIcon,
-  GuidesIcon,
-  TutorialsIcon,
-  ReferenceIcon,
-  ReleaseNotesIcon,
-} from '@site/src/components/Icons';
-import type {IconProps} from '@site/src/components/Icons';
+import {BookOpen, GraduationCap, Library, ListChecks, Rocket, ScrollText} from 'lucide-react';
+import type {LucideProps} from 'lucide-react';
 import styles from './styles.module.css';
 
 type DocSection = {
   title: string;
-  Icon: ComponentType<IconProps>;
+  Icon: ComponentType<LucideProps>;
   description: ReactNode;
   link: string;
 };
@@ -23,7 +16,7 @@ type DocSection = {
 const DocSections: DocSection[] = [
   {
     title: 'Get started',
-    Icon: RocketIcon,
+    Icon: Rocket,
     description: (
       <>What PoT is, how to install potctl, and three quick starts that end with a running app.</>
     ),
@@ -31,7 +24,7 @@ const DocSections: DocSection[] = [
   },
   {
     title: 'Learn',
-    Icon: LearnIcon,
+    Icon: BookOpen,
     description: (
       <>
         How each part works: the control plane, Edgelet nodes, workloads, networking, messaging
@@ -42,7 +35,7 @@ const DocSections: DocSection[] = [
   },
   {
     title: 'Guides',
-    Icon: GuidesIcon,
+    Icon: ListChecks,
     description: (
       <>One task per page: production deploys, node upgrades, air-gapped installs and day-2 work.</>
     ),
@@ -50,7 +43,7 @@ const DocSections: DocSection[] = [
   },
   {
     title: 'Tutorials',
-    Icon: TutorialsIcon,
+    Icon: GraduationCap,
     description: (
       <>Complete scenarios, built step by step from an empty cluster.</>
     ),
@@ -58,7 +51,7 @@ const DocSections: DocSection[] = [
   },
   {
     title: 'Reference',
-    Icon: ReferenceIcon,
+    Icon: Library,
     description: (
       <>Every YAML kind, potctl command, API route and component setting.</>
     ),
@@ -66,7 +59,7 @@ const DocSections: DocSection[] = [
   },
   {
     title: 'Release notes',
-    Icon: ReleaseNotesIcon,
+    Icon: ScrollText,
     description: (
       <>What changed in each platform train, and how to upgrade between releases.</>
     ),
@@ -74,13 +67,14 @@ const DocSections: DocSection[] = [
   },
 ];
 
-// A section card: dds interactive card (D8). No per-card colours.
+// A section card: dds interactive card (D8). No per-card colours. Section icons are Lucide UI
+// icons at 24 px with the dds 1.5 px stroke (icons/ui); doc sections are not platform concepts.
 function DocSectionCard({title, Icon, description, link}: DocSection): ReactNode {
   return (
     <div className={clsx('col col--4', styles.docSection)}>
       <Link to={link} className={clsx('ds-card ds-card--interactive', styles.docSectionCard)}>
         <span className={styles.docSectionIcon}>
-          <Icon width={24} height={24} />
+          <Icon size={24} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
         </span>
         <Heading as="h3" className="ds-card__title">
           {title}

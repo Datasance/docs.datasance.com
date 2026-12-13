@@ -43,5 +43,5 @@
 .docSectionIcon {
   display: inline-flex;
   margin-bottom: var(--ds-space-2);
-  color: var(--ds-accent-strong);
+  color: var(--ds-text);
 }

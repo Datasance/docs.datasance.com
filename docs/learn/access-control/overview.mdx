@@ -24,6 +24,8 @@ Deploy all three with `potctl deploy -f`. Field tables are on [Role](/reference/
 
 Three other permission systems are separate from this one. NATS subjects are governed by [account rules](/learn/message-bus/account-rules) and [user rules](/learn/message-bus/user-rules). The Edgelet API has its own [API RBAC](/reference/edgelet/edgelet-api-v1-rbac-resources). Kubernetes Roles from the operator install are Kubernetes objects. See [On Kubernetes](/learn/control-plane/kubernetes).
 
+<DdsDiagram id="t7-security-model" />
+
 ## Request path
 
 A human caller sends an OIDC bearer token. The Controller maps the route to a resource and a verb. RoleBindings for that User and Group decide whether the Role allows the pair.
