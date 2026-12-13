@@ -27,7 +27,7 @@ There is no update. If the name exists, deploy fails. Delete the CA and create i
 ## What deploy does
 
 ```bash
-potctl deploy -f ca.yaml -n my-ecn
+potctl deploy -f ca.yaml -n default
 ```
 
 Deploy calls create. The API name comes from `metadata.name`.
@@ -37,7 +37,7 @@ apiVersion: datasance.com/v3
 kind: CertificateAuthority
 metadata:
   name: ecn-root-ca
-  namespace: my-ecn
+  namespace: default
 spec:
   subject: "CN=ECN Root CA,O=Example"
   type: self-signed
@@ -53,9 +53,9 @@ A microservice does not name the CA. A leaf `kind: Certificate` sets `ca.type: d
 ## CLI
 
 ```bash
-potctl get certificates -n my-ecn
-potctl describe certificate ecn-root-ca -n my-ecn
-potctl delete certificate ecn-root-ca -n my-ecn
+potctl get certificates -n default
+potctl describe certificate ecn-root-ca -n default
+potctl delete certificate ecn-root-ca -n default
 ```
 
 There is no separate certificate-authority subcommand. [`potctl describe certificate`](/reference/cli/potctl/potctl_describe_certificate) prints the CA as `kind: CertificateAuthority`, including the private key. [`potctl delete certificate`](/reference/cli/potctl/potctl_delete_certificate) detects a CA and prompts before delete. There is no `attach`.

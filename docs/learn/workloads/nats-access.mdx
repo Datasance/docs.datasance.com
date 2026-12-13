@@ -46,7 +46,7 @@ apiVersion: datasance.com/v3
 kind: NatsAccountRule
 metadata:
   name: orders-account
-  namespace: my-ecn
+  namespace: default
 spec:
   description: Orders application account
   maxConnections: -1
@@ -60,7 +60,7 @@ apiVersion: datasance.com/v3
 kind: NatsUserRule
 metadata:
   name: checkout-user
-  namespace: my-ecn
+  namespace: default
 spec:
   description: Checkout microservice user
   maxPayload: 1m
@@ -76,7 +76,7 @@ apiVersion: datasance.com/v3
 kind: Application
 metadata:
   name: orders
-  namespace: my-ecn
+  namespace: default
 spec:
   name: orders
   natsConfig:
@@ -115,9 +115,9 @@ Details are on the [runtime](/learn/workloads/nats-access-runtime) and [lifecycl
 ## Commands
 
 ```bash
-potctl deploy -f orders-with-nats.yaml -n my-ecn
-potctl get nats-users -n my-ecn
-potctl describe nats-user orders checkout -n my-ecn
+potctl deploy -f orders-with-nats.yaml -n default
+potctl get nats-users -n default
+potctl describe nats-user orders checkout -n default
 ```
 
 A laptop or CI user that is not a container is created with `nats users create`. See [Users that are not containers](/learn/workloads/nats-access-lifecycle#users-that-are-not-microservices). Fetch a creds file with `nats users creds`. Operator and account inspection: `nats operator describe` and `nats accounts ensure`.

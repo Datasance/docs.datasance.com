@@ -23,7 +23,7 @@ A local Edgelet node records the volume and uses the host filesystem directly. T
 ## What deploy does
 
 ```bash
-potctl deploy -f volume.yaml -n my-ecn
+potctl deploy -f volume.yaml -n default
 ```
 
 For each remote Edgelet node, deploy copies `spec.source` to `spec.destination` over SSH, then saves the volume in namespace config. There is no `attach`. Re-deploy updates that local record and copies again.
@@ -33,7 +33,7 @@ apiVersion: datasance.com/v3
 kind: Volume
 metadata:
   name: model-weights
-  namespace: my-ecn
+  namespace: default
 spec:
   name: model-weights
   agents:
@@ -67,9 +67,9 @@ spec:
 ## CLI
 
 ```bash
-potctl get volumes -n my-ecn
-potctl describe volume model-weights -n my-ecn
-potctl delete volume model-weights -n my-ecn
+potctl get volumes -n default
+potctl describe volume model-weights -n default
+potctl delete volume model-weights -n default
 ```
 
 [`potctl describe volume`](/reference/cli/potctl/potctl_describe_volume) reads namespace config. [`potctl delete volume`](/reference/cli/potctl/potctl_delete_volume) removes staged data on the nodes (best effort per node) and drops the config entry. Deleting an Edgelet node removes that node from volume agent lists, or deletes a volume that only named that node.

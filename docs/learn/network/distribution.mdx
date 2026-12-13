@@ -4,8 +4,6 @@ description: Which Edgelet nodes open a local listener for a Service. Bare token
 keywords: [service, tags, distribution, bridge port, edgelet node]
 ---
 
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Distribution tags
 
 An Edgelet node opens a local listener on `bridgePort` only when its tags select the Service. Hub `ready` does not mean every node is listening. Kubernetes annotation tags are a second use of the same list.
@@ -77,5 +75,3 @@ That pass rebuilds `tcpListeners` on the node. Entries whose name ends with `-li
 | Address | The Service name |
 
 The router joins a listener and a connector that share `address`. A microservice on the bridge network dials `router.default.svc.bridge.local` and that `bridgePort`. Traffic for that address goes to the connector on the backend node.
-
-<EditPageAdmonition />

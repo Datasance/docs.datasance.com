@@ -1,13 +1,9 @@
 ---
 title: Securing remote control plane
 description: Remote ControlPlane listener TLS, CLI trust, and the one-time upload of Router and NATS certificate authorities.
-keywords: [tls, remote control plane, spec.tls, router site ca, nats, v3.9]
+keywords: [tls, remote control plane, spec.tls, router site ca, nats]
 slug: /learn/security/control-plane-remote
 ---
-
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import CliName from '@site/src/components/flavor/CliName';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 # Securing a remote control plane
 
@@ -26,7 +22,7 @@ Edgelet listener fields are [spec.tls](/reference/edgelet/control-plane#spectls)
 
 ## CLI trust: `spec.ca`
 
-`spec.ca` is a base64 PEM. <CliName /> stores it under `~/.iofog/v3/trust/<namespace>/`. Commands use it when they call `spec.endpoint` or `controller.publicUrl` over HTTPS.
+`spec.ca` is a base64 PEM. potctl stores it under `~/.iofog/v3/trust/<namespace>/`. Commands use it when they call `spec.endpoint` or `controller.publicUrl` over HTTPS.
 
 `connect --ca` overrides trust for that connect only.
 
@@ -42,14 +38,12 @@ Edgelet listener fields are [spec.tls](/reference/edgelet/control-plane#spectls)
 
 `controllers[].tls` uses the same shape and replaces the global block for that host only. The host uses its own `tls` when set, and the global `spec.tls` otherwise.
 
-<CliName /> writes the effective block to Edgelet `spec.tls.base64`. It does not set `spec.tls.path`. See [spec.tls](/reference/edgelet/control-plane#spectls).
+potctl writes the effective block to Edgelet `spec.tls.base64`. It does not set `spec.tls.path`. See [spec.tls](/reference/edgelet/control-plane#spectls).
 
 Align `controller.publicUrl`, `endpoint`, and the certificate SANs with the hostname or IP that Edgelet nodes and operators use.
 
-<FlavorYaml title="remote-listener-tls.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="remote-listener-tls.yaml"
+apiVersion: datasance.com/v3
 kind: ControlPlane
 metadata:
   name: edge
@@ -70,8 +64,6 @@ spec:
         key: <base64-pem>
 ```
 
-</FlavorYaml>
-
 The `controllers[].tls` block in that example applies only to `ctrl-1`. Omit it when every host should use `spec.tls`.
 
 ## Bring-your-own Router and NATS CAs
@@ -85,10 +77,8 @@ Each block is a site certificate: `tlsCert` and `tlsKey`, both base64 PEM.
 | `natsSiteCA` | `nats-site-ca` | `nats-site-ca` |
 | `natsLocalCA` | `default-nats-local-ca` | `default-nats-local-ca` |
 
-<FlavorYaml title="remote-messaging-cas.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="remote-messaging-cas.yaml"
+apiVersion: datasance.com/v3
 kind: ControlPlane
 metadata:
   name: edge
@@ -107,23 +97,21 @@ spec:
     tlsKey: <base64-pem>
 ```
 
-</FlavorYaml>
-
 A full file is [with-global-cas.yaml](/examples/controlplane/remote/with-global-cas.yaml).
 
 ### Upload runs once
 
-After the Controller API is up, and before serial system Edgelet nodes, <CliName /> uploads any block that is set:
+After the Controller API is up, and before serial system Edgelet nodes, potctl uploads any block that is set:
 
 1. If the Controller has no matching secret, create a TLS secret with `tls.crt`, `tls.key`, and `ca.crt`. CA material comes from `tlsCert`.
 2. If the CA catalog entry is missing, create a `type: direct` CA that points at that secret.
 3. If the secret and the CA already exist, skip that block.
 
-A [Controller add-on](/learn/control-plane/controller-add-on) deploy does not upload these CAs again. Put them on the first `ControlPlane` deploy, or import them with the Controller API later.
+A [Controller add-on](/learn/control-plane/remote-ha#controller-add-on) deploy does not upload these CAs again. Put them on the first `ControlPlane` deploy, or import them with the Controller API later.
 
 These blocks are not copied into the Edgelet ControlPlane manifest. Edgelet rejects legacy inline site and local CA fields.
 
-On Kubernetes the operator creates or reuses Secrets with the same names and imports the CAs. On a remote host you put the CA key material in YAML, and <CliName /> registers it with the Controller API.
+On Kubernetes the operator creates or reuses Secrets with the same names and imports the CAs. On a remote host you put the CA key material in YAML, and potctl registers it with the Controller API.
 
 Server certificates for Router and NATS are still issued from those CAs when the system microservices deploy.
 
@@ -133,7 +121,7 @@ Server certificates for Router and NATS are still issued from those CAs when the
 
 ## Provision
 
-When a system Edgelet node is provisioned, the Controller may return `caCert` in the provision key response. <CliName /> then runs `edgelet config cert` on that host with that value.
+When a system Edgelet node is provisioned, the Controller may return `caCert` in the provision key response. potctl then runs `edgelet config cert` on that host with that value.
 
 Messaging clients use CAs from the Controller catalog, including the site and local CAs you uploaded.
 
@@ -156,5 +144,3 @@ Register `default-router` and `default-nats-hub` on the first host before interi
 | An add-on host cannot use messaging | The interior upstream is in use before the first host Router is ready |
 | TLS works on host 1 and fails on host 2 | `controllers[].tls` on host 2 is missing or wrong |
 | Duplicate CA errors | The blocks were applied again after a partial create. Inspect secrets and CAs with the Controller API |
-
-<EditPageAdmonition />

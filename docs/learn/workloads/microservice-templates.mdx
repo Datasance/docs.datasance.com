@@ -22,7 +22,7 @@ The stored template omits instance identity (`name`, `uuid`, and a nested `templ
 ## What `deploy -f` does
 
 ```bash
-potctl deploy -f ms-template.yaml -n my-ecn
+potctl deploy -f ms-template.yaml -n default
 ```
 
 [`potctl deploy`](/reference/cli/potctl/potctl_deploy) parses `spec` in non-strict mode and creates or updates the template on the Controller. Deploy the same `metadata.name` again to update.
@@ -91,7 +91,7 @@ apiVersion: datasance.com/v3
 kind: MicroserviceTemplate
 metadata:
   name: inference-ms
-  namespace: my-ecn
+  namespace: default
 spec:
   description: Template for inference microservice with fleet model bind
   variables:
@@ -128,9 +128,9 @@ A microservice that points at this template is in [Microservices](/learn/workloa
 ## Commands
 
 ```bash
-potctl get microservice-templates -n my-ecn
-potctl describe microservice-template inference-ms -n my-ecn
-potctl delete microservice-template inference-ms -n my-ecn
+potctl get microservice-templates -n default
+potctl describe microservice-template inference-ms -n default
+potctl delete microservice-template inference-ms -n default
 ```
 
 ## Related

@@ -30,7 +30,7 @@ A private control plane package can also create a registry row during control pl
 ## What deploy does
 
 ```bash
-potctl deploy -f registry.yaml -n my-ecn
+potctl deploy -f registry.yaml -n default
 ```
 
 [`potctl deploy`](/reference/cli/potctl/potctl_deploy) sends JSON to the Controller. There is no `apply`.
@@ -46,7 +46,7 @@ potctl deploy -f registry.yaml -n my-ecn
 apiVersion: datasance.com/v3
 kind: Registry
 metadata:
-  namespace: my-ecn
+  namespace: default
 spec:
   url: https://registry.example.com
   type: oci
@@ -64,9 +64,9 @@ A microservice sets `images.registry` to `remote`, `local`, or a numeric id. A [
 ## CLI
 
 ```bash
-potctl get registries -n my-ecn
-potctl describe registry 3 -n my-ecn
-potctl delete registry 3 -n my-ecn
+potctl get registries -n default
+potctl describe registry 3 -n default
+potctl delete registry 3 -n default
 ```
 
 [`potctl describe registry`](/reference/cli/potctl/potctl_describe_registry) and [`potctl delete registry`](/reference/cli/potctl/potctl_delete_registry) take the numeric id. Describe prints `password`. Treat that file as a secret. There is no `attach` for a registry.

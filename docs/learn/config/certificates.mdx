@@ -21,7 +21,7 @@ There is no update. If the name exists, deploy fails. Delete the certificate and
 ## What deploy does
 
 ```bash
-potctl deploy -f cert.yaml -n my-ecn
+potctl deploy -f cert.yaml -n default
 ```
 
 Deploy sends subject, SAN hosts, expiration, and the issuing `ca` block. A new name creates the leaf.
@@ -31,7 +31,7 @@ apiVersion: datasance.com/v3
 kind: Certificate
 metadata:
   name: api-tls
-  namespace: my-ecn
+  namespace: default
 spec:
   subject: "CN=api.example.com,O=Example"
   hosts: "api.example.com,api.internal"
@@ -50,9 +50,9 @@ A microservice does not name `kind: Certificate`. Describe prints the leaf cert 
 ## CLI
 
 ```bash
-potctl get certificates -n my-ecn
-potctl describe certificate api-tls -n my-ecn
-potctl delete certificate api-tls -n my-ecn
+potctl get certificates -n default
+potctl describe certificate api-tls -n default
+potctl delete certificate api-tls -n default
 ```
 
 [`potctl describe certificate`](/reference/cli/potctl/potctl_describe_certificate) includes the private key in `data`. Keep that file private. [`potctl delete certificate`](/reference/cli/potctl/potctl_delete_certificate) removes a leaf directly. The same command prompts when the name is a CA. There is no `attach`.

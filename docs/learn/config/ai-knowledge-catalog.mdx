@@ -19,7 +19,7 @@ Use `kind: Knowledge` when the Edgelet node should hold a document bundle from a
 ## What deploy does
 
 ```bash
-potctl deploy -f knowledge.yaml -n my-ecn
+potctl deploy -f knowledge.yaml -n default
 ```
 
 Deploy upserts by `metadata.name`. The same name updates the repo, revision, files, format, or registry reference. Omit `spec.uuid`.
@@ -29,7 +29,7 @@ apiVersion: datasance.com/v3
 kind: Knowledge
 metadata:
   name: product-docs
-  namespace: my-ecn
+  namespace: default
 spec:
   repo: org/product-docs
   registry: remote
@@ -56,11 +56,11 @@ A knowledge-only change can use `deploy -f --patch-knowledge`. It can be combine
 ## CLI
 
 ```bash
-potctl get knowledge -n my-ecn
-potctl describe knowledge product-docs -n my-ecn
-potctl attach knowledge product-docs edge-01 -n my-ecn
-potctl detach knowledge product-docs edge-01 -n my-ecn
-potctl delete knowledge product-docs -n my-ecn
+potctl get knowledge -n default
+potctl describe knowledge product-docs -n default
+potctl attach knowledge product-docs edge-01 -n default
+potctl detach knowledge product-docs edge-01 -n default
+potctl delete knowledge product-docs -n default
 ```
 
 [`potctl describe knowledge`](/reference/cli/potctl/potctl_describe_knowledge) includes `status.linkedAgents`. [`potctl attach knowledge`](/reference/cli/potctl/potctl_attach_knowledge) and [`potctl detach knowledge`](/reference/cli/potctl/potctl_detach_knowledge) take the knowledge name and Edgelet node names. On the node, `describe agent` shows `knowledgeStatus`, `activeKnowledge`, and `knowledgeLastUpdate`. `activeKnowledge` is a managed count.

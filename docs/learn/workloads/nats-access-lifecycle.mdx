@@ -99,10 +99,10 @@ The application must have an account (`natsAccess: true`, or ensure the account 
 The user is not a bearer user. Connection types and subjects come from the rule.
 
 ```bash
-potctl nats users create orders laptop --nats-rule checkout-user --expires-in 604800 -n my-ecn
-potctl nats users creds orders laptop -o ./laptop.creds -n my-ecn
-potctl describe nats-user orders laptop -n my-ecn
-potctl nats users delete orders laptop -n my-ecn
+potctl nats users create orders laptop --nats-rule checkout-user --expires-in 604800 -n default
+potctl nats users creds orders laptop -o ./laptop.creds -n default
+potctl describe nats-user orders laptop -n default
+potctl nats users delete orders laptop -n default
 ```
 
 `--expires-in` on potctl is seconds. `604800` is 7 days. `get nats-users` lists microservice-linked users (`microserviceUuid` set) and extra users (`microserviceUuid` null).
@@ -114,9 +114,9 @@ Delete is rejected while the user name is still linked to a microservice with NA
 The default rule is `default-mqtt-user` (bearer, MQTT and STANDARD). The JWT sets bearer authentication without a connect challenge.
 
 ```bash
-potctl nats users create-mqtt-bearer orders sensor-7 --expires-in 2592000 -n my-ecn
-potctl nats users creds orders sensor-7 -o ./sensor-7.creds -n my-ecn
-potctl nats users delete-mqtt-bearer orders sensor-7 -n my-ecn
+potctl nats users create-mqtt-bearer orders sensor-7 --expires-in 2592000 -n default
+potctl nats users creds orders sensor-7 -o ./sensor-7.creds -n default
+potctl nats users delete-mqtt-bearer orders sensor-7 -n default
 ```
 
 Creating the same name again returns the existing user. Keys are not rotated. Delete and create again to rotate.

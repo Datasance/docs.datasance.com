@@ -77,13 +77,13 @@ The Controller may relay logs across HA replicas. If relay is unavailable you ma
 ### Examples
 
 <CliBlock>{`# Follow last 100 lines (default)
-{{CLI_NAME}} logs agent edge-01 -n my-ecn
+{{CLI_NAME}} logs agent edge-01 -n default
 
 # Snapshot only, last 500 lines
-{{CLI_NAME}} logs agent edge-01 -n my-ecn --follow=false --tail=500
+{{CLI_NAME}} logs agent edge-01 -n default --follow=false --tail=500
 
 # Time window (remote)
-{{CLI_NAME}} logs agent edge-01 -n my-ecn --since=2026-01-01T00:00:00Z --until=2026-01-02T00:00:00Z`}</CliBlock>
+{{CLI_NAME}} logs agent edge-01 -n default --since=2026-01-01T00:00:00Z --until=2026-01-02T00:00:00Z`}</CliBlock>
 
 ### Troubleshooting
 
@@ -131,16 +131,16 @@ If debug was already provisioned but stopped, the CLI waits for **RUNNING** agai
 
 Provision without opening a shell first:
 
-<CliBlock>{`{{CLI_NAME}} attach exec agent edge-01 -n my-ecn
-{{CLI_NAME}} attach exec agent edge-01 ghcr.io/org/debug:1.0 -n my-ecn`}</CliBlock>
+<CliBlock>{`{{CLI_NAME}} attach exec agent edge-01 -n default
+{{CLI_NAME}} attach exec agent edge-01 ghcr.io/org/debug:1.0 -n default`}</CliBlock>
 
 Then:
 
-<CliBlock>{`{{CLI_NAME}} exec agent edge-01 -n my-ecn`}</CliBlock>
+<CliBlock>{`{{CLI_NAME}} exec agent edge-01 -n default`}</CliBlock>
 
 Remove the debug workload when finished:
 
-<CliBlock>{`{{CLI_NAME}} detach exec agent edge-01 -n my-ecn`}</CliBlock>
+<CliBlock>{`{{CLI_NAME}} detach exec agent edge-01 -n default`}</CliBlock>
 
 **`detach exec agent`** calls **`DetachExecFromAgent`** on the agent UUID and removes fog debug exec resources.
 
@@ -154,10 +154,10 @@ Remove the debug workload when finished:
 ### Examples
 
 <CliBlock>{`# Auto-provision debug container if needed, then shell
-{{CLI_NAME}} exec agent edge-01 -n my-ecn
+{{CLI_NAME}} exec agent edge-01 -n default
 
 # Custom debug image on first provision
-{{CLI_NAME}} exec agent edge-01 ghcr.io/org/debug:latest -n my-ecn`}</CliBlock>
+{{CLI_NAME}} exec agent edge-01 ghcr.io/org/debug:latest -n default`}</CliBlock>
 
 ### Troubleshooting
 

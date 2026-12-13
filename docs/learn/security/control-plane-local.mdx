@@ -1,17 +1,13 @@
 ---
 title: Securing local control plane
 description: LocalControlPlane CLI trust and listener TLS. Messaging CA blocks are validated and are not uploaded.
-keywords: [tls, local control plane, spec.tls, spec.ca, edgelet, v3.9]
+keywords: [tls, local control plane, spec.tls, spec.ca, edgelet]
 slug: /learn/security/control-plane-local
 ---
 
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import CliName from '@site/src/components/flavor/CliName';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Securing a local control plane
 
-`LocalControlPlane` runs the Controller on the same machine as <CliName />, through Edgelet. This page covers CLI trust and listener TLS. Field tables are [LocalControlPlane fields](/reference/yaml/local-control-plane).
+`LocalControlPlane` runs the Controller on the same machine as potctl, through Edgelet. This page covers CLI trust and listener TLS. Field tables are [LocalControlPlane fields](/reference/yaml/local-control-plane).
 
 ## What local deploy applies
 
@@ -20,13 +16,13 @@ import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 | `spec.ca` | CLI trust for Controller API HTTPS | Stored in the namespace trust directory |
 | `spec.tls` | Controller listener certificate | Written to Edgelet `spec.tls.base64` |
 | `routerSiteCA`, `routerLocalCA`, `natsSiteCA`, `natsLocalCA` | Bring-your-own messaging CAs | Validated. Not uploaded |
-| Edgelet `spec.tls.path` | Host directory for certificate files | Not set. <CliName /> uses the base64 block only |
+| Edgelet `spec.tls.path` | Host directory for certificate files | Not set. potctl uses the base64 block only |
 
-Production bring-your-own messaging CAs use a [remote control plane](/learn/security/control-plane-remote), or a manual Controller API import, until local deploy gains that upload.
+Production bring-your-own messaging CAs use a [remote control plane](/learn/security/control-plane-remote), or import them through the Controller API.
 
 ## CLI trust: `spec.ca`
 
-Same store as Kubernetes and remote. `spec.ca` is a base64 PEM on one line. After deploy it is `ca.pem` under `~/.iofog/v3/trust/<namespace>/`. <CliName /> uses it when it calls the Controller API over HTTPS.
+Same store as Kubernetes and remote. `spec.ca` is a base64 PEM on one line. After deploy it is `ca.pem` under `~/.iofog/v3/trust/<namespace>/`. potctl uses it when it calls the Controller API over HTTPS.
 
 ```bash
 base64 -i controller-ca.pem | tr -d '\n'
@@ -44,14 +40,12 @@ base64 -i controller-ca.pem | tr -d '\n'
 
 If you set `cert` or `key`, set both.
 
-<CliName /> maps this block to Edgelet `spec.tls.base64`. It does not set `spec.tls.path`. Listener fields on the Edgelet manifest: [spec.tls](/reference/edgelet/control-plane#spectls).
+potctl maps this block to Edgelet `spec.tls.base64`. It does not set `spec.tls.path`. Listener fields on the Edgelet manifest: [spec.tls](/reference/edgelet/control-plane#spectls).
 
 Set `spec.controller.publicUrl`, and `spec.controller.consoleUrl` when the console hostname differs, to `https://` URLs that match the certificate SANs.
 
-<FlavorYaml title="local-listener-tls.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="local-listener-tls.yaml"
+apiVersion: datasance.com/v3
 kind: LocalControlPlane
 metadata:
   name: local
@@ -65,8 +59,6 @@ spec:
     publicUrl: https://127.0.0.1:51121
 ```
 
-</FlavorYaml>
-
 ## Messaging CA blocks
 
 Each block has `tlsCert` and `tlsKey`, both base64 PEM.
@@ -78,7 +70,7 @@ Each block has `tlsCert` and `tlsKey`, both base64 PEM.
 | `natsSiteCA` | `nats-site-ca` |
 | `natsLocalCA` | `default-nats-local-ca` |
 
-On a remote deploy, <CliName /> uploads these blocks once. See [Securing a remote control plane](/learn/security/control-plane-remote). On a local deploy the blocks are validated and not uploaded. You can keep them in a file you will deploy remotely later. They do not create Controller secrets or CA catalog entries on the local Controller.
+On a remote deploy, potctl uploads these blocks once. See [Securing a remote control plane](/learn/security/control-plane-remote). On a local deploy the blocks are validated and not uploaded. You can keep them in a file you will deploy remotely later. They do not create Controller secrets or CA catalog entries on the local Controller.
 
 Edgelet rejects legacy inline site and local CA fields in its own manifest. Import messaging CAs with the Controller API after deploy, or use a remote control plane.
 
@@ -105,5 +97,3 @@ After the system Edgelet node is provisioned, a `caCert` in the provision key re
 | The API accepts HTTPS and messaging fails | Messaging CAs are not in the Controller catalog |
 | Validation error on `tls` | `cert` and `key` are not both set, or the base64 is invalid |
 | `routerSiteCA` is in the file and nothing changes | Expected on local deploy. The block is validated and not uploaded |
-
-<EditPageAdmonition />

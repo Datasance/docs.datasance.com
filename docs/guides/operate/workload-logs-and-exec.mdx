@@ -18,8 +18,8 @@ Stream container logs and open interactive shells for user microservices and sys
 
 Node daemon logs and node exec stay on [Node logs and exec](/guides/operate/node-logs-and-exec). This page does not repeat them.
 
-<CliBlock>{`{{CLI_NAME}} logs microservice myapp/api -n my-ecn
-{{CLI_NAME}} exec microservice myapp/api -n my-ecn`}</CliBlock>
+<CliBlock>{`{{CLI_NAME}} logs microservice myapp/api -n default
+{{CLI_NAME}} exec microservice myapp/api -n default`}</CliBlock>
 
 <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_logs`}>logs</Link> and <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_exec`}>exec</Link>.
 
@@ -58,8 +58,8 @@ The command tails stdout and stderr of the workload container on the Edgelet nod
 4. On a remote node, open a WebSocket for user or system microservice logs, with the tail options.
 5. On a local Edgelet node (`kind: LocalAgent`), read Docker or Podman logs for the container `iofog_<microservice-uuid>`. That path dumps the log once. `--tail` and `--follow` are not applied on the local engine path.
 
-<CliBlock>{`{{CLI_NAME}} logs microservice wasm/wasm -n my-ecn
-{{CLI_NAME}} logs microservice system-lima/debug -n my-ecn --follow=false --tail=200`}</CliBlock>
+<CliBlock>{`{{CLI_NAME}} logs microservice wasm/wasm -n default
+{{CLI_NAME}} logs microservice system-lima/debug -n default --follow=false --tail=200`}</CliBlock>
 
 ## `exec microservice`
 
@@ -81,8 +81,8 @@ The CLI forwards stdin to the remote PTY. Ctrl+C, Ctrl+D, `exit`, and `logout` g
 
 Up to 3 concurrent exec sessions are allowed per microservice. A fourth session returns HTTP 409.
 
-<CliBlock>{`{{CLI_NAME}} exec microservice myapp/api -n my-ecn
-{{CLI_NAME}} exec microservice system-edge01/debug -n my-ecn`}</CliBlock>
+<CliBlock>{`{{CLI_NAME}} exec microservice myapp/api -n default
+{{CLI_NAME}} exec microservice system-edge01/debug -n default`}</CliBlock>
 
 Protocol limits are on [Exec sessions](/reference/edgelet/exec-sessions).
 
@@ -103,7 +103,7 @@ Protocol limits are on [Exec sessions](/reference/edgelet/exec-sessions).
 
 After an image or config change on a Controller-managed system workload:
 
-<CliBlock>{`{{CLI_NAME}} rebuild system-microservice system-edge01/debug -n my-ecn`}</CliBlock>
+<CliBlock>{`{{CLI_NAME}} rebuild system-microservice system-edge01/debug -n default`}</CliBlock>
 
 User `kind: Microservice` deploy cannot create system microservices.
 

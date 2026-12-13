@@ -21,7 +21,7 @@ System catalog rows ship with the platform (router, NATS, debugger) and use low 
 ## What deploy does
 
 ```bash
-potctl deploy -f catalog-item.yaml -n my-ecn
+potctl deploy -f catalog-item.yaml -n default
 ```
 
 Deploy looks up `metadata.name`. A missing name creates the item. The same name updates it. `spec.id` is not the upsert key. The Controller assigns the id on create.
@@ -31,7 +31,7 @@ apiVersion: datasance.com/v3
 kind: CatalogItem
 metadata:
   name: reader
-  namespace: my-ecn
+  namespace: default
 spec:
   registry: remote
   amd64: ghcr.io/datasance/reader:1.0.0
@@ -46,8 +46,8 @@ Set `images.catalogId` to the id from `get catalog`. You can also refer to the r
 ## CLI
 
 ```bash
-potctl get catalog -n my-ecn
-potctl delete catalogitem reader -n my-ecn
+potctl get catalog -n default
+potctl delete catalogitem reader -n default
 ```
 
 There is no `describe catalogitem`. [`potctl get`](/reference/cli/potctl/potctl_get) lists ids and tags. [`potctl delete catalogitem`](/reference/cli/potctl/potctl_delete_catalogitem) takes `metadata.name`, resolves it to an id, and deletes. Delete fails for system items and for rows that microservices still reference. There is no `attach`.

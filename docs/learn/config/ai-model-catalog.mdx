@@ -19,7 +19,7 @@ Use `kind: Model` when the artifact lives in a registry and more than one Edgele
 ## What deploy does
 
 ```bash
-potctl deploy -f model.yaml -n my-ecn
+potctl deploy -f model.yaml -n default
 ```
 
 Deploy upserts by `metadata.name`. A missing name creates the row. The same name updates `repo`, `revision`, `files`, `format`, or the registry reference. Omit `spec.uuid`. The Controller decides whether linked nodes need a refresh.
@@ -29,7 +29,7 @@ apiVersion: datasance.com/v3
 kind: Model
 metadata:
   name: defect-weights
-  namespace: my-ecn
+  namespace: default
 spec:
   repo: org/defect-weights
   registry: remote
@@ -56,11 +56,11 @@ A model-only change on an existing microservice can use `deploy -f --patch-model
 ## CLI
 
 ```bash
-potctl get models -n my-ecn
-potctl describe model defect-weights -n my-ecn
-potctl attach model defect-weights edge-01 -n my-ecn
-potctl detach model defect-weights edge-01 -n my-ecn
-potctl delete model defect-weights -n my-ecn
+potctl get models -n default
+potctl describe model defect-weights -n default
+potctl attach model defect-weights edge-01 -n default
+potctl detach model defect-weights edge-01 -n default
+potctl delete model defect-weights -n default
 ```
 
 [`potctl describe model`](/reference/cli/potctl/potctl_describe_model) includes `status.linkedAgents`. [`potctl attach model`](/reference/cli/potctl/potctl_attach_model) and [`potctl detach model`](/reference/cli/potctl/potctl_detach_model) take the model name and one or more Edgelet node names. Confirm `modelStatus` and `activeModels` with `describe agent`. Delete can fail while a microservice or a link still uses the model.
