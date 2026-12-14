@@ -315,6 +315,116 @@
       "sha256": "b52babded19c2c4d644a4091417a4898b6305f3f525625cbc23d499b5b50215a"
     },
     {
+      "from": "icons/platform/light/16/microservice.svg",
+      "to": "static/dds/icons/platform/light/16/microservice.svg",
+      "sha256": "a5726d6f96240f76734cc3094538ebcbd59cfeba68786d9011b5d72886b3a320"
+    },
+    {
+      "from": "icons/platform/dark/16/microservice.svg",
+      "to": "static/dds/icons/platform/dark/16/microservice.svg",
+      "sha256": "b3a430443b8154e4568277b17f93d3f87665092d52c346916aea44ac58cb7a60"
+    },
+    {
+      "from": "icons/platform/light/16/model-catalog.svg",
+      "to": "static/dds/icons/platform/light/16/model-catalog.svg",
+      "sha256": "60ea620cf498410c967a9939a53c0ddcf58665a088062b0066cd8af5a735a2e0"
+    },
+    {
+      "from": "icons/platform/dark/16/model-catalog.svg",
+      "to": "static/dds/icons/platform/dark/16/model-catalog.svg",
+      "sha256": "42be9aaa74415a7182180c6cb6411f353f56c6476c1f6b609270c5184a81bf33"
+    },
+    {
+      "from": "icons/platform/light/16/knowledge-catalog.svg",
+      "to": "static/dds/icons/platform/light/16/knowledge-catalog.svg",
+      "sha256": "0edb0cad9a8bd8da20d560be4f072cfb7619b4e5749c357f80ce56ec81ceb36a"
+    },
+    {
+      "from": "icons/platform/dark/16/knowledge-catalog.svg",
+      "to": "static/dds/icons/platform/dark/16/knowledge-catalog.svg",
+      "sha256": "7853289f21a3204f4b54003273336eb0ce7cd5e9c83f6fa38a9cee7791dc7276"
+    },
+    {
+      "from": "icons/platform/light/16/secret.svg",
+      "to": "static/dds/icons/platform/light/16/secret.svg",
+      "sha256": "33c5aec9eadef9bf4d88e32efd511417cbda6561ce3f1379e6f3cd3658bac9b5"
+    },
+    {
+      "from": "icons/platform/dark/16/secret.svg",
+      "to": "static/dds/icons/platform/dark/16/secret.svg",
+      "sha256": "2ffbe2fea5d13fcb384aa1b99c4c44b40ce784c656ce8d678c073b75b5262c65"
+    },
+    {
+      "from": "icons/platform/light/16/registry.svg",
+      "to": "static/dds/icons/platform/light/16/registry.svg",
+      "sha256": "d6a25cd43056154e4d86640ee932b0941c151dc65804e53b09200ed8443ee6a0"
+    },
+    {
+      "from": "icons/platform/dark/16/registry.svg",
+      "to": "static/dds/icons/platform/dark/16/registry.svg",
+      "sha256": "78acfa8c6e777001b45a9c9da496d47f9c7193d9ae275d819d62eb85ebe0f619"
+    },
+    {
+      "from": "icons/platform/light/16/volume.svg",
+      "to": "static/dds/icons/platform/light/16/volume.svg",
+      "sha256": "24aecf85e09bdf3e71041e5114a97ee9718605c6dcf802320b6496ae87fb7c41"
+    },
+    {
+      "from": "icons/platform/dark/16/volume.svg",
+      "to": "static/dds/icons/platform/dark/16/volume.svg",
+      "sha256": "3f9b93f1cd7321fa63f76eb7c9f015a756c3741d8f810d9681c013f66b47d5a3"
+    },
+    {
+      "from": "icons/platform/light/16/model.svg",
+      "to": "static/dds/icons/platform/light/16/model.svg",
+      "sha256": "f76e7a74964df235f3cd268e7f5356409457570e90b4a00488faeea9d2eebff1"
+    },
+    {
+      "from": "icons/platform/dark/16/model.svg",
+      "to": "static/dds/icons/platform/dark/16/model.svg",
+      "sha256": "715cdf289761f1406113a6ea842b39176583922b904d2292c50413cb4cee547b"
+    },
+    {
+      "from": "icons/platform/light/16/knowledge.svg",
+      "to": "static/dds/icons/platform/light/16/knowledge.svg",
+      "sha256": "f1eda4e2e3bf84b03a33d60ab759803525c961b93c2b63e434591d63ca2c9b27"
+    },
+    {
+      "from": "icons/platform/dark/16/knowledge.svg",
+      "to": "static/dds/icons/platform/dark/16/knowledge.svg",
+      "sha256": "9c4d6e58106b53fa49ae31ebcbb067ce86a76644893e0eb2ac2b83987317250e"
+    },
+    {
+      "from": "icons/platform/light/16/user.svg",
+      "to": "static/dds/icons/platform/light/16/user.svg",
+      "sha256": "f451ca003bea00581c54b1c24d6bf9ccd01677ac302941c23fcfc5ad03570bf7"
+    },
+    {
+      "from": "icons/platform/dark/16/user.svg",
+      "to": "static/dds/icons/platform/dark/16/user.svg",
+      "sha256": "892153d497e0af6d5962a3e6bd0637c8d812f1b72a8ed7303e617c97b1dca33b"
+    },
+    {
+      "from": "icons/platform/light/16/system-node.svg",
+      "to": "static/dds/icons/platform/light/16/system-node.svg",
+      "sha256": "c63143e0425eedb360dd253d373712530af338a62fb2d907f160616192060d6f"
+    },
+    {
+      "from": "icons/platform/dark/16/system-node.svg",
+      "to": "static/dds/icons/platform/dark/16/system-node.svg",
+      "sha256": "d649b94162cf059b9b3e8123268d9d9dc17f7d36d686c4d0b3a0efec7f50cffd"
+    },
+    {
+      "from": "icons/platform/light/16/kubernetes-cluster.svg",
+      "to": "static/dds/icons/platform/light/16/kubernetes-cluster.svg",
+      "sha256": "10e857f2b866c2331f43672bddb92075b91cb8c3008a14d67cfb0f07286e0fee"
+    },
+    {
+      "from": "icons/platform/dark/16/kubernetes-cluster.svg",
+      "to": "static/dds/icons/platform/dark/16/kubernetes-cluster.svg",
+      "sha256": "5038e378b43b7dfb4807f649fea5c379732d0ad3d4912b106d615b380b909357"
+    },
+    {
       "from": "icons/ui/LICENSE",
       "to": "static/dds/icons/ui/LICENSE",
       "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
