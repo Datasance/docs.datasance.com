@@ -23,7 +23,18 @@ export type PlatformIconName =
   | 'service'
   | 'role'
   | 'certificate'
-  | 'system-microservice';
+  | 'system-microservice'
+  | 'microservice'
+  | 'model-catalog'
+  | 'knowledge-catalog'
+  | 'model'
+  | 'knowledge'
+  | 'secret'
+  | 'registry'
+  | 'volume'
+  | 'user'
+  | 'system-node'
+  | 'kubernetes-cluster';
 
 export default function PlatformIcon({name}: {name: PlatformIconName}): React.JSX.Element {
   const light = useBaseUrl(`/dds/icons/platform/light/16/${name}.svg`);
