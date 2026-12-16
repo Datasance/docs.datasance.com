@@ -38,3 +38,6 @@ zz_materials
 /docs/reference/operator/
 /docs/reference/go-sdk/
 /docs/reference/edgeops-console/
+
+# Component SBOM copies (scripts/sbom/collect-sboms.js)
+/static/sbom/

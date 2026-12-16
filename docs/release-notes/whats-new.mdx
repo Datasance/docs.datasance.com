@@ -60,7 +60,7 @@ v3.9.6 clears the vulnerabilities published since v3.9.5. It adds no new feature
 - EdgeOps Console updates React Router, and `npm audit` reports no vulnerabilities in any of its dependencies.
 - The NATS image embeds upstream [NATS Server 2.15.4](https://github.com/nats-io/nats-server/releases/tag/v2.15.4).
 
-Each component repository now has `SBOM.md`, `LICENSE-3RD-PARTY.md`, `sbom.cdx.json` (CycloneDX 1.6) and `sbom.spdx.json` (SPDX 2.3) at its root. CI fails when they fall behind a dependency change. Each changelog lists the advisories it fixes.
+Each component repository now has `SBOM.md`, `LICENSE-3RD-PARTY.md`, `sbom.cdx.json` (CycloneDX 1.6) and `sbom.spdx.json` (SPDX 2.3) at its root. CI fails when they fall behind a dependency change. Download them from [Software bill of materials](/release-notes/sbom). Each changelog lists the advisories it fixes.
 
 New minimums: modules that import the Go SDK need Go 1.27.5 or later. The potctl and Edgelet binaries for macOS need macOS 13 or later.
 
