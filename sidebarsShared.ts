@@ -253,6 +253,7 @@ export function buildReleaseNotesSidebarV39(): SidebarItem[] {
     {type: 'doc', id: 'release-notes/index', label: 'Overview'},
     {type: 'doc', label: "What's new", id: 'release-notes/whats-new'},
     {type: 'doc', label: 'Support matrix', id: 'release-notes/support-matrix'},
+    {type: 'doc', label: 'Software bill of materials', id: 'release-notes/sbom'},
     {type: 'doc', label: 'Upgrading to v3.9', id: 'release-notes/upgrading-to-v3-9'},
     {type: 'doc', label: 'Migrating to v3.8.0', id: 'release-notes/migrating-to-v3-8'},
   ];

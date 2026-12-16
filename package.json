@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "docusaurus": "docusaurus",
-    "start": "npm run import:components && docusaurus start",
-    "build": "npm run clear && npm run import:components && docusaurus build && node scripts/apply-url-migration-redirects.js && node scripts/write-static-redirects.js && node scripts/seo/postbuild-seo.js",
+    "start": "npm run import:components && npm run collect:sbom && docusaurus start",
+    "build": "npm run clear && npm run import:components && npm run collect:sbom && docusaurus build && node scripts/apply-url-migration-redirects.js && node scripts/write-static-redirects.js && node scripts/seo/postbuild-seo.js",
     "postbuild:seo": "node scripts/seo/postbuild-seo.js",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
@@ -22,6 +22,7 @@
     "test:skills": "node --test .claude/skills/datasance-docs/scripts/docs-lint.test.mjs",
     "sync:skills": "node scripts/skills/sync-docs-skills.js",
     "import:components": "node scripts/components/import-components.js",
+    "collect:sbom": "node scripts/sbom/collect-sboms.js",
     "dds:sync": "node scripts/dds/sync-dds.mjs",
     "check:dds": "node scripts/dds/sync-dds.mjs --check"
   },

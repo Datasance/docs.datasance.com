@@ -20,7 +20,7 @@ If the code on `develop` differs from the latest tag, document the tag and menti
 ## How to write it
 
 - Never "coming soon", "planned", "on the roadmap", "will support", "in a future release" or "currently not supported, but". If something doesn't exist, leave it out, or state the limit as a plain fact that the code confirms, in the present tense.
-- Early products carry their version: "the ONNX inference server (v0.1.0)".
+- Early products carry their version: "the ONNX inference server (v0.1.1)".
 - "Added in" notes are fine for behaviour that changed within a minor line: "Added in Edgelet 1.1.0."
 - Deprecated behaviour names its replacement and, if known, the release that removes it.
 - No time words: "new", "now", "currently", "recently", "latest" in prose. They age the day the page ships.

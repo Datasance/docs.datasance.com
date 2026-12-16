@@ -1,26 +1,31 @@
 ---
 title: What's new
-description: Platform train v3.9.5 and v3.9.4. Multi-level NATS leaves, named Router bridges, image pull status, Edgelet v1.1.4, NATS 2.15.3 and EdgeOps Console v1.1.4.
-keywords: [pot v3.9, release notes, whats new, v3.9.5, v3.9.4, imagePullStatus, edgelet 1.1.4, nats 2.15.3, edgeops console 1.1.4, leaf upstreams]
+description: Platform train v3.9.6, v3.9.5 and v3.9.4. Security fixes and SBOMs, EdgeOps Console v1.2.0, multi-level NATS leaves and image pull status.
+keywords: [pot v3.9, release notes, whats new, v3.9.6, v3.9.5, v3.9.4, sbom, edgelet 1.1.5, nats 2.15.4, edgeops console 1.2.0, imagePullStatus, leaf upstreams]
 ---
 
 # What's new
 
-:::info[Upgrade from v3.9.0 to v3.9.4, or from v3.8.0]
+:::info[Upgrade from any v3.9 release, or from v3.8.0]
 
-**v3.9.5** stays on the same Controller database. From **v3.9.3**, the Controller adds the microservice image pull status column at startup. No control plane YAML key was removed.
+**v3.9.6** stays on the same Controller database. From **v3.9.3**, the Controller adds the microservice image pull status column at startup. No control plane YAML key was removed.
 
-From any v3.9 release, bump the image tags and upgrade Edgelet nodes to **v1.1.4**. From **v3.8.0**, use the same tags and move straight to **v3.9.5**. You also pick up the v3.9 catalogs and registry fields.
+From any v3.9 release, bump the image tags and upgrade Edgelet nodes to **v1.1.5**. From **v3.8.0**, use the same tags and move straight to **v3.9.6**. You also pick up the v3.9 catalogs and registry fields.
 
 See [Upgrading to v3.9](/release-notes/upgrading-to-v3-9). **v3.7.x and older** still move to **v3.8.0** first: [Migrating to v3.8.0](/release-notes/migrating-to-v3-8).
 
 :::
 
-**v3.9.5** lets a NATS leaf attach to other leaves, so an Edgelet node can forward messages for other nodes. A service can also use a named Router as its bridge. **v3.9.4** reports a failed image pull without stopping the running workload. Both trains move to **Edgelet v1.1.4**.
+**v3.9.6** is a security release. Every component moves to Go 1.27.5 or to patched npm packages, and every component repository now carries a software bill of materials (SBOM). EdgeOps Console **v1.2.0** moves to the Datasance design system. Edgelet **v1.1.5** fixes the Controller CA on Windows, and the Controller now provisions `riscv64` and `arm` nodes.
 
-The Controller, potctl and the operator are release candidates for 3.9.5 today: Controller <ComponentVersion name="controller" />, potctl <ComponentVersion name="potctl" /> and operator <ComponentVersion name="operator" />. The Router, NATS, Edgelet, EdgeOps Console and Go SDK have their final tags. The [support matrix](/release-notes/support-matrix) lists the exact tags.
+**v3.9.5** lets a NATS leaf attach to other leaves, so an Edgelet node can forward messages for other nodes. A service can also use a named Router as its bridge. **v3.9.4** reports a failed image pull without stopping the running workload.
 
-- [**Platform train v3.9.5**](#platform-train-v395) lists the versions.
+Every component has a final tag for this train. The [support matrix](/release-notes/support-matrix) lists them.
+
+- [**Platform train v3.9.6**](#platform-train-v396) lists the versions.
+- [**Security fixes and SBOMs**](#security-fixes-and-sboms) in every component.
+- [**EdgeOps Console v1.2.0**](#edgeops-console-v120) on the Datasance design system.
+- [**Edgelet v1.1.5**](#edgelet-v115) fixes the Controller CA on Windows.
 - [**NATS leaf upstreams**](#nats-leaf-upstreams) let a leaf attach to other leaves, as a tree.
 - [**Named Router bridges**](#named-router-bridges) for `microservice` and `agent` services.
 - [**Image pull status**](#image-pull-status) shows a failed pull while the workload keeps running.
@@ -28,7 +33,7 @@ The Controller, potctl and the operator are release candidates for 3.9.5 today: 
 - [**v3.9.3**](#whats-new-in-v393) added supplemental groups and interactive exec.
 - [**v3.9 features**](#v39-features) (Model and Knowledge catalogs, registry `type`, container fields) still apply when you come from v3.8.0.
 
-## Platform train v3.9.5
+## Platform train v3.9.6
 
 | Component | Version |
 | --------- | ------- |
@@ -37,12 +42,63 @@ The Controller, potctl and the operator are release candidates for 3.9.5 today: 
 | potctl | <ComponentVersion name="potctl" /> |
 | Operator | <ComponentVersion name="operator" /> (Helm chart <ChartVersion />) |
 | Router | <ComponentVersion name="router" /> (Skupper Router **3.5.4** inside) |
-| NATS | <ComponentVersion name="nats" /> (upstream NATS Server **2.15.3**) |
+| NATS | <ComponentVersion name="nats" /> (upstream NATS Server **2.15.4**) |
 | Edgelet | <EdgeletVersion /> |
 | EdgeOps Console | <ComponentVersion name="console" /> (embedded in the Controller image) |
 | Go SDK | <ComponentVersion name="goSdk" /> |
 
 Steps: [Upgrading to v3.9](/release-notes/upgrading-to-v3-9).
+
+## What's new in v3.9.6
+
+### Security fixes and SBOMs
+
+v3.9.6 clears the vulnerabilities published since v3.9.5. It adds no new features.
+
+- The Go components (Edgelet, potctl, Router, NATS, operator, Go SDK and the ONNX inference server) build with **Go 1.27.5** and move `golang.org/x/net` to **v0.64.0**.
+- The Controller updates `ws`, `node-forge`, `tar`, `protobufjs`, `cross-spawn` and `semver`. Its image now installs the exact versions in `package-lock.json`.
+- EdgeOps Console updates React Router, and `npm audit` reports no vulnerabilities in any of its dependencies.
+- The NATS image embeds upstream [NATS Server 2.15.4](https://github.com/nats-io/nats-server/releases/tag/v2.15.4).
+
+Each component repository now has `SBOM.md`, `LICENSE-3RD-PARTY.md`, `sbom.cdx.json` (CycloneDX 1.6) and `sbom.spdx.json` (SPDX 2.3) at its root. CI fails when they fall behind a dependency change. Download them from [Software bill of materials](/release-notes/sbom). Each changelog lists the advisories it fixes.
+
+New minimums: modules that import the Go SDK need Go 1.27.5 or later. The potctl and Edgelet binaries for macOS need macOS 13 or later.
+
+### Controller v3.9.6
+
+- `POST /api/v3/agent/provision` accepts architecture types 3 (`riscv64`) and 4 (`arm`). Before, those Edgelet nodes failed to provision with a validation error.
+- The `config.yaml` comments now say which `server.webSocket` keys have no effect. Behavior is unchanged.
+- The embedded EdgeOps Console is **v1.2.0**.
+
+### EdgeOps Console v1.2.0
+
+The console moves to dds, the Datasance design system. It opens in a dark theme with the Geist font. Sign-in, consent, two-factor and password pages share one layout. Notifications, dialogs, tables, charts, the YAML editor and the terminal use the new colors. **Logout** is now **Sign out**.
+
+- The console loads no fonts or scripts from third-party sites, so it works on air-gapped sites. Map tiles still come from OpenStreetMap, and the map says so when they can't load.
+- Below 768 px wide, a top bar with a menu button replaces the icon strip.
+- The sidebar shows the console's own version.
+- The API reference loads only when you open it, which halves the first download.
+
+See [EdgeOps Console](/get-started/edgeops-console).
+
+### Edgelet v1.1.5
+
+- **Controller CA on Windows.** A `controllerCert` set to a Windows path is read as a file. When `config.yaml` doesn't set it, the default on Windows is `%ProgramData%\Edgelet\config\cert.crt`.
+- **Model and Knowledge pulls** hash content while it downloads and unpack layers faster.
+- **Docker minimum.** With `containerEngine: docker`, Edgelet needs Docker 27.3 or later.
+- The Linux release binaries ship their SBOM files again.
+
+Upgrade nodes with the same steps as in [Edgelet v1.1.4](#edgelet-v114), using v<EdgeletVersion />.
+
+### NATS, Router and operator
+
+- **NATS 2.15.4.** On Kubernetes, a ConfigMap update of the server config now reloads the server. Before, the running server kept the old config.
+- **Router 3.9.6** still embeds Skupper Router **3.5.4**. Edgelet labels the Router container `edgelet.iofog.org/role=router` and `edgelet.iofog.org/system=true`.
+- **Operator and Helm chart 3.9.6** default to Controller and Router 3.9.6 and NATS 2.15.4. The values file is unchanged.
+
+### ONNX inference server v0.1.1
+
+The engine and the dashboard rebuild with Go 1.27.5 and patched modules. The dashboard has a new light and dark theme, with a **Light**, **Dark** and **Auto** choice in the side navigation. It still loads no scripts. See [ONNX inference server](/reference/ai-inference-onnx/).
 
 ## What's new in v3.9.5
 

@@ -1,0 +1,37 @@
+---
+title: Software bill of materials
+description: Download the SBOM of every PoT component in the current platform train, in CycloneDX and SPDX, with the third-party licenses.
+keywords: [sbom, software bill of materials, cyclonedx, spdx, licenses, third-party, supply chain, vulnerability scanning]
+slug: /release-notes/sbom
+---
+
+import SbomTable from '@site/src/components/sbom';
+
+# Software bill of materials
+
+Every PoT component publishes a software bill of materials (SBOM). It lists the third-party code the component is built from, with versions and licenses. Feed the CycloneDX or SPDX file to your vulnerability scanner or license review.
+
+The files below belong to platform train <PlatformTrain />, the versions in the [support matrix](/release-notes/support-matrix). Each component's repository has the same files at its release tag.
+
+<SbomTable />
+
+## What each file holds
+
+| File | Format | Use it for |
+| --- | --- | --- |
+| CycloneDX | `sbom.cdx.json`, CycloneDX 1.6 | Vulnerability scanners and SBOM tools |
+| SPDX | `sbom.spdx.json`, SPDX 2.3 | License compliance tools |
+| Summary | `SBOM.md` | Reading: every dependency, its version, license and scope |
+| Licenses | `LICENSE-3RD-PARTY.md` | The license text of every third-party dependency |
+
+## What an SBOM covers
+
+Each SBOM describes the component's source tree. That means the Go modules or npm packages it compiles, and the components it embeds. `SBOM.md` marks each dependency as required (it ships), optional (tests and build tools only) or excluded. The JSON files list the required and optional dependencies that have a version.
+
+An SBOM here doesn't describe a container image's base image or its operating system packages.
+
+The Edgelet and ONNX inference server releases also attach a CycloneDX file and an SPDX file to each published binary or runtime archive. Those add file hashes. Find them on each release page, linked from the version in the table.
+
+## How the files stay current
+
+Each repository generates its SBOM with `make sbom`. CI runs `make sbom-check` and fails when the files are out of date after a dependency change. This page takes the files from the release tags that the docs are built from, so it changes with each platform train.
