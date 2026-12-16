@@ -1,7 +1,7 @@
 ---
 title: Upgrading to v3.9
-description: Upgrade in place to platform train v3.9.5 from any earlier v3.9 release or from v3.8.0, on the same Controller database.
-keywords: [upgrade, v3.9.5, v3.9.4, v3.9.3, v3.9.0, v3.8, edgelet, imagePullStatus, nats, in-place]
+description: Upgrade in place to platform train v3.9.6 from any earlier v3.9 release or from v3.8.0, on the same Controller database.
+keywords: [upgrade, v3.9.6, v3.9.5, v3.9.4, v3.9.3, v3.9.0, v3.8, edgelet, imagePullStatus, nats, in-place]
 slug: /release-notes/upgrading-to-v3-9
 ---
 
@@ -9,7 +9,7 @@ slug: /release-notes/upgrading-to-v3-9
 
 Platform train **<PlatformTrain />** supports an **in-place upgrade** from every earlier v3.9 release and from **v3.8.0**. You keep the same Controller database. At startup the Controller adds the columns it needs on sqlite, mysql and postgres: microservice image pull status (v3.9.4) and supplemental groups (v3.9.3).
 
-From **v3.9.4** or **v3.9.3** this release is a tag bump. No control plane YAML key was removed. Read [NATS leaf upstreams](/release-notes/whats-new#nats-leaf-upstreams) first if you leave `upstreamNatsServers` out on leaves: a new leaf now attaches to the hub only, not to the hub and every server.
+From **v3.9.5** this release is a tag bump with security fixes and no behavior change. From **v3.9.4** or **v3.9.3** it is also a tag bump. No control plane YAML key was removed. Read [NATS leaf upstreams](/release-notes/whats-new#nats-leaf-upstreams) first if you leave `upstreamNatsServers` out on leaves: a new leaf now attaches to the hub only, not to the hub and every server.
 
 From **v3.9.2**, **v3.9.1** or **v3.9.0** you use the same tags. If the external issuer uses a private CA, set **`auth.issuerCa`** before you roll the operator. A public CA needs no new field. On Kubernetes, rewrite a Helm values file from chart **3.9.1** to the flat keys before `helm upgrade`. Chart **3.9.2** values and later stay valid. See [Kubernetes with Helm](/guides/deploy/kubernetes-helm).
 
@@ -44,7 +44,7 @@ Default pins are on [Control plane](/learn/control-plane#default-image-pins-v390
 | EdgeOps Console | <ComponentVersion name="console" />, embedded in the Controller image |
 | Go SDK | <ComponentVersion name="goSdk" /> |
 
-A component that has only a release candidate for this train shows its rc tag. The [support matrix](/release-notes/support-matrix) is the source for these versions.
+The [support matrix](/release-notes/support-matrix) is the source for these versions.
 
 Container image tags omit the `v` prefix. The CLI binary and the Edgelet binary keep the `v`.
 
@@ -52,7 +52,7 @@ Container image tags omit the `v` prefix. The CLI binary and the Edgelet binary 
 
 | You are on | Action |
 | ---------- | ------ |
-| **v3.9.3** or **v3.9.4** | Tag bump below. Skip the v3.8 workload review. |
+| **v3.9.3**, **v3.9.4** or **v3.9.5** | Tag bump below. Skip the v3.8 workload review. |
 | **v3.9.2** | Same tag bump. Skip the v3.8 workload review. |
 | **v3.9.1** or **v3.9.0** | Same tag bump. Set `auth.issuerCa` only when the issuer uses a private CA. Rewrite Helm values if they still use chart 3.9.1. |
 | **v3.8.0** | Same tag bump, then the [v3.8 review](#if-you-are-on-v380). |
@@ -113,7 +113,8 @@ Redeploy the previous control plane tags and Edgelet pin, then downgrade fleet n
 
 | You came from | Prior Edgelet |
 | --- | --- |
-| v3.9.4 | v1.1.4, so nodes stay as they are |
+| v3.9.5 | v1.1.4 |
+| v3.9.4 | v1.1.4 |
 | v3.9.3 | v1.1.3 |
 | v3.9.2 | v1.1.2 |
 | v3.9.1 | v1.1.1 |

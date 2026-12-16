@@ -15,7 +15,7 @@ Snapshot of the documentation-relevant names from Datasance company-knowledge (`
 | node API | Agent API (in prose) | The Controller's API for nodes, routes under `/api/v3/agent`. Write the route as code. |
 | AI Model Catalog, AI Knowledge Catalog | Edge AI catalogs | Core platform functions of the Controller and Edgelet. |
 | Datasance Edge AI | | A product area: inference servers and Edge AI solutions. Not the catalogs. |
-| ONNX inference server (`ai-inference-onnx`) | | Released, v0.1.0. Say the version when you describe it. |
+| ONNX inference server (`ai-inference-onnx`) | | Released, v0.1.1. Say the version when you describe it. |
 | Eclipse ioFog | ioFog alone in formal text | The upstream project. In full at least at first mention on a page. |
 | enterprise open source | open-core, open core, "fully open source" | The business model, if a page ever needs it. Docs rarely do. |
 | NATS | NATs, Nats | |
