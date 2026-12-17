@@ -45,7 +45,7 @@
     "@docusaurus/tsconfig": "3.10.2",
     "@docusaurus/types": "3.10.2",
     "gray-matter": "^4.0.3",
-    "typescript": "~5.5.2"
+    "typescript": "~7.0.2"
   },
   "overrides": {
     "serialize-javascript": "^7.1.5",
