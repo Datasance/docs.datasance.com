@@ -1,18 +1,18 @@
 {
   "$comment": "Written by scripts/dds/sync-dds.mjs; do not edit. npm run check:dds compares every file with its sha256.",
   "repository": "Datasance/dds",
-  "commit": "9632d5bb9c6e962f4b6144ec8a1b32a16fa2fbfe",
-  "committed": "2026-12-14T00:34:08+03:00",
+  "commit": "662f3cdfd1237f8e96e7ace35690bf3adeed159a",
+  "committed": "2026-12-16T00:57:02+03:00",
   "files": [
     {
       "from": "tokens/tokens.css",
       "to": "src/dds/tokens.css",
-      "sha256": "109d04639f0392ffba77be15bed03140fcc827f7dd5693dfe459033d402a362f"
+      "sha256": "c2490dd4a1fcfc441656754cde8462bfd7439975d994cd8e17941d698a774629"
     },
     {
       "from": "components/dds.css",
       "to": "src/dds/dds.css",
-      "sha256": "4b9ba89f7a7610a219f54430bed0f4681b7ece643c2a3bfbce0d11def529ddcd"
+      "sha256": "9f5eb542e7963bc72815a61998bed989610eae7b6b57c20cba7e4f9df8b38b92"
     },
     {
       "from": "diagrams/archify/fonts/Geist-Variable.woff2",
