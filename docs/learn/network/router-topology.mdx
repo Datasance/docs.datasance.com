@@ -4,8 +4,6 @@ description: How an Edgelet node joins the router fabric, and where default-rout
 keywords: [router, router mode, default router, interior, edge, upstream]
 ---
 
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Router topology
 
 This page is how the fabric is declared: the router role, the upstream list, and where `default-router` comes from.
@@ -53,5 +51,3 @@ The operator creates the Router deployment and registers `default-router`. Later
 ### Remote
 
 Edgelet on the system Edgelet node runs the controller microservice. The Controller provisions `router` and `nats` on that node. The router is `default-router` when no default router exists yet. See [Remote](/learn/control-plane/remote) and [NATS fabric](/learn/edgelet-nodes/nats-fabric).
-
-<EditPageAdmonition />

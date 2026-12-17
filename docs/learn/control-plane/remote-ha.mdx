@@ -1,176 +1,98 @@
 ---
-title: Multi-controller HA
-description: How a remote ControlPlane runs on more than one host. Shared database, parallel Edgelet rollout, and serial system Edgelet nodes.
-keywords: [high availability, remote control plane, database, system edgelet, v3.9]
+title: Several controllers
+description: Run a ControlPlane on several hosts. The shared database, the order hosts come up in, failures, and adding a controller later.
+keywords: [high availability, several controllers, remote control plane, database, controller add-on, kind controller]
 slug: /learn/control-plane/remote-ha
 ---
 
-import Link from '@docusaurus/Link';
-import CliBlock from '@site/src/components/CliBlock';
-import CliName from '@site/src/components/flavor/CliName';
-import { CLI_DOCS_DIR, CLI_NAME } from '@site/src/config/distribution';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
+# Several controllers
 
-# Multi-controller HA
+A `ControlPlane` can run on more than one host, so the Controller API stays available when one host goes down. Each host in `spec.controllers` runs its own Edgelet and its own Controller, and all the Controllers share one external database.
 
-This page is how <CliName /> deploys `kind: ControlPlane` across multiple hosts: shared configuration, the database rule, parallel Edgelet rollout, global certificate upload, and system Edgelet nodes in list order.
-
-The deploy command and single-host example are on [Remote](/learn/control-plane/remote). Adding one host later is the [Controller add-on](/learn/control-plane/controller-add-on).
+This page covers the host-based kind. On Kubernetes you get the same result with `replicas.controller` greater than 1: see [Control plane on Kubernetes](/learn/control-plane/kubernetes).
 
 ## What each host runs
 
-Each `spec.controllers[]` entry is a physical or virtual machine that runs:
+<DdsDiagram id="t2b-remote-control-plane" />
 
-1. Edgelet.
-2. A Controller container from the translated Edgelet `ControlPlane` manifest. Every host gets the same global auth, database, and image spec.
-3. A system Edgelet node (`isSystem: true`). That node deploys Router and, when enabled, NATS as system microservices from `spec.systemMicroservices`.
+A load balancer in front of the hosts carries the Controller API. Every host runs Edgelet, a Controller with the same settings, and a system node with a Router and, when NATS is on, a NATS server. The first host in the list runs the default Router and the NATS hub. The other hosts connect their Router and NATS server to them.
 
-This is a multi-node Edgelet layout: one Controller process per host. It is not the Kubernetes model of one custom resource and several pod replicas. When you run more than one controller host, those processes share an external database.
+Plan the order. The first host stays the default Router and NATS hub for the life of the cluster. Adding hosts later doesn't change that.
 
-```mermaid
-flowchart TB
-  subgraph host0 [controllers 0 first host]
-    C0[Controller container]
-    R0[Default router system microservice]
-    N0[NATS hub]
-    A0[System Edgelet node]
-  end
+## The database
 
-  subgraph host1 [controllers 1 next host]
-    C1[Controller container]
-    A1[Interior system Edgelet node]
-    R1[Router upstream default-router]
-  end
+| Hosts in `controllers` | Database |
+| --- | --- |
+| 1 | Optional. The Controller can use its built-in SQLite database. |
+| 2 or more | Required. Set `database.provider` to `postgres` or `mysql`, with host, port, user, password and database name. |
 
-  DB[(External PostgreSQL or MySQL)]
+potctl rejects a file with several controllers and no external database. Every Controller uses the same `database` settings. How the database itself stays available is up to you: run it with the replication or managed service you trust.
 
-  C0 --> DB
-  C1 --> DB
-  A1 -->|upstreamRouters| R0
-  A1 -->|upstreamNatsServers| N0
+## The load balancer
+
+With two or more hosts, put the Controller API behind a load balancer, and set `endpoint` and `controller.publicUrl` to its address. potctl sends every API call to `endpoint`, and the Edgelet nodes use `publicUrl`. When you set both, they must match. If they point at one host instead, potctl and every Edgelet node depend on that host alone.
+
+Only the Controller API goes behind the load balancer, on port 51121. The Router and NATS don't: Edgelet nodes connect straight to the default Router and the NATS hub on the first host, at the addresses the Controller gives them.
+
+## The order hosts come up in
+
+`potctl deploy` installs Edgelet and starts the Controller on all hosts at once. Only when every host has succeeded does it log in, create your user and upload your certificate authorities. Then it registers the system nodes one at a time, in list order: the first host becomes the default Router and NATS hub, and each later host joins them.
+
+| If this fails | Then |
+| --- | --- |
+| Any host, while Edgelet or the Controller starts | potctl stops. It doesn't log in or register any system node. |
+| The first system node | potctl doesn't register the later ones. |
+| A second host without an external database | potctl rejects the file before it starts. |
+| Two hosts with the same name or address | potctl rejects the file before it starts. |
+
+## Air-gapped hosts {/* #airgap */}
+
+Set `airgap: true` for the whole control plane, or on one host. The host then doesn't pull anything itself. potctl copies the images and the Edgelet binary to it from its own cache. An air-gapped host needs `systemAgent.config.arch`, so potctl knows which images to copy. The steps are in [Air-gapped install](/guides/deploy/air-gapped).
+
+## Add a controller later {/* #controller-add-on */}
+
+To add one host to a running control plane, deploy a file of `kind: Controller`. You don't deploy the whole `ControlPlane` again: potctl reuses the shared settings it stored at the first deploy.
+
+```yaml title="controller-2.yaml"
+apiVersion: datasance.com/v3
+kind: Controller
+metadata:
+  name: ctrl-2
+spec:
+  host: 10.0.0.12
+  ssh:
+    user: ubuntu
+    keyFile: ~/.ssh/id_rsa
+  systemAgent:
+    config:
+      arch: arm64
 ```
 
-## Database
+```bash
+potctl deploy -f controller-2.yaml -n prod
+```
 
-| `controllers[]` length | Database |
-| ---------------------- | -------- |
-| 1 | `spec.database` is optional. A single Controller may use embedded SQLite on Edgelet. |
-| 2 or more | `spec.database.provider` is required, with host, port, user, password, and databaseName. |
+For this to work:
 
-Validation rejects multiple controllers without an external database. The same rule applies when you add a host with `kind: Controller` and the stored control plane still has one controller and no external database.
+- This workstation must have the full control plane stored in the namespace, from the first `potctl deploy -f`, or from `potctl connect -f` with the same full file. A connect with only a URL doesn't store enough.
+- The control plane must already use an external database if this host makes it two.
+- The name and address must be new.
 
-Supported providers: `postgres` and `mysql`.
+potctl installs Edgelet on the new host and starts the Controller there. It registers the system node, which joins the default Router and NATS hub. Then it adds the host to the stored control plane. It skips what the first deploy already did: creating your user and uploading certificate authorities. To change those authorities, update them first and then add hosts.
 
-Every Controller container uses the same `spec.database` settings. Failover behavior depends on how you run the Controller and the database, outside this CLI.
+A file can hold both a `ControlPlane` and `Controller` documents. potctl deploys the control plane first.
 
-## Endpoint and URLs
+## Watch the controllers
 
-| Field | Role |
-| ----- | ---- |
-| `spec.endpoint` | Primary address <CliName /> waits on for the Controller API |
-| `spec.controller.publicUrl` | Public URL written into Edgelet environment. When both are set, they match. |
-| Per-controller `endpoint` | May be recorded after deploy for that host's API address |
+```bash
+potctl describe controlplane -n prod
+potctl describe controller ctrl-2 -n prod
+```
 
-Use HTTPS URLs that match `spec.tls` and `spec.ca`. See [Securing a remote control plane](/learn/security/control-plane-remote).
+The EdgeOps Console [Overview](/get-started/edgeops-console/overview) shows each Controller as Active, Standby or Stale.
 
-## Phase 1: parallel, per host
+## Next steps
 
-For each `spec.controllers[]` entry, at the same time:
-
-1. SSH preflight (reachable host, key, user).
-2. Edgelet install (native or container, from the system Edgelet node config).
-3. Airgap checks when `spec.airgap` or `controllers[].airgap` is set. That controller needs `systemAgent.config.arch`.
-4. Private Edgelet registry manifest when `spec.controller.package` has registry, username, and password.
-5. Translate the global spec plus this controller row into Edgelet YAML.
-6. `edgelet deploy -f` on that host. <CliName /> polls until the Controller is running.
-
-No Controller API login happens until every host completes this phase, or one fails.
-
-## Phase 2: once per namespace
-
-After every host succeeds and namespace config is saved:
-
-1. Wait for the Controller API at the global endpoint or public URL.
-2. When `auth.mode` is `embedded`, bootstrap and create `iofogUser` if it is missing.
-3. Register a pull registry on the Controller when private `controller.package` credentials were used.
-4. Upload global certificates when any of `routerSiteCA`, `routerLocalCA`, `natsSiteCA`, or `natsLocalCA` is set. The Controller stores TLS secrets and CA catalog entries under the operator-aligned names. See [Securing a remote control plane](/learn/security/control-plane-remote). This step is skipped when every block is empty.
-5. Fill console URL on the stored control plane when it is still empty.
-
-## Phase 3: system Edgelet nodes, in order
-
-System Edgelet nodes are deployed in `controllers[]` order, not in parallel.
-
-### Index 0
-
-- `isSystem: true`
-- `upstreamRouters`: empty (default router on this node)
-- `upstreamNatsServers`: empty (NATS hub on this node when NATS is enabled)
-
-This host anchors `default-router` and `default-nats-hub`.
-
-### Index 1 and later
-
-- `isSystem: true`
-- `upstreamRouters` includes `default-router` (appended if you supply a partial list)
-- `upstreamNatsServers` includes `default-nats-hub`
-
-Interior Edgelet nodes connect messaging to the resources registered on the first host.
-
-### Each index
-
-1. Deploy the Edgelet node config to the Controller API.
-2. Edgelet on that host is already installed from phase 1.
-3. Point Edgelet at the controller URL and provision it with the system key.
-4. Save the Edgelet node UUID and SSH metadata in namespace config.
-
-When `systemAgent` is `{}`, deployment type is native, `isSystem` is true, and arch may default to `auto` on remote when config is omitted. Airgap still requires `arch`.
-
-## NATS
-
-When `spec.nats.enabled` is true, images under `systemMicroservices.nats` must be set. <CliName /> fills defaults from the build tags when you omit them. The first host runs NATS. Later hosts reference `default-nats-hub`.
-
-## Airgap {#airgap}
-
-When airgap is enabled globally or on a controller:
-
-- `systemAgent.config.arch` is required for that controller.
-- Images and the Edgelet binary are staged from the CLI cache before the SSH transfer.
-
-See [Airgap deployment](/get-started/deploy/airgap-deployment).
-
-## When a step fails
-
-| Situation | What happens |
-| --------- | ------------ |
-| A host fails during Edgelet deploy | The parallel phase fails. Global auth, CA upload, and system Edgelet nodes do not run. |
-| The index 0 system Edgelet node fails | Later indexes are not provisioned. |
-| A second controller is added without an external database | Validation rejects the file. |
-| Duplicate controller `name` or `host` | Validation rejects the file. |
-
-## Compared with Kubernetes
-
-| Topic | KubernetesControlPlane | Remote ControlPlane |
-| ----- | ---------------------- | ------------------- |
-| Unit of scale | `replicas.controller`, NATS StatefulSet replicas | `controllers[]` hosts |
-| Database | `spec.database` on the user file, translated to the custom resource | Global `spec.database` |
-| Router and NATS TLS | Operator Secrets in the namespace | CA names created through the Controller API, plus system microservices on Edgelet |
-| Messaging topology | Operator registers the default router and NATS hub | First and later system Edgelet nodes, with upstream lists |
-
-## Day-2
-
-Status after deploy is on [Overview](/get-started/edgeops-console/overview), under **Cluster controllers** (Active, Standby, or Stale). That block does not open a detail panel.
-
-<CliBlock>{`{{CLI_NAME}} describe controlplane
-{{CLI_NAME}} describe controller CONTROLLER_NAME`}</CliBlock>
-
-- <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_describe_controlplane`}>describe controlplane</Link>
-- <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_describe_controller`}>describe controller</Link>
-
-Image and Edgelet pins move with [Upgrade the platform train](/learn/control-plane#upgrade-the-platform-train). Deploy the full `ControlPlane` file again after you edit it. Plan index 0 as the primary router and NATS host. Adding a controller does not reorder that host. Use the [Controller add-on](/learn/control-plane/controller-add-on) when the global spec is already stored.
-
-## Related
-
-- [Remote ControlPlane fields](/reference/yaml/remote-control-plane)
-- [Securing a remote control plane](/learn/security/control-plane-remote)
-
-<EditPageAdmonition />
+- [Remote control plane](/guides/deploy/remote-control-plane) and [External database](/guides/deploy/external-database) to install it.
+- [Securing a remote control plane](/learn/security/control-plane-remote) for TLS on every host.
+- [ControlPlane fields](/reference/yaml/remote-control-plane) for every setting.

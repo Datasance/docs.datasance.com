@@ -4,10 +4,6 @@ description: Create a Router Service for diagnostic-service so the dashboard on 
 keywords: [tutorial, acme smart plant, service, router, diagnostic-service]
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Diagnostic service
 
 ## Goal
@@ -16,14 +12,12 @@ Create `kind: Service` for **diagnostic-service**. The microservice is already d
 
 The dashboard on **ops-b** calls this bridge. The next page copies `bridgePort` into `DIAGNOSTIC_URL`.
 
-The file is `deploy/steps/05-service-diagnostic.yaml`.
+Save the YAML below as `diagnostic-service.yaml`.
 
 ## YAML
 
-<FlavorYaml title="diagnostic-service">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="diagnostic-service.yaml"
+apiVersion: datasance.com/v3
 kind: Service
 metadata:
   name: diagnostic-service
@@ -36,8 +30,6 @@ spec:
   defaultBridge: default-router
 ```
 
-</FlavorYaml>
-
 | Field | Value |
 | --- | --- |
 | `resource` | `production-monitoring/diagnostic-service` |
@@ -49,11 +41,15 @@ Tag **ops-b** with `service.iofog.org/tag: pot-edge-patterns` so that node opens
 
 ## Deploy
 
-<CliBlock>{`{{CLI_NAME}} deploy -f deploy/steps/05-service-diagnostic.yaml`}</CliBlock>
+```bash
+potctl deploy -f diagnostic-service.yaml
+```
 
 ## What you should see
 
-<CliBlock>{`{{CLI_NAME}} describe service diagnostic-service`}</CliBlock>
+```bash
+potctl describe service diagnostic-service
+```
 
 The output includes `bridgePort`. Copy it on the next page. `resource` is `production-monitoring/diagnostic-service`.
 
@@ -68,5 +64,3 @@ The Service is created before diagnostic-service is deployed.
 ## Next
 
 [Diagnostic bridge port](/tutorials/acme-smart-plant/diagnostic-bridge-port)
-
-<EditPageAdmonition />

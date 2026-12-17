@@ -4,24 +4,18 @@ description: Deploy the production-monitoring NATS export for alerts, the journa
 keywords: [tutorial, acme smart plant, nats account rule, export, telemetry]
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Account export
 
 ## Goal
 
 Deploy `NatsAccountRule` `production-monitoring-export`. It exports three subject trees from the plant account. The production monitoring Application binds this rule by name.
 
-The file is `deploy/steps/02-nats-account-export.yaml`.
+Save the YAML below as `production-monitoring-export.yaml`.
 
 ## YAML
 
-<FlavorYaml title="production-monitoring-export">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="production-monitoring-export.yaml"
+apiVersion: datasance.com/v3
 kind: NatsAccountRule
 metadata:
   name: production-monitoring-export
@@ -57,8 +51,6 @@ spec:
       description: Read-only fleet telemetry fan-in for ops dashboard sparklines
 ```
 
-</FlavorYaml>
-
 | Export | Subject | What it feeds |
 | --- | --- | --- |
 | `live-alerts` | `notify.alerts.>` | Live alert panel |
@@ -69,11 +61,15 @@ Export alone does not deliver messages to **ops-b**. The import rule does that a
 
 ## Deploy
 
-<CliBlock>{`{{CLI_NAME}} deploy -f deploy/steps/02-nats-account-export.yaml`}</CliBlock>
+```bash
+potctl deploy -f production-monitoring-export.yaml
+```
 
 ## What you should see
 
-<CliBlock>{`{{CLI_NAME}} get nats-account-rules`}</CliBlock>
+```bash
+potctl get nats-account-rules
+```
 
 `production-monitoring-export` exists and lists three exports.
 
@@ -86,5 +82,3 @@ Leaving out `fleet-telemetry`. Alerts can work while the fleet panel stays empty
 ## Next
 
 [Production monitoring](/tutorials/acme-smart-plant/production-monitoring)
-
-<EditPageAdmonition />

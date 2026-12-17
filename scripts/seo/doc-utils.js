@@ -5,39 +5,59 @@ const matter = require('gray-matter');
 const DOCS_DIR = path.join(__dirname, '..', '..', 'docs');
 const SITE_URL = 'https://docs.datasance.com';
 
-const FLAVOR =
-  process.env.DOCUSAURUS_DISTRIBUTION === 'iofog' ? 'iofog' : 'datasance';
 
-const DOCS_BASE_PATH = FLAVOR === 'iofog' ? '/iofog' : '';
-const CLI_NAME = FLAVOR === 'datasance' ? 'potctl' : 'iofogctl';
-const PRODUCT_NAME = FLAVOR === 'datasance' ? 'Datasance PoT' : 'Eclipse ioFog';
-const REGISTRY = `ghcr.io/${FLAVOR === 'datasance' ? 'datasance' : 'eclipse-iofog'}`;
-const API_VERSION = FLAVOR === 'datasance' ? 'datasance.com/v3' : 'iofog.org/v3';
+const DOCS_BASE_PATH = '';
+const CLI_NAME = 'potctl';
+const PRODUCT_NAME = 'Datasance PoT';
+const REGISTRY = 'ghcr.io/datasance';
+const API_VERSION = 'datasance.com/v3';
 /** Keep in step with src/config/distribution.ts. Current docs only; snapshots stay literal. */
-const PLATFORM_TRAIN = '3.9.3';
-const EDGELET_VERSION = '1.1.3';
+const versions = require('../../src/config/versions.json');
+const PLATFORM_TRAIN = versions.platformTrain;
+const EDGELET_VERSION = versions.edgeletVersion;
+const OPERATOR_CHART_VERSION = versions.operatorChartVersion;
+const ONNX_VERSION = versions.onnxVersion;
+const ONNX_DASHBOARD_VERSION = versions.onnxDashboardVersion;
+const ONNX_RUNTIME_VERSION = versions.onnxRuntimeVersion;
+/** Same rule as VERSION_PLACEHOLDERS in src/config/distribution.ts: camelCase key to UPPER_SNAKE. */
+const VERSION_PLACEHOLDERS = Object.entries(versions)
+  .filter(([key]) => key !== '_readme' && key !== 'docsLabel')
+  .map(([key, value]) => [key.replace(/([A-Z])/g, '_$1').toUpperCase(), value]);
+/** <ComponentVersion name="..." />, as in src/config/distribution.ts COMPONENT_VERSIONS. */
+const COMPONENT_VERSIONS = {
+  controller: versions.controllerVersion,
+  potctl: versions.potctlVersion,
+  operator: versions.operatorVersion,
+  router: versions.routerVersion,
+  nats: versions.natsVersion,
+  edgelet: versions.edgeletVersion,
+  console: versions.consoleVersion,
+  goSdk: versions.goSdkVersion,
+  chart: versions.operatorChartVersion,
+  onnx: versions.onnxVersion,
+  onnxDashboard: versions.onnxDashboardVersion,
+};
 const GITHUB_ORG_URL =
-  FLAVOR === 'datasance'
-    ? 'https://github.com/Datasance'
-    : 'https://github.com/eclipse-iofog';
+  'https://github.com/Datasance';
 const HELM_REPO_URL =
-  FLAVOR === 'datasance'
-    ? 'https://datasance.github.io/iofog-operator'
-    : 'https://eclipse-iofog.github.io/iofog-operator';
+  'https://datasance.github.io/iofog-operator';
 const OPERATOR_CHART_README_URL = `${GITHUB_ORG_URL}/iofog-operator/blob/develop/charts/iofog-operator/README.md`;
 const OPERATOR_CHART_VALUES_SCHEMA_URL = OPERATOR_CHART_README_URL.replace(
   '/README.md',
   '/values.schema.json',
 );
 const CONTROLPLANE_CRD_RESOURCE =
-  FLAVOR === 'datasance' ? 'controlplanes.datasance.com' : 'controlplanes.iofog.org';
+  'controlplanes.datasance.com';
 const CLI_REPO_EDGELET_ASSETS_URL = `${GITHUB_ORG_URL}/${CLI_NAME}/tree/develop/assets/edgelet`;
 /** Download page export. Matches the current platform train. */
 const CLI_VERSION = PLATFORM_TRAIN;
 
 /** @param {string} docId */
 function docFilePath(docId) {
-  return path.join(DOCS_DIR, `${docId}.mdx`);
+  // Authored pages are .mdx. Component reference pages imported from the submodules are .md.
+  const mdx = path.join(DOCS_DIR, `${docId}.mdx`);
+  const md = path.join(DOCS_DIR, `${docId}.md`);
+  return fs.existsSync(mdx) || !fs.existsSync(md) ? mdx : md;
 }
 
 /**
@@ -94,8 +114,14 @@ function mdxToPlainMarkdown(raw) {
   return (
     content
       // Drop MDX imports/exports and JSX component tags we cannot render offline.
+      // Drop HTML comments: import notes, linter switches and review markers.
+      .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/^import .+$/gm, '')
       .replace(/^export .+$/gm, '')
+      .replace(/<PlatformTrain\s*\/>/g, PLATFORM_TRAIN)
+      .replace(/<EdgeletVersion\s*\/>/g, EDGELET_VERSION)
+      .replace(/<ChartVersion\s*\/>/g, OPERATOR_CHART_VERSION)
+      .replace(/<ComponentVersion\s+name="(\w+)"\s*\/>/g, (m, name) => COMPONENT_VERSIONS[name] ?? m)
       .replace(/<\/?[A-Z][A-Za-z0-9]*[^>]*>/g, '')
       .replace(/\{\{CLI_NAME\}\}/g, CLI_NAME)
       .replace(/\{CLI_NAME\}/g, CLI_NAME)
@@ -108,7 +134,15 @@ function mdxToPlainMarkdown(raw) {
       .replace(/\{PLATFORM_TRAIN\}/g, PLATFORM_TRAIN)
       .replace(/\{\{EDGELET_VERSION\}\}/g, EDGELET_VERSION)
       .replace(/\{EDGELET_VERSION\}/g, EDGELET_VERSION)
-      .replace(/\{OPERATOR_CHART_VERSION\}/g, PLATFORM_TRAIN)
+      .replace(/\{\{OPERATOR_CHART_VERSION\}\}/g, OPERATOR_CHART_VERSION)
+      .replace(/\{OPERATOR_CHART_VERSION\}/g, OPERATOR_CHART_VERSION)
+      .replace(/\{\{ONNX_VERSION\}\}/g, ONNX_VERSION)
+      .replace(/\{\{ONNX_DASHBOARD_VERSION\}\}/g, ONNX_DASHBOARD_VERSION)
+      .replace(/\{\{ONNX_RUNTIME_VERSION\}\}/g, ONNX_RUNTIME_VERSION)
+      .replace(/\{\{([A-Z_]+)\}\}/g, (m, name) => {
+        const hit = VERSION_PLACEHOLDERS.find(([key]) => key === name);
+        return hit ? hit[1] : m;
+      })
       .replace(/\{HELM_REPO_URL\}/g, HELM_REPO_URL)
       .replace(/\{OPERATOR_CHART_README_URL\}/g, OPERATOR_CHART_README_URL)
       .replace(/\{OPERATOR_CHART_VALUES_SCHEMA_URL\}/g, OPERATOR_CHART_VALUES_SCHEMA_URL)
@@ -136,11 +170,11 @@ function loadDocContent(docId) {
 }
 
 module.exports = {
+  mdxToPlainMarkdown,
   SITE_URL,
   DOCS_BASE_PATH,
   CLI_NAME,
   PRODUCT_NAME,
-  FLAVOR,
   docLink,
   loadDocContent,
   slugToUrl,

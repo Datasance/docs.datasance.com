@@ -1,0 +1,99 @@
+# Checks for every pull request to develop or main, and every push to develop
+# (Phase 8, step D8.1a). Production still deploys from main through deploy.yaml.
+# The audit job is a gate: any advisory not in scripts/audit/audit-allowlist.json fails it.
+# Actions are pinned to commit SHAs.
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # SBOM.md, LICENSE-3RD-PARTY.md, sbom.cdx.json and sbom.spdx.json match package-lock.json.
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: SBOM drift check
+        run: make sbom-check
+      - name: Type check
+        run: npm run typecheck
+      - name: URL migration redirects
+        run: npm run check:url-redirects
+      # The dds files in src/dds and static/dds match the pinned dds commit (D8).
+      - name: dds snapshot
+        run: npm run check:dds
+      # Tests of the docs linter in the shared skill pack (.claude/skills, D8.2).
+      - name: Docs skill pack tests
+        run: npm run test:skills
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Component docs come from the submodules in components/ (D8.2).
+          submodules: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # onBrokenLinks is 'throw', so the build also fails on broken internal links.
+      - name: Build
+        run: npm run build
+        # Public search keys from repository variables (founder note 1). Search-only key.
+        env:
+          ALGOLIA_APP_ID: ${{ vars.ALGOLIA_APP_ID }}
+          ALGOLIA_SEARCH_API_KEY: ${{ vars.ALGOLIA_SEARCH_API_KEY }}
+          ALGOLIA_INDEX_NAME: ${{ vars.ALGOLIA_INDEX_NAME }}
+      # Every docs URL the website links to (scripts/website-url-map.yaml, D8.1c). Strict since
+      # D8.5: every move and new page is done, and each old path still redirects.
+      - name: Website URL map (strict)
+        run: npm run check:website-map -- --strict
+      # Every page of the live site before Phase 8, also under /iofog/ and /v3.9.0-2/, still
+      # answers (Phase 8.5). Archive-served paths are checked by the deploy.
+      - name: Live URLs
+        run: npm run check:live-urls
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: build/
+          retention-days: 3
+          if-no-files-found: error
+
+  audit:
+    name: audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Audit gate
+        run: node scripts/audit/audit-gate.js

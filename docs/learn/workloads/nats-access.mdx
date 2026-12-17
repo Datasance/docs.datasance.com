@@ -1,13 +1,9 @@
 ---
 title: NATS access
 description: How the Controller turns natsConfig on an application and a microservice into an account, a user, and mounted credentials.
-keywords: [nats, natsConfig, natsAccess, natsRule, application, microservice, v3.9]
+keywords: [nats, natsConfig, natsAccess, natsRule, application, microservice]
 slug: /learn/workloads/nats-access
 ---
-
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 # NATS access
 
@@ -45,14 +41,12 @@ JWT limits come from the bound rule. Editing a rule document re-signs JWTs for e
 
 ## Example
 
-<FlavorYaml title="orders-with-nats.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="orders-with-nats.yaml"
+apiVersion: datasance.com/v3
 kind: NatsAccountRule
 metadata:
   name: orders-account
-  namespace: my-ecn
+  namespace: default
 spec:
   description: Orders application account
   maxConnections: -1
@@ -62,11 +56,11 @@ spec:
   subAllow:
     - "orders.>"
 ---
-apiVersion: {{API_VERSION}}
+apiVersion: datasance.com/v3
 kind: NatsUserRule
 metadata:
   name: checkout-user
-  namespace: my-ecn
+  namespace: default
 spec:
   description: Checkout microservice user
   maxPayload: 1m
@@ -78,11 +72,11 @@ spec:
   subAllow:
     - "orders.>"
 ---
-apiVersion: {{API_VERSION}}
+apiVersion: datasance.com/v3
 kind: Application
 metadata:
   name: orders
-  namespace: my-ecn
+  namespace: default
 spec:
   name: orders
   natsConfig:
@@ -94,8 +88,8 @@ spec:
         name: plant-a
       images:
         registry: remote
-        amd64: {{REGISTRY}}/example/checkout:1.0.0
-        arm64: {{REGISTRY}}/example/checkout:1.0.0
+        amd64: ghcr.io/example/checkout:1.0.0
+        arm64: ghcr.io/example/checkout:1.0.0
       container:
         ports:
           - internal: 8080
@@ -105,8 +99,6 @@ spec:
         natsAccess: true
         natsRule: checkout-user
 ```
-
-</FlavorYaml>
 
 ## What the Controller does
 
@@ -122,9 +114,11 @@ Details are on the [runtime](/learn/workloads/nats-access-runtime) and [lifecycl
 
 ## Commands
 
-<CliBlock>{`{{CLI_NAME}} deploy -f orders-with-nats.yaml -n my-ecn
-{{CLI_NAME}} get nats-users -n my-ecn
-{{CLI_NAME}} describe nats-user orders checkout -n my-ecn`}</CliBlock>
+```bash
+potctl deploy -f orders-with-nats.yaml -n default
+potctl get nats-users -n default
+potctl describe nats-user orders checkout -n default
+```
 
 A laptop or CI user that is not a container is created with `nats users create`. See [Users that are not containers](/learn/workloads/nats-access-lifecycle#users-that-are-not-microservices). Fetch a creds file with `nats users creds`. Operator and account inspection: `nats operator describe` and `nats accounts ensure`.
 
@@ -135,5 +129,3 @@ A laptop or CI user that is not a container is created with `nats users create`.
 - [NATS account rules](/learn/message-bus/account-rules)
 - [NATS user rules](/learn/message-bus/user-rules)
 - [Applications](/learn/workloads/applications#nats-at-application-and-microservice-level)
-
-<EditPageAdmonition />

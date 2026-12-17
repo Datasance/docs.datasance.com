@@ -1,43 +1,80 @@
 ---
-title: Welcome
-description: Short introduction to platform documentation. How the site is organized and where to start with Edgelet nodes, deployment, and operations.
-keywords: [datasance, pot, iofog, documentation, edge computing, getting started, learn]
+title: Welcome to PoT
+description: What PoT is, how the Controller, Edgelet nodes, Router, NATS and potctl fit together, and where to start in the docs.
+keywords: [pot, datasance, edgelet, controller, architecture, getting started, edge computing]
 slug: /get-started/welcome
 ---
 
-import ProductName from '@site/src/components/flavor/ProductName';
-import CliName from '@site/src/components/flavor/CliName';
 import GettingSupport from '@site/src/components/flavor/GettingSupport';
 
-# Welcome to <ProductName /> documentation
+# Welcome to PoT
 
-Welcome to the official documentation for **<ProductName />**, an enterprise open-source fog and distributed edge computing platform. Deploy a control plane on Kubernetes or remote hosts, connect **Edgelet nodes** at the edge, and run containerized microservices across heterogeneous hardware.
+PoT deploys and runs container applications and AI models on edge machines from one control plane. This page explains the parts of PoT and how they fit together, then points you to the right place to start.
 
-Platform train **v3.9.3** is the current release. Use the sidebar, search, or the sections below to find what you need.
+These docs cover platform train <PlatformTrain /> with Edgelet <EdgeletVersion />. Every component version in this release is on the [support matrix](/release-notes).
 
-## Quick start
+## What PoT does
 
-- **[Core concepts](/get-started/core-concepts)** - terminology and how the platform fits together
-- **[Architecture](/get-started/architecture)** - control plane, Edgelet, Router, and NATS
-- **[Quick start with local deployment](/get-started/quick-start-local)** - run a lab cluster on your machine
-- **[Learn hub](/learn)** - Configure and Operate guides for YAML, EdgeOps Console, and **<CliName />**
+You describe what should run, and where, in YAML files. The control plane stores that desired state. Each edge machine runs Edgelet, which pulls its share of the state from the control plane and runs it. When the network drops, Edgelet keeps running the last state it received and reports back when the connection returns.
 
-## Browse by section
+The same model covers:
 
-| Section | Purpose |
-| ------- | ------- |
-| [Get Started](/get-started/welcome) | Concepts, deployment, Edgelet node management, EdgeOps Console |
-| [Learn](/learn) | Configure cluster resources and operate the fleet |
-| [Tutorials](/tutorials) | End-to-end scenarios (Acme Smart Plant, Edge AI wafer defect) |
-| [Reference](/reference) | YAML kinds, CLI, Controller and Edgelet reference, OpenAPI |
-| [Release Notes](/release-notes) | What's new and upgrade guides between platform trains |
+- Applications and their microservices, as Linux or WebAssembly containers.
+- AI models and knowledge bundles, pulled from OCI registries or Hugging Face and mounted into the microservices that use them.
+- Configuration, secrets and volumes, delivered to the nodes that need them.
+- Service connections and messaging between microservices on different nodes.
 
-## Getting support
+PoT is enterprise open source. It is the Datasance distribution of [Eclipse ioFog](https://iofog.org), built from the same code. If you come from ioFog, read [Coming from Eclipse ioFog](/get-started/eclipse-iofog-users) for the names that differ.
 
-- Browse topics in the left sidebar for the section you opened from the top navigation bar
-- Use the search bar for specific YAML fields, CLI commands, or error messages
-- Read [Release Notes](/release-notes) when you plan an upgrade between platform trains
+## The parts of a cluster
+
+A cluster is one control plane and the Edgelet nodes connected to it.
+
+| Part | What it does | Where it runs |
+| --- | --- | --- |
+| <PlatformIcon name="controller" />Controller | The control plane. It stores desired state, schedules microservices on nodes, issues certificates, and serves the REST API and the EdgeOps Console. | Kubernetes, a Linux host, or a VM |
+| <PlatformIcon name="edgeops-console" />EdgeOps Console | The web console. It uses the same API and access rules as potctl. | Built into the Controller |
+| <PlatformIcon name="edgelet" />Edgelet | The node agent and container runtime in one binary, less than 35 MB. It runs the microservices on its node. | Each edge machine |
+| <PlatformIcon name="router" />Router | Connects services across nodes over mutual TLS. | The Controller, and each Edgelet node by default |
+| <PlatformIcon name="nats" />NATS | The message bus for publish/subscribe and request/reply between microservices. | The Controller, and each Edgelet node by default |
+| <PlatformIcon name="potctl" />potctl | The command-line tool. It deploys the control plane and nodes, and applies your YAML files. | Your workstation |
+| <PlatformIcon name="operator" />Kubernetes operator | Runs the control plane on Kubernetes. | Your Kubernetes cluster |
+
+Edgelet nodes connect out to the Controller. The Controller never needs to reach a node, so nodes can sit behind NAT or a firewall. Each node proves its identity with its own Ed25519 key.
+
+The diagram shows one control plane and one Edgelet node, and who connects to whom. Each arrow starts at the side that opens the connection.
+
+<DdsDiagram id="t1-platform-overview" />
+
+On Kubernetes, the operator runs the Controller, Router and NATS in a namespace. The Edgelet nodes stay on edge machines. PoT doesn't schedule microservices on Kubernetes worker nodes.
+
+<DdsDiagram id="t2a-kubernetes-control-plane" />
+
+Learn explains each part in depth, starting with the [Learn overview](/learn).
+
+## Where to start
+
+Pick the quick start that matches where you want to run the control plane. Each one ends with a running application on an Edgelet node.
+
+| Quick start | You need |
+| --- | --- |
+| [On one machine](/get-started/quick-start-local) | A Linux machine, or macOS or Windows with Docker |
+| [On Kubernetes](/get-started/quick-start-kubernetes) | A Kubernetes cluster, and a Linux machine for the Edgelet node |
+| [On remote hosts](/get-started/quick-start-remote) | Two Linux machines you can reach over SSH |
+
+All three use potctl. Start with [Install potctl](/get-started/cli/introduction).
+
+## How the docs are organized
+
+| Section | Read it to |
+| --- | --- |
+| [Get started](/get-started/welcome) | Install PoT and run a first application |
+| [Learn](/learn) | Understand each concept and how the parts work together |
+| [Guides](/guides/deploy) | Do one task, such as a production deploy, a node upgrade or an air-gapped install |
+| [Tutorials](/tutorials) | Build a complete scenario from start to finish |
+| [Reference](/reference) | Look up a command, a YAML field, an API route or a configuration key |
+| [Release notes](/release-notes) | See what changed, how to upgrade, and which versions belong together |
+
+## Get help
 
 <GettingSupport />
-
-Ready to deploy? Continue with **[Core concepts](/get-started/core-concepts)** or **[Quick start with local deployment](/get-started/quick-start-local)**.

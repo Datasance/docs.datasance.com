@@ -1,0 +1,29 @@
+---
+title: Coming from Eclipse ioFog
+description: How Eclipse ioFog names map to Datasance PoT names, for readers who come from the upstream project.
+keywords: [eclipse iofog, iofog, iofogctl, potctl, migration, names]
+slug: /get-started/eclipse-iofog-users
+---
+
+# Coming from Eclipse ioFog
+
+PoT is built on [Eclipse ioFog](https://iofog.org), the open-source project at the Eclipse Foundation. Datasance develops in the `Datasance` GitHub organization and contributes changes upstream. These docs describe the Datasance release. If you know ioFog, most of what you know still applies. The names in the table below are different.
+
+| Eclipse ioFog | Datasance PoT |
+| --- | --- |
+| `iofogctl` | `potctl` |
+| Container images in `ghcr.io/eclipse-iofog` | Container images in `ghcr.io/datasance` |
+| API group `iofog.org/v3` | API group `datasance.com/v3` |
+| Custom resource `controlplanes.iofog.org` | Custom resource `controlplanes.datasance.com` |
+| Helm repository `https://eclipse-iofog.github.io/iofog-operator` | Helm repository `https://datasance.github.io/iofog-operator` |
+| GitHub organization `eclipse-iofog` | GitHub organization `Datasance` |
+
+## Using these docs with ioFog
+
+- In commands, write `iofogctl` where these docs show `potctl`.
+- In YAML files, use `apiVersion: iofog.org/v3` and pull images from `ghcr.io/eclipse-iofog`.
+- Release numbers and the feature set can differ between the two projects. Check the release notes of the project you run.
+
+## Old ioFog links
+
+The docs used to have a separate ioFog version under `/iofog/`. Those links now open the same page on this site.

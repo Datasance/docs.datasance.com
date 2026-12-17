@@ -1,0 +1,52 @@
+---
+title: Prepare a Kubernetes cluster
+description: What a Kubernetes cluster needs before you deploy the PoT control plane on it, including a kubeconfig and RBAC permissions.
+keywords: [kubernetes, kubeconfig, rbac, gke, control plane]
+slug: /guides/deploy/kubernetes-prepare-cluster
+---
+
+# Prepare a Kubernetes cluster
+
+On Kubernetes, the PoT operator runs the Controller, Router and NATS for you. Edgelet nodes still run on hosts outside the cluster. To run the control plane on hosts instead, see [Control plane on hosts](/guides/deploy/remote-control-plane).
+
+Managed clusters such as EKS, GKE and AKS work, and so does Minikube. MicroK8s and K3s are not fully supported, because they don't assign addresses to `LoadBalancer` Services.
+
+## Kubeconfig
+
+potctl and Helm use your kubeconfig, like `kubectl` does. The examples in these guides expect it at `~/.kube/config`.
+
+## RBAC
+
+potctl and Helm need the right [RBAC permissions](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) on your cluster.
+
+How you grant them depends on your provider. The user in your kubeconfig needs at least these permissions:
+
+```text
+Resources                               Verbs
+---------                               -----
+configmaps                              [*]
+persistentvolumeclaims                  [*]
+pods                                    [*]
+secrets                                 [*]
+serviceaccounts                         [*]
+services                                [*]
+ingresses                               [*]
+deployments.apps                        [*]
+statefulsets.apps                       [*]
+rolebindings.rbac.authorization.k8s.io  [*]
+roles.rbac.authorization.k8s.io         [*]
+apps.datasance.com                      [list get watch]
+controlplanes.datasance.com             [list get watch]
+```
+
+If in doubt, use the built-in `cluster-admin` role.
+
+## Google Kubernetes Engine
+
+On GKE, install the [gcloud](https://cloud.google.com/sdk/gcloud/) CLI, then fetch the kubeconfig:
+
+```bash
+gcloud container clusters get-credentials <NAME> --region <REGION>
+```
+
+Next, deploy the control plane [with Helm](/guides/deploy/kubernetes-helm) or [with potctl](/guides/deploy/kubernetes-potctl).

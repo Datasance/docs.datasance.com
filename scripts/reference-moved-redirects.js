@@ -59,15 +59,14 @@ const EXACT_PAIRS = [
   ['/yaml-references/reference-template-engine', '/reference/yaml/application-template'],
   ['/reference/yaml/template-engine', '/reference/yaml/application-template'],
   ['/yaml-references/reference-edge-resources', '/reference/documentation-archive'],
-  ['/reference-controller', '/reference/controller/controller-config'],
-  ['/reference-controller/overview', '/reference/controller/controller-config'],
+  ['/reference-controller', '/reference/controller/'],
+  ['/reference-controller/overview', '/reference/controller/'],
   ['/reference-controller/configuration', '/reference/controller/controller-config'],
-  ['/reference-controller/rest-api', '/api/v3.9.0/controller'],
+  ['/reference-controller/rest-api', '/api/controller'],
   ['/reference-controller/cli-usage', '/get-started/cli/introduction'],
-  ['/reference/controller', '/reference/controller/controller-config'],
-  ['/reference/controller/overview', '/reference/controller/controller-config'],
+  ['/reference/controller/overview', '/reference/controller/'],
   ['/reference/controller/configuration', '/reference/controller/controller-config'],
-  ['/reference/controller/rest-api', '/api/v3.9.0/controller'],
+  ['/reference/controller/rest-api', '/api/controller'],
   ['/reference/controller/cli-usage', '/get-started/cli/introduction'],
   ['/reference-microservices-catalog', '/reference'],
   ['/reference-microservices-catalog/hal', '/reference'],
@@ -87,7 +86,7 @@ const EXACT_PAIRS = [
 /** Old prefix, new prefix. Match the CLI trees only. */
 const CLI_PREFIXES = [
   ['/potctl/cli', '/reference/cli/potctl'],
-  ['/iofogctl/cli', '/reference/cli/iofogctl'],
+  ['/iofogctl/cli', '/reference/cli/potctl'],
   ['/edgelet/cli', '/reference/cli/edgelet'],
 ];
 

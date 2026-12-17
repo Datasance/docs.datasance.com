@@ -1,0 +1,44 @@
+{
+  "subject": {
+    "name": "docs.datasance.com",
+    "purl": "pkg:github/Datasance/docs.datasance.com",
+    "license": "",
+    "note": "Source tree of the documentation site. This document does not describe one build."
+  },
+  "namespace": "https://github.com/Datasance/docs.datasance.com/sbom/",
+  "propPrefix": "docs:",
+  "npm": [{"dir": ""}],
+  "components": [
+    {
+      "name": "Geist",
+      "version": "1.900",
+      "purl": "pkg:generic/geist@1.900",
+      "type": "library",
+      "scope": "required",
+      "license": "OFL-1.1",
+      "notice": "static/dds/fonts/OFL.txt",
+      "note": "Variable font vendored in static/dds/fonts and served with the site."
+    },
+    {
+      "name": "Geist Mono",
+      "version": "1.900",
+      "purl": "pkg:generic/geist-mono@1.900",
+      "type": "library",
+      "scope": "required",
+      "license": "OFL-1.1",
+      "notice": "static/dds/fonts/OFL.txt",
+      "note": "Variable font vendored in static/dds/fonts and served with the site."
+    }
+  ],
+  "text": {
+    "intro": [
+      "This file describes the **source tree** of the documentation site: which npm packages `package-lock.json` resolves, at which versions, under which licenses, plus the fonts vendored in `static/dds/fonts`. The component repositories in `components/` have their own SBOMs.",
+      "`sbom.cdx.json` and `sbom.spdx.json` list every component below that has a version."
+    ],
+    "scopes": {
+      "required": "A runtime dependency in `package-lock.json`, or a vendored font. The site build bundles what the pages import from these.",
+      "optional": "A development dependency: type checking and tooling. It is not served to readers.",
+      "excluded": "Not used here"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+---
+title: Operate a cluster
+description: Day-to-day work on a running PoT cluster with the EdgeOps Console and potctl. Inspect status, read logs, open shells, and troubleshoot.
+keywords: [operate, edgeops console, potctl, logs, exec, troubleshoot]
+slug: /guides/operate
+---
+
+# Operate a cluster
+
+These guides cover the work you do once a cluster runs: checking status, reading logs, opening a shell, and finding out why something failed.
+
+You need potctl connected to the control plane, and an account in the EdgeOps Console. Open the Console with [`potctl view`](/reference/cli/potctl/potctl_view). Every potctl command works in one namespace. Pass `-n`, or set a default with [`potctl configure current-namespace`](/reference/cli/potctl/potctl_configure).
+
+## Console or potctl
+
+Both use the same Controller API and the same [access control](/learn/access-control), so pick whichever suits the job.
+
+| Tool | Good for |
+| --- | --- |
+| EdgeOps Console | Seeing the whole fleet, editing YAML with validation, logs and shells in the browser, the audit trail |
+| potctl | Installing the control plane and Edgelet nodes, scripts, CI pipelines |
+
+You install the control plane and Edgelet nodes with potctl only. After that, either tool works.
+
+## Guides
+
+| To do this | Read |
+| --- | --- |
+| Find out why something failed | [Observe and troubleshoot](/guides/operate/observe-troubleshoot) |
+| Read microservice logs or open a shell in a container | [Workload logs and exec](/guides/operate/workload-logs-and-exec) |
+| Read Edgelet logs or open a shell on a node | [Node logs and exec](/guides/operate/node-logs-and-exec) |
+| Debug a node that misbehaves | [Debug a node](/guides/operate/debug-a-node) |
+| Upgrade Edgelet on nodes | [Upgrade and roll back](/guides/nodes/upgrade-rollback) |
+| Upgrade the control plane | [How upgrades work](/learn/control-plane#upgrade-the-platform-train) and the [release notes](/release-notes) |
+
+Keep every component on the same platform train: Controller, operator, Router, NATS, potctl and Edgelet.
+
+## Related
+
+- [Manage Edgelet nodes](/guides/nodes)
+- [Get to know potctl](/guides/potctl/getting-familiar)
+- [EdgeOps Console](/get-started/edgeops-console)

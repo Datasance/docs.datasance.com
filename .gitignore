@@ -3,7 +3,6 @@
 
 # Production
 /build
-.build-iofog
 
 # Generated files
 .docusaurus
@@ -25,4 +24,20 @@ NOTES.md
 zz_materials
 .cursor
 
-versioned_sidebars/*.datasance.bak
+# Stray build caches that were once committed
+/.next
+*.tsbuildinfo
+
+# Component reference generated from the submodules in components/ (scripts/components/import-components.js)
+/docs/reference/edgelet/
+/docs/reference/controller/
+/docs/reference/potctl/
+/docs/reference/ai-inference-onnx/
+/docs/reference/router/
+/docs/reference/nats-server/
+/docs/reference/operator/
+/docs/reference/go-sdk/
+/docs/reference/edgeops-console/
+
+# Component SBOM copies (scripts/sbom/collect-sboms.js)
+/static/sbom/

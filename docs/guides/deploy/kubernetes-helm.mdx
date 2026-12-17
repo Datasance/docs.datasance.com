@@ -1,0 +1,225 @@
+---
+title: Deploy on Kubernetes with Helm
+description: Install the PoT operator and a ControlPlane on Kubernetes with the Helm chart, then connect potctl.
+keywords: [kubernetes, helm, operator, control plane, embedded oidc, issuerCa]
+slug: /guides/deploy/kubernetes-helm
+---
+
+# Deploy on Kubernetes with Helm
+
+This guide installs PoT on Kubernetes with the `iofog-operator` Helm chart (version <ChartVersion />). The chart installs the operator and one `ControlPlane` custom resource. The operator then runs the Controller, Router and NATS, with their Services and Secrets. It also adds an Ingress when the Controller Service is `ClusterIP`.
+
+To deploy from a potctl YAML file instead, see [Kubernetes with potctl](/guides/deploy/kubernetes-potctl). To run the control plane on Linux hosts, see [Control plane on hosts](/guides/deploy/remote-control-plane).
+
+Chart values are flat. `auth`, `images`, `database`, `services`, `controller`, `nats`, `vault` and `events` sit at the top of `values.yaml`. The chart always installs the CRD, RBAC and one ControlPlane.
+
+The old [Datasance/helm](https://github.com/Datasance/helm) repository (chart `pot`) is deprecated. Use the repository below.
+
+| Reference | Where to read |
+| --------- | ------------- |
+| Every chart value and validation rule | [Operator Helm chart](/reference/operator/helm/) |
+| Every ControlPlane `spec` field | [ControlPlane CRD](/reference/operator/controlplane-crd) |
+| Controller, Router, NATS TLS on cluster | [Securing the cluster (operator)](/reference/operator/securing-cluster) |
+| CLI trust when the API uses HTTPS | [Kubernetes TLS (CLI YAML)](/learn/security/control-plane-kubernetes-cli) (`spec.ca` / `connect --ca`) |
+| Auth bootstrap | [Embedded OIDC](/guides/deploy/embedded-oidc) |
+
+Published chart defaults are on the [Helm repository index](https://datasance.github.io/iofog-operator). `values.yaml` is the install contract. `marketplace-values.yaml` on that index is the marketplace form. Do not pass it as a second `-f` file.
+
+## Prerequisites
+
+- [Helm 3](https://helm.sh/docs/intro/install/)
+- Kubernetes **1.22+**
+- [kubectl](https://kubernetes.io/docs/tasks/tools/)
+- Pull access to **ghcr.io/datasance** (operator, controller, router, nats)
+- For NATS JetStream with PVCs: a suitable **StorageClass**
+
+Charts are **stamped per mirror** at package time (CRD group, default ControlPlane name, and image tags). Do not override the CRD group or image registry unless you run a custom build.
+
+## Add the Helm repository
+
+```bash
+helm repo add iofog-operator https://datasance.github.io/iofog-operator
+helm repo update
+```
+
+Download defaults for editing:
+
+```bash
+helm show values iofog-operator/iofog-operator --version {{OPERATOR_CHART_VERSION}} > my-values.yaml
+```
+
+Or download `values.yaml` from the [index page](https://datasance.github.io/iofog-operator).
+
+## Quick install
+
+Embedded OIDC is the default. Set a bootstrap password of at least 12 characters, with one uppercase letter and one special character. Prefer a Secret in production (`auth.bootstrap.passwordSecretRef` in values).
+
+```bash
+helm install pot iofog-operator/iofog-operator \
+  --namespace iofog-system --create-namespace \
+  --version {{OPERATOR_CHART_VERSION}} \
+  --set auth.bootstrap.password='ReplaceMe1!x'
+```
+
+`name` overrides the ControlPlane resource name. Leave it empty to use the default (`pot`). The Helm release name does not set that name.
+
+See [Embedded OIDC](/guides/deploy/embedded-oidc) for console URLs and bootstrap behavior.
+
+## Install with a values file
+
+```yaml title="my-values.yaml (excerpt)"
+name: ""
+auth:
+  mode: embedded
+  bootstrap:
+    username: admin
+    password: "ReplaceMe1!x"
+database:
+  provider: sqlite
+replicas:
+  controller: 1
+  nats: 2
+services:
+  controller:
+    type: LoadBalancer
+  router:
+    type: LoadBalancer
+  nats:
+    type: LoadBalancer
+  natsServer:
+    type: ClusterIP
+controller:
+  publicUrl: https://controller.example.com
+  consoleUrl: https://console.example.com
+nats:
+  memoryStoreSize: 1
+  storageSize: 10
+```
+
+```bash
+helm install pot iofog-operator/iofog-operator \
+  --namespace iofog-system --create-namespace \
+  --version {{OPERATOR_CHART_VERSION}} \
+  -f my-values.yaml
+```
+
+The chart already sets the image tags for its release, so the excerpt leaves out `images`. Set `images` only for a mirror registry or a custom build.
+
+**Database:** chart default is **SQLite** (single Controller replica). For HA, set `replicas.controller` greater than 1 and configure **PostgreSQL** or **MySQL** under `database`. Port `0` becomes 5432 or 3306. See [Database installation](/guides/deploy/external-database).
+
+**NATS:** the chart always installs NATS. `replicas.nats` must be at least **2**. `nats.memoryStoreSize` and `nats.storageSize` are whole numbers of Gi (`1` becomes `1Gi` on the custom resource).
+
+## LoadBalancer and externalTrafficPolicy
+
+Defaults use **LoadBalancer** for Controller, Router, and the NATS TLS Service (`services.nats`). `services.natsServer` defaults to **ClusterIP**, so the non-TLS client port is not published.
+
+`externalTrafficPolicy` is `auto`, `Local`, or `Cluster`. `auto` omits the field. The operator then uses **Local** on LoadBalancer Services and **Cluster** on NodePort.
+
+- **Local** preserves client source IP on many cloud load balancers.
+- **Cluster** can help when Services stay pending or your LB controller does not support **Local** well.
+
+```yaml title="Override traffic policy"
+services:
+  controller:
+    type: LoadBalancer
+    externalTrafficPolicy: Cluster
+  router:
+    type: LoadBalancer
+    externalTrafficPolicy: Cluster
+```
+
+Leave `annotations` null when you have none. Set a map, or one `key: value` line per annotation. Quote values that YAML would read as booleans or numbers, such as `"on"` or `"443"`.
+
+Use **Ingress** instead of LoadBalancer when you have an ingress controller. Set `services.controller.type` to `ClusterIP`, set `controller.https` to true, and set `services.controller.ingress.host`. Field list: [ControlPlane CRD: `spec.ingresses`](/reference/operator/controlplane-crd#specingresses).
+
+## Production TLS
+
+When `controller.https` is true, set `controller.tls.source` to `existing` or `create`.
+
+- `existing` uses `controller.tls.secretName` (for cert-manager, the Secret the issuer will create).
+- `create` takes PEM `controller.tls.crt`, `controller.tls.key`, and optional PEM `controller.tls.ca`. The chart stores them in Secret `controller-tls`.
+
+Patterns (LoadBalancer + pod TLS, Ingress, Router/NATS Secrets, cert-manager) are documented in [Securing the cluster (operator)](/reference/operator/securing-cluster).
+
+External database TLS uses `database.ssl` and `database.ca` (`ca` is base64 PEM, written only when `ssl` is true). See [CRD: `spec.database`](/reference/operator/controlplane-crd#specdatabase).
+
+## External auth
+
+```bash
+helm upgrade pot iofog-operator/iofog-operator \
+  --namespace iofog-system \
+  --version {{OPERATOR_CHART_VERSION}} \
+  --set auth.mode=external \
+  --set auth.issuerUrl=https://auth.example.com/realms/myrealm \
+  --set auth.client.id=controller \
+  --set auth.client.secret='YOUR_SECRET'
+```
+
+For an issuer signed by a private CA, also set `auth.issuerCa` to the base64 PEM CA or bundle. Leave it empty for a public CA. Certificate checks stay on. See [External OIDC](/guides/deploy/external-oidc) and [External OIDC providers](/guides/deploy/external-oidc-providers).
+
+## Verify
+
+```bash
+kubectl get pods -n iofog-system
+kubectl get svc -n iofog-system
+kubectl get controlplanes.datasance.com -n iofog-system
+```
+
+Wait until the ControlPlane status is **Ready** and Controller, Router, and NATS workloads are available.
+
+## Upgrade
+
+Older values files used `controlplane.spec`, `crds.install` and `controlplane.create`. Rewrite them in the flat shape before you upgrade, because the current chart ignores those keys.
+
+If the previous release left the NATS TLS Service on ClusterIP and you want that to stay, set `services.nats.type: ClusterIP` in the new file. The chart default is LoadBalancer.
+
+```bash
+helm upgrade pot iofog-operator/iofog-operator \
+  --namespace iofog-system \
+  --version {{OPERATOR_CHART_VERSION}} \
+  -f my-values.yaml
+```
+
+Which versions you can upgrade from in place is in [Upgrading to v3.9](/release-notes/upgrading-to-v3-9). Clusters on v3.7 or the old `pot` chart need a fresh install. See [Migrating to v3.8.0](/release-notes/migrating-to-v3-8).
+
+Helm does not upgrade CRDs on `helm upgrade`. The CRD in this chart is installed with the release. Apply the chart CRDs when you need the new `auth.issuerCa` field on an existing cluster.
+
+## Uninstall
+
+```bash
+helm uninstall pot -n iofog-system
+kubectl delete controlplanes.datasance.com --all -n iofog-system
+```
+
+CRDs remain unless you remove them cluster-wide (only when no ControlPlane instances exist):
+
+```bash
+kubectl delete crd controlplanes.datasance.com
+```
+
+## Connect with potctl
+
+After the stack is ready, connect **potctl** in the **same namespace** you used for Helm (`iofog-system` in the examples above):
+
+```bash
+potctl create namespace iofog-system
+potctl connect --email ops@example.com --kube ~/.kube/config --namespace iofog-system
+```
+
+Sign in with the embedded bootstrap user you configured in values. If the Controller API uses HTTPS with a private CA, use `connect --ca` as described in [Kubernetes TLS (CLI YAML)](/learn/security/control-plane-kubernetes-cli).
+
+## Values reference
+
+| Area | Values keys |
+| ---- | ----------- |
+| ControlPlane name | `name`. Empty uses the default (`pot`) |
+| Images | `images.operator`, `images.controller`, `images.router`, `images.nats`, `images.pullSecret` |
+| Auth | `auth.mode`, `auth.bootstrap`, `auth.issuerUrl`, `auth.issuerCa`, `auth.client` |
+| Database | `database.provider`, `database.host`, `database.ca` |
+| Services | `services.controller`, `services.router`, `services.nats`, `services.natsServer` |
+| NATS disk | `nats.memoryStoreSize`, `nats.storageSize` (whole Gi), `nats.storageClassName` |
+| Events | `events.cleanupIntervalHours` (minimum 2). The chart writes seconds on the custom resource |
+
+Every value is in the [Operator Helm chart reference](/reference/operator/helm/).
+
+Next, [add Edgelet nodes](/guides/nodes/add-edgelet-nodes).

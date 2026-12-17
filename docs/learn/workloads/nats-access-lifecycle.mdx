@@ -1,13 +1,9 @@
 ---
 title: NATS lifecycle
 description: Create, update, disable, and delete NATS access on applications and microservices, plus users that are not containers.
-keywords: [nats, lifecycle, natsAccess, revoke, creds, mqtt, v3.9]
+keywords: [nats, lifecycle, natsAccess, revoke, creds, mqtt]
 slug: /learn/workloads/nats-access-lifecycle
 ---
-
-import CliBlock from '@site/src/components/CliBlock';
-import CliName from '@site/src/components/flavor/CliName';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 # NATS lifecycle
 
@@ -86,7 +82,7 @@ The creds volume mount links to the new node when NATS is ensured again. `NATS_S
 
 YAML reference: [Microservice fields](/reference/yaml/microservice).
 
-## Users that are not containers {#users-that-are-not-microservices}
+## Users that are not containers {/* #users-that-are-not-microservices */}
 
 Clients that are not a Controller-deployed container (a laptop, CI, or an MQTT device) get users on the application account through the API. The Controller signs JWTs and stores creds secrets. It does not mount them into a microservice.
 
@@ -102,12 +98,14 @@ The application must have an account (`natsAccess: true`, or ensure the account 
 
 The user is not a bearer user. Connection types and subjects come from the rule.
 
-<CliBlock>{`{{CLI_NAME}} nats users create orders laptop --nats-rule checkout-user --expires-in 604800 -n my-ecn
-{{CLI_NAME}} nats users creds orders laptop -o ./laptop.creds -n my-ecn
-{{CLI_NAME}} describe nats-user orders laptop -n my-ecn
-{{CLI_NAME}} nats users delete orders laptop -n my-ecn`}</CliBlock>
+```bash
+potctl nats users create orders laptop --nats-rule checkout-user --expires-in 604800 -n default
+potctl nats users creds orders laptop -o ./laptop.creds -n default
+potctl describe nats-user orders laptop -n default
+potctl nats users delete orders laptop -n default
+```
 
-`--expires-in` on <CliName /> is seconds. `604800` is 7 days. `get nats-users` lists microservice-linked users (`microserviceUuid` set) and extra users (`microserviceUuid` null).
+`--expires-in` on potctl is seconds. `604800` is 7 days. `get nats-users` lists microservice-linked users (`microserviceUuid` set) and extra users (`microserviceUuid` null).
 
 Delete is rejected while the user name is still linked to a microservice with NATS enabled. Turn microservice `natsAccess` off, or delete the microservice, first. System-account and leaf-system users cannot be deleted here.
 
@@ -115,9 +113,11 @@ Delete is rejected while the user name is still linked to a microservice with NA
 
 The default rule is `default-mqtt-user` (bearer, MQTT and STANDARD). The JWT sets bearer authentication without a connect challenge.
 
-<CliBlock>{`{{CLI_NAME}} nats users create-mqtt-bearer orders sensor-7 --expires-in 2592000 -n my-ecn
-{{CLI_NAME}} nats users creds orders sensor-7 -o ./sensor-7.creds -n my-ecn
-{{CLI_NAME}} nats users delete-mqtt-bearer orders sensor-7 -n my-ecn`}</CliBlock>
+```bash
+potctl nats users create-mqtt-bearer orders sensor-7 --expires-in 2592000 -n default
+potctl nats users creds orders sensor-7 -o ./sensor-7.creds -n default
+potctl nats users delete-mqtt-bearer orders sensor-7 -n default
+```
 
 Creating the same name again returns the existing user. Keys are not rotated. Delete and create again to rotate.
 
@@ -131,5 +131,3 @@ Rule fields for MQTT and bearer are on [NATS user rules](/learn/message-bus/user
 | `nats accounts ensure APP --nats-rule RULE` | Ensure the account without a full application redeploy. |
 
 The path for edge workloads remains `deploy -f` with `natsConfig` on the application and the microservice.
-
-<EditPageAdmonition />

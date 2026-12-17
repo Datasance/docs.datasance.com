@@ -28,18 +28,6 @@ function normalizePath(p) {
 }
 
 /**
- * @param {string} p
- * @returns {string}
- */
-function withIoFogPrefix(p) {
-  const normalized = normalizePath(p);
-  if (normalized === '/') {
-    return '/iofog/';
-  }
-  return `/iofog${normalized}`;
-}
-
-/**
  * @param {string} legacyPath
  * @param {string} canonicalPath
  * @returns {RedirectEntry[]}
@@ -62,13 +50,11 @@ function loadMigrationMap() {
 }
 
 /**
- * Datasance build only serves `/learn/*` at the site root. ioFog URLs under `/iofog/*`
- * come from the merged ioFog artifact (same redirect pairs, baseUrl `/iofog/`).
+ * Redirect pairs from the migration map (phase: migrate).
  *
- * @param {{ distribution?: 'datasance' | 'iofog' }} [options]
  * @returns {RedirectEntry[]}
  */
-function getLearnMigrationRedirects(options = {}) {
+function getLearnMigrationRedirects() {
   const doc = loadMigrationMap();
   const rows = Array.isArray(doc?.redirects) ? doc.redirects : [];
 
@@ -134,5 +120,4 @@ module.exports = {
   getMigrateLegacyPaths,
   normalizePath,
   redirectFromKeys,
-  withIoFogPrefix,
 };

@@ -4,9 +4,6 @@ description: Optional. Copy the wafer snapshot bridge port and set SNAPSHOT_URL 
 keywords: [tutorial, acme smart plant, snapshot, SNAPSHOT_URL, gallery]
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Fab gallery link
 
 ## Goal
@@ -17,7 +14,9 @@ The wafer example must already be deployed. [Snapshot service](/tutorials/edge-a
 
 ## Set SNAPSHOT_URL
 
-<CliBlock>{`{{CLI_NAME}} describe service snapshot-service`}</CliBlock>
+```bash
+potctl describe service snapshot-service
+```
 
 Copy `bridgePort`.
 
@@ -28,7 +27,7 @@ TARGET PORT: 8083
 RESOURCE: vision-inspection/snapshot-service
 ```
 
-In `deploy/steps/06-application-operations-center.yaml`, set `SNAPSHOT_URL` on alert-dashboard:
+In `operations-center.yaml` from [Operations center](/tutorials/acme-smart-plant/operations-center), set `SNAPSHOT_URL` on alert-dashboard:
 
 ```yaml
 - key: SNAPSHOT_URL
@@ -39,11 +38,15 @@ Replace `<snapshot-bridge-port>` with the value from describe. Use `bridgePort`,
 
 ## Deploy
 
-<CliBlock>{`{{CLI_NAME}} deploy -f deploy/steps/06-application-operations-center.yaml`}</CliBlock>
+```bash
+potctl deploy -f operations-center.yaml
+```
 
-## What you should see {#verify}
+## What you should see {/* #verify */}
 
-<CliBlock>{`{{CLI_NAME}} describe microservice alert-dashboard`}</CliBlock>
+```bash
+potctl describe microservice alert-dashboard
+```
 
 `SNAPSHOT_URL` contains the snapshot `bridgePort`.
 
@@ -56,5 +59,3 @@ The dashboard does not subscribe to `vision.inspections.>`. It opens the HTTP UR
 The wafer snapshot service is not deployed, so there is no bridge port to copy.
 
 The YAML is edited and the Application is not deployed again. The running dashboard keeps the old `SNAPSHOT_URL`.
-
-<EditPageAdmonition />

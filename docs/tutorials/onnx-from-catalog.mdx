@@ -1,0 +1,281 @@
+---
+title: Offer the ONNX server from the catalog
+description: Add every ONNX inference server image to the catalog, wrap the server in a microservice template, and deploy it from potctl or the EdgeOps Console.
+keywords: [tutorial, onnx inference server, catalog item, microservice template, edgeops console, gpu, model catalog]
+slug: /tutorials/onnx-from-catalog
+---
+
+# Offer the ONNX server from the catalog
+
+In this tutorial you set up the ONNX inference server once, so anyone can deploy it later by picking a node, an image and a model. You add the server's images to the catalog, one item per accelerator. Then you wrap the server in a microservice template and deploy it twice: from potctl and from the EdgeOps Console.
+
+This is how a platform team hands a ready-made service to the people who run sites. The ONNX inference server is released, version `{{ONNX_VERSION}}`.
+
+## Before you begin
+
+- A PoT cluster with NATS turned on, and potctl connected to it.
+- An Edgelet node. This tutorial names it **edge-c**.
+- A model in the [AI model catalog](/learn/config/ai-model-catalog). The [Edge AI wafer defect](/tutorials/edge-ai-wafer-defect) tutorial adds `wafer-defect` in its first two steps. You can stop there.
+- An application to hold the server. Create an empty one:
+
+  ```yaml title="inference-app.yaml"
+  apiVersion: datasance.com/v3
+  kind: Application
+  metadata:
+    name: inference
+  spec:
+    natsConfig:
+      natsAccess: true
+    microservices: []
+  ```
+
+  ```bash
+  potctl deploy -f inference-app.yaml
+  ```
+
+## Add the images to the catalog
+
+A catalog item is a named image set, one image per architecture. The node pulls the image for its own architecture. Each engine variant gets its own item, so a person picks the accelerator by name. The variants and their platforms are in [Engine and dashboard images](/reference/ai-inference-onnx/images).
+
+```yaml title="onnx-catalog.yaml"
+apiVersion: datasance.com/v3
+kind: CatalogItem
+metadata:
+  name: onnx-inference-server-cpu
+spec:
+  description: ONNX inference server, CPU
+  registry: remote
+  amd64: ghcr.io/datasance/ai-inference-onnx:{{ONNX_VERSION}}-ort{{ONNX_RUNTIME_VERSION}}-cpu
+  arm64: ghcr.io/datasance/ai-inference-onnx:{{ONNX_VERSION}}-ort{{ONNX_RUNTIME_VERSION}}-cpu
+  riscv64: ghcr.io/datasance/ai-inference-onnx:{{ONNX_VERSION}}-ort{{ONNX_RUNTIME_VERSION}}-cpu
+---
+apiVersion: datasance.com/v3
+kind: CatalogItem
+metadata:
+  name: onnx-inference-server-cuda12
+spec:
+  description: ONNX inference server, CUDA 12
+  registry: remote
+  amd64: ghcr.io/datasance/ai-inference-onnx:{{ONNX_VERSION}}-ort{{ONNX_RUNTIME_VERSION}}-cuda12
+  arm64: ghcr.io/datasance/ai-inference-onnx:{{ONNX_VERSION}}-ort{{ONNX_RUNTIME_VERSION}}-cuda12
+---
+apiVersion: datasance.com/v3
+kind: CatalogItem
+metadata:
+  name: onnx-inference-server-cuda13
+spec:
+  description: ONNX inference server, CUDA 13
+  registry: remote
+  amd64: ghcr.io/datasance/ai-inference-onnx:{{ONNX_VERSION}}-ort{{ONNX_RUNTIME_VERSION}}-cuda13
+  arm64: ghcr.io/datasance/ai-inference-onnx:{{ONNX_VERSION}}-ort{{ONNX_RUNTIME_VERSION}}-cuda13
+---
+apiVersion: datasance.com/v3
+kind: CatalogItem
+metadata:
+  name: onnx-inference-server-tensorrt12
+spec:
+  description: ONNX inference server, TensorRT with CUDA 12
+  registry: remote
+  amd64: ghcr.io/datasance/ai-inference-onnx:{{ONNX_VERSION}}-ort{{ONNX_RUNTIME_VERSION}}-tensorrt12
+---
+apiVersion: datasance.com/v3
+kind: CatalogItem
+metadata:
+  name: onnx-inference-server-tensorrt13
+spec:
+  description: ONNX inference server, TensorRT with CUDA 13
+  registry: remote
+  amd64: ghcr.io/datasance/ai-inference-onnx:{{ONNX_VERSION}}-ort{{ONNX_RUNTIME_VERSION}}-tensorrt13
+  arm64: ghcr.io/datasance/ai-inference-onnx:{{ONNX_VERSION}}-ort{{ONNX_RUNTIME_VERSION}}-tensorrt13
+---
+apiVersion: datasance.com/v3
+kind: CatalogItem
+metadata:
+  name: onnx-inference-server-qnn
+spec:
+  description: ONNX inference server, Qualcomm QNN
+  registry: remote
+  arm64: ghcr.io/datasance/ai-inference-onnx:{{ONNX_VERSION}}-ort{{ONNX_RUNTIME_VERSION}}-qnn
+---
+apiVersion: datasance.com/v3
+kind: CatalogItem
+metadata:
+  name: onnx-inference-server-openvino
+spec:
+  description: ONNX inference server, OpenVINO
+  registry: remote
+  amd64: ghcr.io/datasance/ai-inference-onnx:{{ONNX_VERSION}}-ort{{ONNX_RUNTIME_VERSION}}-openvino
+---
+apiVersion: datasance.com/v3
+kind: CatalogItem
+metadata:
+  name: onnx-inference-server-migraphx
+spec:
+  description: ONNX inference server, AMD MIGraphX
+  registry: remote
+  amd64: ghcr.io/datasance/ai-inference-onnx:{{ONNX_VERSION}}-ort{{ONNX_RUNTIME_VERSION}}-migraphx
+```
+
+```bash
+potctl deploy -f onnx-catalog.yaml
+potctl get catalog
+```
+
+Note the id of `onnx-inference-server-cpu`. The template asks for it.
+
+## Wrap the server in a template
+
+The template holds the shape every server shares: the model bind, the read-only container, the cache volume, the ports and the health check. Five variables hold what changes per site.
+
+```yaml title="onnx-template.yaml"
+apiVersion: datasance.com/v3
+kind: MicroserviceTemplate
+metadata:
+  name: onnx-inference-server
+spec:
+  description: ONNX inference server with one catalog model
+  variables:
+    - key: application
+      description: Application that holds the server
+      defaultValue: inference
+    - key: agent-name
+      description: Edgelet node that runs the server
+    - key: catalog-id
+      description: Catalog id of the server image, from potctl get catalog
+    - key: model-name
+      description: Model name in the AI model catalog
+    - key: nats-user-rule
+      description: NATS user rule for the server
+      defaultValue: default-user
+  microservice:
+    application: "{{application}}"
+    agent:
+      name: "{{agent-name}}"
+    images:
+      catalogId: "{{ catalog-id | toNumber }}"
+    models:
+      bindPath: /models
+      permissions: ro
+      items:
+        - name: "{{model-name}}"
+    natsConfig:
+      natsAccess: true
+      natsRule: "{{nats-user-rule}}"
+    container:
+      runAsUser: "10001"
+      runAsGroup: "10001"
+      readOnlyRootFilesystem: true
+      tmpfs:
+        - containerPath: /tmp
+          size: 64
+          mode: "1777"
+      volumes:
+        - hostDestination: engine-cache
+          containerDestination: /var/cache/inference
+          accessMode: rw
+          type: volume
+      env:
+        - key: AUTH_MODE
+          value: edgelet
+        - key: INTRA_OP_THREADS
+          value: "4"
+      ports:
+        - internal: 8000
+          external: 8000
+          protocol: tcp
+        - internal: 8001
+          external: 8001
+          protocol: tcp
+        - internal: 8002
+          external: 8002
+          protocol: tcp
+      healthCheck:
+        test:
+          - CMD-SHELL
+          - "curl -f -s http://127.0.0.1:8000/v2/health/live || exit 1"
+        interval: 30
+        timeout: 10
+        startPeriod: 60
+        retries: 5
+```
+
+`toNumber` turns the catalog id you type into a number. The other variables stay text.
+
+The health check runs `curl` inside the container. The riscv64 image has no shell and no `curl`, so on a riscv64 node remove `healthCheck` from a copy of the template.
+
+```bash
+potctl deploy -f onnx-template.yaml
+potctl describe microservice-template onnx-inference-server
+```
+
+The template is now in the catalog. Nothing runs yet.
+
+## Deploy it from potctl
+
+A microservice that names the template fills in the variables. Leave out a variable to use its default.
+
+```yaml title="engine-edge-c.yaml"
+apiVersion: datasance.com/v3
+kind: Microservice
+metadata:
+  name: engine
+spec:
+  application: inference
+  agent:
+    name: edge-c
+  template:
+    name: onnx-inference-server
+    variables:
+      - key: agent-name
+        value: edge-c
+      - key: catalog-id
+        value: "CPU_CATALOG_ID"
+      - key: model-name
+        value: wafer-defect
+```
+
+Replace `CPU_CATALOG_ID` with the id of `onnx-inference-server-cpu`.
+
+```bash
+potctl deploy -f engine-edge-c.yaml
+potctl describe microservice inference/engine
+```
+
+The engine runs on **edge-c** with the model bound under `/models/wafer-defect`. Edgelet pulled the model from the catalog before it started the server.
+
+## Deploy it from the EdgeOps Console
+
+1. Open **Config**, then **Microservice Templates**.
+2. Click **onnx-inference-server**, then **Publish**.
+3. Enter an instance name, for example `engine-2`.
+4. Fill in the node, the catalog id and the model. **application** and **nats-user-rule** already hold their defaults.
+5. Select **Deploy**.
+
+The console shows **Microservice deployed!**. The new microservice appears under the `inference` application. Two engines on one node need different host ports, so pick another node, or change the ports in a copy of the template. See [Catalog and templates](/get-started/edgeops-console/catalog-and-templates).
+
+## Check that it works
+
+```bash
+potctl logs microservice inference/engine
+```
+
+The log has a `runtime` line with `providers` set to `CPUExecutionProvider`, and a `model` line with the model `READY`. On **edge-c**, `curl -s http://127.0.0.1:8000/v2/health/ready` returns 200 once the model is loaded.
+
+## Use a GPU image
+
+Deploy the same template with the catalog id of a GPU item, on a node with that GPU. A GPU image also needs the device passed to the container and the device groups in `supplementalGroups`. Add those to a copy of the template, as shown in [Choose an image and pass a device](/reference/ai-inference-onnx/user-guide/devices).
+
+## Common mistakes
+
+| What you see | What to check |
+| --- | --- |
+| `catalogId` is rejected | The `catalog-id` value is the id from `potctl get catalog`, not the item name, and the template uses `toNumber`. |
+| The engine waits in a pulling state | The model name matches the catalog, and the node can reach the model's registry. |
+| The engine exits at start | `AUTH_MODE` is set. See [Engine configuration](/reference/ai-inference-onnx/configuration). |
+| A second engine on the same node fails | Host ports 8000 to 8002 are already taken on that node. |
+
+## Next steps
+
+- [Microservice templates](/learn/workloads/microservice-templates): variables, defaults and updates
+- [Catalog microservices](/learn/config/catalog-microservices): how catalog items and ids work
+- [Edge AI wafer defect](/tutorials/edge-ai-wafer-defect): call the server from another node over NATS

@@ -4,13 +4,6 @@ description: A RoleBinding grants one Role to User, Group, or ServiceAccount sub
 keywords: [role binding, rbac, subjects, user, group, service account]
 ---
 
-import Link from '@docusaurus/Link';
-import CliBlock from '@site/src/components/CliBlock';
-import CliName from '@site/src/components/flavor/CliName';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import { CLI_DOCS_DIR, CLI_NAME } from '@site/src/config/distribution';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Role bindings
 
 A RoleBinding grants one [Role](/learn/access-control/roles) to subjects. Subjects are User, Group, or ServiceAccount.
@@ -25,35 +18,35 @@ A User `name` is the login name from the token (`preferred_username`, `username`
 
 Changing `roles` or `roleBindings` requires `admin` or a custom role. `sre`, `developer`, and `viewer` can `get` and `list` those resources. The verb table is on [Roles](/learn/access-control/roles). The operator note is [RBAC](/reference/controller/rbac-reference).
 
-Who may sign in is [Embedded OIDC](/get-started/deploy/embedded-oidc), [External OIDC](/get-started/deploy/external-oidc), and [Identity and sign-in](/get-started/edgeops-console/identity). This page is the grant after that sign-in.
+Who may sign in is [Embedded OIDC](/guides/deploy/embedded-oidc), [External OIDC](/guides/deploy/external-oidc), and [Identity and sign-in](/get-started/edgeops-console/identity). This page is the grant after that sign-in.
 
 ## Deploy
 
-<CliBlock>{`{{CLI_NAME}} deploy -f rolebinding.yaml -n my-ecn
-{{CLI_NAME}} get rolebindings -n my-ecn
-{{CLI_NAME}} describe rolebinding alice-developer -n my-ecn
-{{CLI_NAME}} delete rolebinding alice-developer -n my-ecn`}</CliBlock>
+```bash
+potctl deploy -f rolebinding.yaml -n default
+potctl get rolebindings -n default
+potctl describe rolebinding alice-developer -n default
+potctl delete rolebinding alice-developer -n default
+```
 
-<Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_deploy`}>deploy</Link> creates the binding when the name is missing. The same name replaces `roleRef` and `subjects`. There is no `apply`.
+[`potctl deploy`](/reference/cli/potctl/potctl_deploy) creates the binding when the name is missing. The same name replaces `roleRef` and `subjects`. There is no `apply`.
 
 Deploy the Role before a binding that names it. Inside one file, the CLI deploys Role, then RoleBinding, then ServiceAccount.
 
 After you change a binding, sign out and sign in again. The next token carries the new permissions.
 
-`metadata.namespace` is the <CliName /> namespace (`-n`).
+`metadata.namespace` is the potctl namespace (`-n`).
 
-<Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_describe_rolebinding`}>describe rolebinding</Link> prints `roleRef` and `subjects` at the document root. <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_delete_rolebinding`}>delete rolebinding</Link> takes the binding name.
+[`potctl describe rolebinding`](/reference/cli/potctl/potctl_describe_rolebinding) prints `roleRef` and `subjects` at the document root. [`potctl delete rolebinding`](/reference/cli/potctl/potctl_delete_rolebinding) takes the binding name.
 
 ## Example
 
-<FlavorYaml title="rolebinding.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="rolebinding.yaml"
+apiVersion: datasance.com/v3
 kind: RoleBinding
 metadata:
   name: alice-developer
-  namespace: my-ecn
+  namespace: default
 roleRef:
   kind: Role
   name: developer
@@ -61,8 +54,6 @@ subjects:
   - kind: User
     name: alice@example.com
 ```
-
-</FlavorYaml>
 
 `developer` is a system role. See [Access control](/learn/access-control). A ServiceAccount subject in a full stack is on that same page.
 
@@ -75,8 +66,6 @@ Open **Access control**, then **Role Bindings**. See [Access control](/get-start
 - [RoleBinding fields](/reference/yaml/role-binding)
 - [Roles](/learn/access-control/roles)
 - [Service accounts](/learn/access-control/service-accounts)
-- [Embedded OIDC](/get-started/deploy/embedded-oidc)
-- [External OIDC](/get-started/deploy/external-oidc)
+- [Embedded OIDC](/guides/deploy/embedded-oidc)
+- [External OIDC](/guides/deploy/external-oidc)
 - [RBAC](/reference/controller/rbac-reference)
-
-<EditPageAdmonition />

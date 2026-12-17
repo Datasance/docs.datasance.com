@@ -4,19 +4,17 @@ description: How an Edgelet node joins the NATS fabric. natsMode leaf, server, o
 keywords: [nats, natsMode, leaf, server, upstream, jetstream, tls]
 ---
 
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import CliName from '@site/src/components/flavor/CliName';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Topology
 
 This page is how an Edgelet node joins the message bus. You declare the node and its NATS role. The Controller creates the NATS system microservice, the certificates, and the upstream links.
 
-The system microservice (`system-<agentName>/nats`), leaf config, and upstream servers stay on [NATS fabric](/learn/edgelet-nodes/nats-fabric). The server binary and reload behavior are on [NATS Server](/learn/platform-components/nats-server). How a workload gets an account and a user JWT is on [NATS access](/learn/workloads/nats-access).
+The system microservice (`system-<agentName>/nats`), leaf config, and upstream servers stay on [NATS fabric](/learn/edgelet-nodes/nats-fabric). The server binary and reload behavior are on [NATS Server](/reference/nats-server/). How a workload gets an account and a user JWT is on [NATS access](/learn/workloads/nats-access).
 
 NATS must be enabled on the control plane. See [Control plane](/learn/control-plane).
 
 TLS, operator JWT authentication, and encrypted JetStream are on by default. Operators do not run `nsc`, copy a server config, or place credentials on the node by hand.
+
+<DdsDiagram id="t5b-messaging-fabric" />
 
 ## `natsMode`
 
@@ -24,7 +22,7 @@ The default is `leaf`. A leaf runs workloads and connects inward to the NATS ser
 
 | Mode | What it is |
 | ---- | ---------- |
-| `leaf` | A local NATS process dials upstream servers over TLS. It listens for clients. It does not open the cluster or leafnode ports. |
+| `leaf` | A local NATS process dials its upstreams over TLS. It listens for clients, and for child leaves on the leafnode port. It does not open the cluster port. |
 | `server` | A full server. It forms the cluster and accepts leaf connections. |
 | `none` | No NATS process on that node. |
 
@@ -34,16 +32,14 @@ The default is `leaf`. A leaf runs workloads and connects inward to the NATS ser
 | `8883` | MQTT. |
 | `8222` | Monitor. |
 | `6222` | Cluster. A server uses this port. |
-| `7422` | Leafnode. A server accepts leaf connections here. A leaf dials each upstream on this port. |
+| `7422` | Leafnode. A server, or a leaf with child leaves, accepts leaf connections here. A leaf dials its upstreams on this port. |
 
-Both `leaf` and `server` publish that full port set on the system microservice. A leaf does not open the cluster or leafnode listeners. See [NATS fabric](/learn/edgelet-nodes/nats-fabric).
+Both `leaf` and `server` publish that full port set on the system microservice. A leaf does not open the cluster listener. See [NATS fabric](/learn/edgelet-nodes/nats-fabric).
 
 `host` is required unless both the router role and the NATS role are `none`.
 
-<FlavorYaml title="natsMode">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="natsMode"
+apiVersion: datasance.com/v3
 kind: Agent
 metadata:
   name: plant-a
@@ -54,17 +50,26 @@ spec:
       natsMode: leaf
 ```
 
-</FlavorYaml>
-
-Node deploy is <CliName /> `deploy -f`. Field tables are on [Agent fields](/reference/yaml/agent) and [AgentConfig fields](/reference/yaml/agent-config).
+Node deploy is potctl `deploy -f`. Field tables are on [Agent fields](/reference/yaml/agent) and [AgentConfig fields](/reference/yaml/agent-config).
 
 Create stores the spec and returns immediately. Provisioning runs in the background. The Edgelet node then pulls the system microservice.
 
 ## Upstreams
 
-Omit `upstreamNatsServers` and the Controller attaches this node to the hub (`default-nats-hub`) plus every NATS server that runs on a system Edgelet node.
+`upstreamNatsServers` applies to a leaf. Name an upstream by Edgelet node uuid, Edgelet node name, or `default-nats-hub`.
 
-A leaf cannot be an upstream. Name an upstream by Edgelet node uuid, Edgelet node name, or `default-nats-hub`.
+| You set | The leaf attaches to |
+| ------- | -------------------- |
+| Nothing, on create | The hub, `default-nats-hub`, only |
+| `[]` | Nothing |
+| A list of servers | Those servers |
+| A list of leaves | Those leaves, which forward its traffic upwards |
+
+A later update that leaves the field out keeps the stored list. A list holds servers or leaves, not both. The Controller rejects a cycle, and two leaf parents that don't share the same next hop. A leaf can attach to a leaf that has no upstream of its own.
+
+The leaf keeps one remote per application account. Each upstream is a URL on that remote, dialed one at a time, so naming several servers of one cluster doesn't open a connection to each.
+
+Servers don't use `upstreamNatsServers`. Every server connects to every other server, and those connections are the cluster routes. Changed in Controller 3.9.5.
 
 A system Edgelet node created before a hub exists starts with no upstreams. Later leaves attach to the hub.
 
@@ -106,5 +111,3 @@ Switching a leaf to a server removes the leaf connections and uses cluster route
 | Choose a JetStream key and turn on encryption | Generates a key per node and encrypts the store |
 
 Declare the Edgelet node and the role. `leaf` is already the default.
-
-<EditPageAdmonition />

@@ -1,81 +1,67 @@
 ---
 title: Configuration
-description: Declare registries, catalogs, models, secrets, certificates, and volumes before the microservice that names them.
+description: The resources a microservice uses, from registries and AI models to secrets, certificates and volumes, and the order to create them in.
 keywords: [configuration, registry, catalog item, model, knowledge, secret, config map, certificate, volume, offline image]
 slug: /learn/config
 ---
 
-import CliName from '@site/src/components/flavor/CliName';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Configuration
 
-These objects are created before the microservice that names them. Deploy each file with <CliName /> `deploy -f`. There is no `apply`.
+A microservice rarely runs on its image alone. It pulls from a registry, mounts a model, reads a password, trusts a certificate. In PoT each of those is its own resource. You create it once, and microservices name it. The Controller then delivers it to the nodes that need it.
 
-The short map is [Registries and catalog](/get-started/workloads/registries), [Models and knowledge](/get-started/workloads/models-and-knowledge), and [Config, secrets, and volumes](/get-started/workloads/config). This section is how each object is declared, updated, and consumed. Field tables sit on the fields page beside each guide.
+You create these resources with `potctl deploy -f`, like workloads. The step-by-step guides are [Registries and catalog](/guides/workloads/registries), [Models and knowledge](/guides/workloads/models-and-knowledge) and [Config, secrets and volumes](/guides/workloads/config).
 
-## Objects
+## The resources
 
-| Object | Kind | Consumed by |
-| ------ | ---- | ----------- |
-| [Registry](/learn/config/registries) | `Registry` | Catalog items, models, knowledge, and image pulls. Built-in aliases: `remote` is id 1, `local` is id 2. |
-| [Catalog item](/learn/config/catalog-microservices) | `CatalogItem` | Microservice `images.catalogId` or catalog name. Multi-arch image set. |
-| [Model](/learn/config/ai-model-catalog) | `Model` | Attach to Edgelet nodes, then `spec.models` on the microservice. |
-| [Knowledge](/learn/config/ai-knowledge-catalog) | `Knowledge` | Attach, then `spec.knowledge`. |
-| [Runtime class](/learn/config/runtime-classes) | `RuntimeClass` | Attach, then `container.runtime` on the microservice. |
-| [Config map](/learn/config/config-maps) | `ConfigMap` | `valueFromConfigMap`, or a volume mount. |
-| [Secret](/learn/config/secrets) | `Secret` | `valueFromSecret`, or a volume mount. |
-| [Certificate authority](/learn/config/certificate-authorities) | `CertificateAuthority` | Signs leaf certificates. Router and NATS site CAs on control plane deploy are a different path. See [Securing the cluster](/learn/security/securing-cluster). |
-| [Certificate](/learn/config/certificates) | `Certificate` | Leaf cert signed by a CA, or `ca.type: self-signed` on the leaf. |
-| [Volume](/learn/config/volumes) | `Volume` | Stages a directory from the operator machine onto nodes. Microservice `type: volume`. The CLI stores the record in namespace config. It is not a Controller API object. |
-| [Volume mount](/learn/config/volume-mounts) | `VolumeMount` | Attaches a Secret or ConfigMap onto nodes. Microservice `type: volumeMount`. |
-| [Offline image](/learn/config/offline-images) | `OfflineImage` | Pulls on the operator machine, copies to remote nodes, and upserts a catalog item on registry id 2. Re-running deploy repeats the transfer. It is not a long-lived Controller object. |
+| Resource | Kind | What a microservice does with it |
+| --- | --- | --- |
+| [Registry](/learn/config/registries) | `Registry` | Pulls images, models and knowledge from it. Two are built in: `remote` (public registries) and `local` (images already on the node). |
+| [Catalog item](/learn/config/catalog-microservices) | `CatalogItem` | Uses its set of images, one per CPU architecture, through `images.catalogId` |
+| [Model](/learn/config/ai-model-catalog) | `Model` | Mounts an AI model from an OCI registry or Hugging Face, through `spec.models` |
+| [Knowledge](/learn/config/ai-knowledge-catalog) | `Knowledge` | Mounts documents, a dataset or an index that it retrieves from, through `spec.knowledge` |
+| [Runtime class](/learn/config/runtime-classes) | `RuntimeClass` | Runs under a different runtime, such as WebAssembly, through `container.runtime` |
+| [Config map](/learn/config/config-maps) | `ConfigMap` | Reads settings as environment variables, or as files through a volume mount |
+| [Secret](/learn/config/secrets) | `Secret` | Reads passwords and keys the same way |
+| [Certificate authority](/learn/config/certificate-authorities) | `CertificateAuthority` | Trusts the certificates it signs |
+| [Certificate](/learn/config/certificates) | `Certificate` | Serves TLS with it |
+| [Volume mount](/learn/config/volume-mounts) | `VolumeMount` | Gets config maps and secrets as files on its node |
+| [Volume](/learn/config/volumes) | `Volume` | Gets a directory that potctl copied from your workstation to the node |
+| [Offline image](/learn/config/offline-images) | `OfflineImage` | Runs an image that potctl copied to a node that can't pull it |
 
-A Controller `kind: Registry` registers a pull endpoint with the Controller API. The Edgelet host registry uses `edgelet.iofog.org/v1`. That manifest is on [Manifests](/learn/edgelet/manifests).
+Most of these live on the Controller. Two are different: a `Volume` and an `OfflineImage` are copy jobs that potctl runs over SSH. The Controller doesn't store them, and deploying them again repeats the copy.
 
-A Volume lists Edgelet nodes in its own spec. Attach applies to the volume mount, the model, the knowledge object, and the runtime class.
+The Router and NATS certificate authorities that the Controller creates for the cluster are not catalog certificates. See [Securing the cluster](/learn/security/securing-cluster).
 
-## Deploy order
+## Attach before you use {/* #order-of-operations-checklist */}
 
-When one file holds several documents, <CliName /> sorts them by kind. Write the file in an order a person can read. The CLI still uses its own kind order.
+Models, knowledge, runtime classes and volume mounts are attached to nodes. A node downloads or prepares what is attached to it before a microservice needs it:
+
+```bash
+potctl attach model defect-detector edge-1 -n prod
+```
+
+A microservice that names a model, knowledge bundle, runtime class or volume mount that isn't attached to its node doesn't start. `potctl describe microservice` then shows the reason in `lastError`.
+
+## The order to create things in
+
+Create a resource before anything that names it:
+
+- Secrets and config maps before the volume mounts and microservices that read them.
+- A certificate authority before the certificates it signs.
+- Nodes before volumes, offline images and attachments.
+- A registry before the models, knowledge and catalog items that pull from it.
+- Catalog items and offline images before the microservices that use their images.
+
+In one file, potctl sorts the documents by kind for you, roughly in this order:
 
 ```text
 Secret, CertificateAuthority, Certificate, ConfigMap
-Agent or LocalAgent
+Agent, LocalAgent
 Volume, OfflineImage, VolumeMount
 Registry, Model, Knowledge, RuntimeClass, CatalogItem
 Application, Microservice
 ```
 
-- Put the Secret and the ConfigMap before the volume mount, and before microservice env that names them.
-- Put the CertificateAuthority before the Certificate.
-- Enroll Edgelet nodes before a Volume, an OfflineImage, or `attach`.
-- Put the Registry before a Model, Knowledge, or standalone CatalogItem. OfflineImage registers the catalog row on registry id 2 itself.
-- Put the catalog item or the offline image before the microservice that uses that image.
+## In the EdgeOps Console
 
-## Order of operations checklist {#order-of-operations-checklist}
-
-1. Registry and catalog item, or an offline image, before the microservice image.
-2. Attach the model, the knowledge object, the runtime class, and the volume mount before the microservice that binds them.
-3. Secret and ConfigMap before the volume mount that names them.
-
-Skipping attach is a common cause of `lastError` on `describe microservice`. See [Microservices](/learn/workloads/microservices#fleet-models-knowledge-and-runtime-classes).
-
-## Console
-
-| Console | Objects |
-| ------- | ------- |
-| [Catalog and templates](/get-started/edgeops-console/catalog-and-templates) | Registries, catalog microservices, AI Model Catalog, AI Knowledge Catalog |
-| [Configuration](/get-started/edgeops-console/configuration) | Config maps, secrets, certificates, volume mounts, runtime classes |
-
-Offline images and Volumes are CLI flows. The console chapter has no screen for those two kinds. After an offline image deploy, the catalog row appears under Catalog Microservices.
-
-Application and microservice templates are workload objects. See [Application templates](/learn/workloads/application-templates) and [Microservice templates](/learn/workloads/microservice-templates).
-
-## Related
-
-- [Workloads](/learn/workloads)
-- [Edgelet nodes](/learn/edgelet-nodes)
-- [Securing the cluster](/learn/security/securing-cluster)
-
-<EditPageAdmonition />
+Registries, catalog items, models and knowledge are on the [Catalog and templates](/get-started/edgeops-console/catalog-and-templates) page. Config maps, secrets, certificates, volume mounts and runtime classes are on [Configuration](/get-started/edgeops-console/configuration). Volumes and offline images have no screen, because potctl runs them.

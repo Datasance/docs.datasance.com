@@ -1,17 +1,17 @@
 ---
 title: NATS fabric
 description: NATS roles on an Edgelet node. Leaf, server, and none modes, JetStream, TLS, upstream servers, and resolver bundles.
-keywords: [nats, natsMode, leaf, jetstream, upstreamNatsServers, edgelet node, v3.9]
+keywords: [nats, natsMode, leaf, jetstream, upstreamNatsServers, edgelet node]
 slug: /learn/edgelet-nodes/nats-fabric
 ---
 
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # NATS fabric
 
-The NATS fabric is the broker mesh: servers, leaves, cluster routes, and MQTT. Application and microservice clients receive user JWTs through `natsAccess`. Rule templates are [NATS account rules](/learn/message-bus/account-rules) and [NATS user rules](/learn/message-bus/user-rules). See also [Message bus](/learn/message-bus).
+The NATS servers on your nodes form one message bus, the NATS fabric. A microservice publishes to its local NATS server, and the fabric delivers the message to subscribers on any node, through leaf connections and cluster routes back to the hub. It also stores JetStream streams on the nodes and accepts MQTT clients. This page explains the NATS roles a node can take, what the Controller builds for each, and how the certificates and account keys reach the node.
 
-Set the fabric on `Agent` or `LocalAgent` `spec.config`, or on `AgentConfig` `spec`. Field tables are on [AgentConfig fields](/reference/yaml/agent-config). How reconcile creates the microservice is on [Networking](/learn/edgelet-nodes/networking).
+Which microservices may use the bus, and with which permissions, is set on the application with `natsAccess` and with [NATS account rules](/learn/message-bus/account-rules) and [user rules](/learn/message-bus/user-rules). See [Message bus](/learn/message-bus).
+
+You set the role on the node, in `spec.config` of an `Agent` or `LocalAgent`, or in `spec` of an `AgentConfig`. Every field is in the [AgentConfig reference](/reference/yaml/agent-config). [Networking](/learn/edgelet-nodes/networking) gives the overview.
 
 ## What you declare
 
@@ -19,15 +19,15 @@ The default `natsMode` is `leaf`.
 
 | `natsMode` | Role | Listeners |
 | ---------- | ---- | --------- |
-| `leaf` | Local NATS. Dials upstream servers over TLS. | Client 4222, MQTT 8883, monitor 8222. No cluster or leaf listen. |
+| `leaf` | Local NATS. Dials its upstreams over TLS. | Client 4222, MQTT 8883, monitor 8222, and leafnode 7422 for child leaves. No cluster listen. |
 | `server` | Full server. Accepts cluster and leaf connections. | The leaf ports, plus cluster 6222 and leafnode 7422. |
 | `none` | No NATS process on this node | None. Workloads use the hub URL. |
 
-Both leaf and server publish the full port set on the system microservice. A leaf only listens on client, MQTT, and monitor ports. It dials upstreams on 7422.
+Both leaf and server publish the full port set on the system microservice. A leaf listens on the client, MQTT, monitor and leafnode ports, with TLS, and advertises the node's `host`. It dials its upstreams on 7422.
 
 `host` is required unless both `routerMode` and `natsMode` are `none`.
 
-`upstreamNatsServers` is an Edgelet node name, a UUID, or `default-nats-hub`. A leaf cannot be an upstream. If you omit the list, the Controller uses `default-nats-hub` plus every NATS server on a system Edgelet node.
+`upstreamNatsServers` is a list of Edgelet node names, UUIDs, or `default-nats-hub`. It holds servers or leaves, not both. If you omit it on create, the leaf attaches to `default-nats-hub` only; `[]` attaches it to nothing. Servers ignore the field: every server connects to every other server. The rules are in [Upstreams](/learn/message-bus/topology#upstreams).
 
 On a remote control plane, the first node is forced to `natsMode: server` when it is promoted to the system Edgelet node. On Kubernetes, the hub is platform NATS. Added server nodes join cluster routes. Routes that contain `nats-headless` are preserved. See [Kubernetes networking](/learn/control-plane/kubernetes#networking) and [Remote networking](/learn/control-plane/remote#networking).
 
@@ -38,7 +38,7 @@ For `leaf` or `server`:
 1. Fabric CAs, plus server and MQTT certificates for this node.
 2. A JetStream encryption key in secret `nats-jetstream-key-<agent>`, injected as `JETSTREAM_KEY`.
 3. A NATS operator and system account. A leaf also gets `SYS-leaf-<agentName>`.
-4. System application `system-<agentName>` and catalog microservice `nats`. See [Applications](/get-started/workloads/applications).
+4. System application `system-<agentName>` and catalog microservice `nats`. See [Applications](/guides/workloads/applications).
 5. `server.conf` or `leaf.conf` in ConfigMap `nats-server-conf-<agent>`, mounted at `/etc/nats/config`.
 6. An account-JWT resolver bundle. The scope differs for server and leaf.
 7. TLS secret mounts. A server also gets system-user credentials.
@@ -75,7 +75,7 @@ System users are `admin-hub` on the hub and `admin-server-<agent>` on other serv
 
 Adding or removing server nodes recomputes cluster routes for every server. A single-member cluster that gains a second member rebuilds the NATS container config.
 
-How account JWTs update when applications change is in [NATS JWT authentication](/security/nats-jwt-authentication) and [Message bus](/learn/message-bus).
+How account JWTs update when applications change is in [NATS JWT authentication](/learn/message-bus) and [Message bus](/learn/message-bus).
 
 ## Leaf
 
@@ -109,4 +109,3 @@ A host change, or a role that crosses `none`, reissues certificates and flags vo
 
 Default `leaf` is enough for most Edgelet nodes. The Controller provisions the process, trust, and links.
 
-<EditPageAdmonition />

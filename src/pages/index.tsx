@@ -1,57 +1,37 @@
 import React from 'react';
-import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import HomepageFeatures from '@site/src/components/HomepageFeatures';
-import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './index.module.css';
 
 type SiteCustomFields = {
-  distribution: 'datasance' | 'iofog';
   productName: string;
-  heroLogoSrc: string;
   siteTagline: string;
 };
 
+// Docs home hero in dds (D8): light ground, text left, one primary action.
 function HomepageHeader(): React.JSX.Element {
   const {siteConfig} = useDocusaurusContext();
   const fields = siteConfig.customFields as SiteCustomFields;
-  const heroLogo = useBaseUrl(fields.heroLogoSrc);
 
   return (
-    <header
-      className={clsx(
-        'hero',
-        styles.heroBanner,
-        styles[`heroBanner_${fields.distribution}`],
-      )}>
-      <div className="container">
-        <img
-          src={heroLogo}
-          alt={fields.productName}
-          className={clsx(
-            styles.heroLogo,
-            fields.distribution === 'datasance' && styles.heroLogo_datasance,
-            fields.distribution === 'iofog' && styles.heroLogo_iofog,
-          )}
-        />
-        <h1 className={clsx('hero__title', styles.heroTitle)}>
-          {fields.productName} documentation
-        </h1>
-        <p className={clsx('hero__subtitle', styles.heroSubtitle)}>{fields.siteTagline}</p>
+    // A section, not a header: the page already has the site header as its banner landmark.
+    <section className={styles.hero}>
+      <div className={styles.heroInner}>
+        <p className="ds-label-sm">Documentation</p>
+        <h1 className={styles.heroTitle}>{fields.productName} documentation</h1>
+        <p className={styles.heroLead}>{fields.siteTagline}</p>
         <div className={styles.buttons}>
-          <Link
-            className={clsx('button button--lg', styles.heroCta, styles.heroCtaPrimary)}
-            to="/get-started/welcome">
-            Get Started
+          <Link className="ds-btn ds-btn--primary ds-btn--lg" to="/get-started/welcome">
+            Get started
           </Link>
-          <Link className={clsx('button button--lg', styles.heroCta, styles.heroCtaSecondary)} to="/learn">
-            Learn
+          <Link className="ds-btn ds-btn--secondary ds-btn--lg" to="/learn">
+            Learn how PoT works
           </Link>
         </div>
       </div>
-    </header>
+    </section>
   );
 }
 
@@ -61,8 +41,8 @@ export default function Home(): React.JSX.Element {
 
   return (
     <Layout title={`${fields.productName} documentation`} description={fields.siteTagline}>
-      <HomepageHeader />
       <main>
+        <HomepageHeader />
         <HomepageFeatures />
       </main>
     </Layout>

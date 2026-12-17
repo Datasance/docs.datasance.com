@@ -1,16 +1,9 @@
 ---
 title: Application templates
-description: kind ApplicationTemplate is a reusable blueprint. Variables and an application skeleton, instantiated by kind Application.
-keywords: [application template, yaml, variables, liquid, deploy, v3.9]
+description: How an application template stores a reusable application layout with variables, and how an application fills them in.
+keywords: [application template, yaml, variables, liquid, deploy]
 slug: /learn/workloads/application-templates
 ---
-
-import Link from '@docusaurus/Link';
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import CliName from '@site/src/components/flavor/CliName';
-import { CLI_DOCS_DIR, CLI_NAME } from '@site/src/config/distribution';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 # Application templates
 
@@ -18,9 +11,9 @@ An **application template** is a reusable blueprint for applications. It stores 
 
 Use a template when the same app shape (microservice layout, NATS policy, variable slots) is deployed many times with different values. For one service, use a [microservice template](/learn/workloads/microservice-templates). For a one-off layout, deploy [kind: Application](/learn/workloads/applications) directly.
 
-The short primer is [Templates](/get-started/workloads/templates). Field tables are on [Application template fields](/reference/yaml/application-template).
+The short primer is [Templates](/guides/workloads/templates). Field tables are on [Application template fields](/reference/yaml/application-template).
 
-In EdgeOps Console, templates are under [Catalog and templates](/get-started/edgeops-console/catalog-and-templates) (Config → App Templates). There is no Configure → Workloads menu.
+In the EdgeOps Console, templates are on the [Catalog and templates](/get-started/edgeops-console/catalog-and-templates) page.
 
 ## Instantiate
 
@@ -32,9 +25,11 @@ Variables are substituted at deploy. Quote placeholders in YAML, for example `"{
 
 ## What `deploy -f` does
 
-<CliBlock>{`{{CLI_NAME}} deploy -f app-template.yaml -n my-ecn`}</CliBlock>
+```bash
+potctl deploy -f app-template.yaml -n default
+```
 
-<Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_deploy`}>deploy</Link> parses `spec` in non-strict mode, looks up the template by name, then creates or updates it. Deploy the same `metadata.name` again to update.
+[`potctl deploy`](/reference/cli/potctl/potctl_deploy) parses `spec` in non-strict mode, looks up the template by name, then creates or updates it. Deploy the same `metadata.name` again to update.
 
 Identity is `metadata.name`. `spec.name` is an optional copy of that name.
 
@@ -44,14 +39,12 @@ Identity is `metadata.name`. `spec.name` is an optional copy of that name.
 
 `application-name` has no default. The [application that instantiates this template](/learn/workloads/applications) supplies it, along with any port or node overrides.
 
-<FlavorYaml title="minimal.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="minimal.yaml"
+apiVersion: datasance.com/v3
 kind: ApplicationTemplate
 metadata:
   name: edge-app-template
-  namespace: my-ecn
+  namespace: default
 spec:
   description: Sample application template with one microservice slot
   variables:
@@ -71,7 +64,7 @@ spec:
           name: "{{agent-name}}"
         images:
           registry: remote
-          amd64: {{REGISTRY}}/example/web:latest
+          amd64: ghcr.io/example/web:latest
         container:
           ports:
             - internal: 80
@@ -79,16 +72,12 @@ spec:
               protocol: tcp
 ```
 
-</FlavorYaml>
-
 ### Two services on one Edgelet node
 
 Both services share `agentName`. The viewer port comes from `externalPort`. NATS is enabled with the default account and user rules, which must already exist if you rely on those names. See [NATS access](/learn/workloads/nats-access).
 
-<FlavorYaml title="healthcare-wearable-template.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="healthcare-wearable-template.yaml"
+apiVersion: datasance.com/v3
 kind: ApplicationTemplate
 metadata:
   name: healthcare-wearable-template
@@ -136,21 +125,19 @@ spec:
               protocol: tcp
 ```
 
-</FlavorYaml>
-
 Node tuning stays on the Edgelet node. Leave `agent.config` off the template microservice.
 
 ## Commands
 
-<CliBlock>{`{{CLI_NAME}} get application-templates -n my-ecn
-{{CLI_NAME}} describe application-template edge-app-template -n my-ecn
-{{CLI_NAME}} delete application-template edge-app-template -n my-ecn`}</CliBlock>
+```bash
+potctl get application-templates -n default
+potctl describe application-template edge-app-template -n default
+potctl delete application-template edge-app-template -n default
+```
 
 ## Related
 
 - [Application template fields](/reference/yaml/application-template)
 - [Applications](/learn/workloads/applications)
 - [Microservice templates](/learn/workloads/microservice-templates)
-- [Templates](/get-started/workloads/templates)
-
-<EditPageAdmonition />
+- [Templates](/guides/workloads/templates)

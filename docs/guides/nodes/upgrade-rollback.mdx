@@ -1,0 +1,82 @@
+---
+title: Upgrade and roll back Edgelet
+description: Upgrade Edgelet nodes to the version the Controller expects, or roll them back, with potctl. When to redeploy instead, and what happens to workloads.
+keywords: [edgelet upgrade, rollback, ota, edgelet node]
+slug: /guides/nodes/upgrade-rollback
+---
+
+# Upgrade and roll back Edgelet
+
+potctl upgrades Edgelet nodes to the version the Controller expects, and can roll a node back to its previous release. For the current platform train, that is Edgelet <EdgeletVersion /> or later.
+
+## Upgrade with potctl
+
+```bash
+potctl upgrade agent zebra-1
+```
+
+Optional target pin:
+
+```bash
+potctl upgrade agent zebra-1 --semver {{EDGELET_VERSION}}
+```
+
+The Controller schedules an **asynchronous** upgrade on the node. Poll status with **`describe agent`** (`isReadyToUpgrade`, version fields). Upgrade can take several minutes.
+
+Verify:
+
+```bash
+potctl get agents
+potctl describe agent zebra-1
+```
+
+If the version does not change, check logs on the host:
+
+```bash
+sudo journalctl -u edgelet -n 100 --no-pager
+tail -f /var/log/edgelet/daemon-startup.log
+```
+
+### Upgrade vs redeploy
+
+| Path | When to use |
+| ---- | ----------- |
+| **`upgrade agent`** | Node already enrolled; Controller-driven OTA to the expected train version |
+| **`deploy -f`** with new **`spec.package.version`** or image | Re-run bootstrap install path (for example major jump, broken OTA, or host repair) |
+
+Nodes that still run the old Java agent can't be upgraded in place. Replace them with new Edgelet nodes. See [Migrating to v3.8.0](/release-notes/migrating-to-v3-8).
+
+## Roll back with potctl
+
+```bash
+potctl rollback agent zebra-1
+```
+
+Rollback uses the previous release recorded on the node during the last successful upgrade.
+
+## On-host OTA (linux)
+
+Fleet upgrades on linux use **two layers** (thin binary + fat embed). Operators may also run:
+
+```bash
+sudo sh /usr/share/edgelet/install.sh --upgrade --version=v{{EDGELET_VERSION}}
+sudo sh /usr/share/edgelet/install.sh --rollback
+```
+
+See [Edgelet installation](/reference/edgelet/installation) for airgap, controller-driven OTA, and runtime split restart order.
+
+## Workload impact
+
+| Action | Typical workload impact |
+| ------ | ----------------------- |
+| Thin binary upgrade | Edgelet restarts briefly. Microservices can keep running with the runtime split. |
+| Fat bundle upgrade | `edgelet-containerd` restarts, then `edgelet`. Edgelet recreates the microservices. |
+| `rollback agent` | Same as upgrade path in reverse |
+
+See [Workload continuity](/reference/edgelet/workload-continuity) for embedded engine restart ordering.
+
+## See also
+
+- [potctl upgrade agent](/reference/cli/potctl/potctl_upgrade) - CLI reference
+- [Edgelet installation](/reference/edgelet/installation) - `install.sh` and OTA receipts
+- [Persistence](/reference/edgelet/persistence) - backup before major upgrades

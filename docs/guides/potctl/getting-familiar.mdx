@@ -1,0 +1,75 @@
+---
+title: Get to know potctl
+description: The potctl commands you use most, how namespaces work, and how to inspect a running cluster.
+keywords: [potctl, cli, namespaces, commands, get, describe]
+slug: /guides/potctl/getting-familiar
+---
+
+# Get to know potctl
+
+potctl is the command-line tool for PoT. You use it to install the control plane and Edgelet nodes, deploy YAML files, and inspect what runs. To install it, see [Install potctl](/get-started/cli/introduction).
+
+Run `potctl` with no arguments to list its commands, and add `--help` to any command for its flags. Every command and flag is in the [potctl reference](/reference/cli/potctl/potctl).
+
+```bash
+potctl version
+potctl deploy --help
+```
+
+## Namespaces
+
+Every potctl command works in one namespace. Each namespace holds the connection to one cluster. If you leave out `-n`, potctl uses `default`. On Kubernetes, the potctl namespace is the Kubernetes namespace where the control plane runs.
+
+```bash
+potctl create namespace plant-a
+potctl get namespaces
+potctl configure current-namespace plant-a
+potctl delete namespace plant-a
+```
+
+## Inspect the cluster
+
+List resources with `get`:
+
+```bash
+potctl get controllers
+potctl get agents
+potctl get applications
+potctl get microservices
+potctl get all
+```
+
+See details and status with `describe`:
+
+```bash
+potctl describe controlplane
+potctl describe controller ctrl-1
+potctl describe agent edge-1
+potctl describe application line-monitor
+potctl describe microservice line-monitor/reader
+```
+
+Read logs with `logs`:
+
+```bash
+potctl logs controller ctrl-1
+potctl logs agent edge-1
+potctl logs microservice line-monitor/reader
+```
+
+## Common tasks
+
+| Task | Command | Guide |
+| --- | --- | --- |
+| Deploy or update anything | `potctl deploy -f FILE` | [Deploy and delete resources](/guides/potctl/resource-management) |
+| Move a microservice to another node | `potctl move microservice APP/NAME NODE` | [Microservices](/learn/workloads/microservices) |
+| Free disk space on a node | `potctl prune agent NODE` | [Prune images](/guides/nodes/image-pruning) |
+| Detach or attach a node | `potctl detach agent NODE`, `potctl attach agent NODE` | [Attach and detach](/guides/nodes/attach-detach) |
+| Move a node to another namespace | `potctl move agent NODE NAMESPACE` | [Attach and detach](/guides/nodes/attach-detach) |
+| Send a model or knowledge to nodes | `potctl attach model NAME NODE...` | [AI model catalog](/learn/config/ai-model-catalog) |
+| Open the EdgeOps Console | `potctl view` | [EdgeOps Console](/get-started/edgeops-console) |
+
+## Related
+
+- [Connect to a cluster](/guides/potctl/connect-disconnect)
+- [Manage Edgelet nodes](/guides/nodes)

@@ -1,0 +1,56 @@
+---
+title: Prepare remote hosts
+description: SSH keys and passwordless sudo on remote hosts before potctl deploys the control plane and Edgelet nodes.
+keywords: [remote hosts, ssh, sudo, edgelet, deploy]
+slug: /guides/deploy/prepare-your-remote-hosts
+---
+
+# Prepare remote hosts
+
+potctl installs the Controller and Edgelet on your hosts over SSH. Do these steps on every host you plan to use: the Controller hosts, if the control plane runs on hosts, and every Edgelet node.
+
+## Add an SSH public key
+
+potctl uses the private key you reference in deploy YAML (`ssh.keyFile`). Install the matching public key on the remote user account:
+
+```bash
+ssh-copy-id -i ~/.ssh/id_rsa.pub <username>@<controller-or-edgelet-hostname>
+```
+
+Do this for:
+
+- The **Controller host** when you deploy a remote **`ControlPlane`** (not when the Controller runs only on Kubernetes).
+- Every **Edgelet node** host you list under **`kind: Agent`**.
+
+Keep the private key path. You will use the same key in **`ssh.keyFile`**.
+
+## Add the SSH user to the sudo group
+
+potctl runs bootstrap scripts with sudo on remote Linux hosts:
+
+```bash
+usermod -aG sudo $USER
+```
+
+Log out and back in so group membership applies.
+
+## Allow passwordless sudo
+
+potctl cannot answer sudo password prompts over SSH. On each host, ensure sudoers allows NOPASSWD for your deploy user. With `visudo`, confirm a line like:
+
+```text
+%sudo ALL=(ALL) NOPASSWD:ALL
+```
+
+The embedded **`check_prereqs.sh`** layer verifies passwordless sudo before install proceeds.
+
+## Airgap and container engines
+
+| Deploy path | Host preparation |
+| ----------- | ---------------- |
+| **Native Edgelet** (default) | Sudo and SSH only. Edge hosts do not need outbound registry access when you use **`airgap: true`** and **`package.version`**. |
+| **Container Edgelet** (`deploymentType: container`) | Install **docker** or **podman** on the host before deploy, or supply a custom **`scripts.deps`** layer. Required for [airgap container](/guides/deploy/air-gapped) flows. |
+
+The machine that runs potctl needs registry access to pull images or stage Edgelet binaries. Edge hosts receive artifacts over SSH.
+
+Next, deploy the control plane [on hosts](/guides/deploy/remote-control-plane) or [on Kubernetes](/guides/deploy/kubernetes-prepare-cluster). Once it runs, [add Edgelet nodes](/guides/nodes/add-edgelet-nodes).

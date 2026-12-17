@@ -1,5 +1,5 @@
 # URL migration map — current (v3.9) docs only.
-# Redirect generation: Plan 13-2. ioFog: duplicate each legacy_path and canonical_path with /iofog prefix.
+# Redirect generation: Plan 13-2. /iofog/* URLs redirect to the same Datasance path (Phase 8, D1).
 #
 # phase:
 #   migrate — permanent redirect to canonical_path
@@ -63,6 +63,360 @@ redirects:
     phase: migrate
   - legacy_path: /security/introduction
     canonical_path: /learn/security/securing-cluster
+    phase: migrate
+  # D8.3: the Router and NATS pages moved to the component reference (submodules).
+  - legacy_path: /learn/platform-components/router
+    canonical_path: /reference/router
+    phase: migrate
+  - legacy_path: /learn/platform-components/nats-server
+    canonical_path: /reference/nats-server
+    phase: migrate
+
+  # D8.4: task pages moved to /guides/, the /learn/edgelet/ hand copies were replaced by the
+  # Edgelet reference (locked website URL map, `moves`), and orphaned pages were removed.
+  - legacy_path: /get-started/deploy/introduction
+    canonical_path: /guides/deploy
+    phase: migrate
+  - legacy_path: /get-started/deploy
+    canonical_path: /guides/deploy
+    phase: migrate
+  - legacy_path: /get-started/deploy/kubernetes-prepare-cluster
+    canonical_path: /guides/deploy/kubernetes-prepare-cluster
+    phase: migrate
+  - legacy_path: /get-started/deploy/kubernetes-helm
+    canonical_path: /guides/deploy/kubernetes-helm
+    phase: migrate
+  - legacy_path: /get-started/deploy/kubernetes-cli
+    canonical_path: /guides/deploy/kubernetes-potctl
+    phase: migrate
+  - legacy_path: /get-started/deploy/prepare-your-network
+    canonical_path: /guides/deploy/prepare-your-network
+    phase: migrate
+  - legacy_path: /get-started/deploy/prepare-your-remote-hosts
+    canonical_path: /guides/deploy/prepare-your-remote-hosts
+    phase: migrate
+  - legacy_path: /get-started/deploy/remote-control-plane
+    canonical_path: /guides/deploy/remote-control-plane
+    phase: migrate
+  - legacy_path: /get-started/deploy/database
+    canonical_path: /guides/deploy/external-database
+    phase: migrate
+  - legacy_path: /get-started/deploy/embedded-oidc
+    canonical_path: /guides/deploy/embedded-oidc
+    phase: migrate
+  - legacy_path: /get-started/deploy/external-oidc
+    canonical_path: /guides/deploy/external-oidc
+    phase: migrate
+  - legacy_path: /get-started/deploy/external-oidc-providers
+    canonical_path: /guides/deploy/external-oidc-providers
+    phase: migrate
+  - legacy_path: /get-started/deploy/airgap-deployment
+    canonical_path: /guides/deploy/air-gapped
+    phase: migrate
+  - legacy_path: /get-started/edgelet-nodes/introduction
+    canonical_path: /guides/nodes
+    phase: migrate
+  - legacy_path: /get-started/deploy/setup-edgelet-nodes
+    canonical_path: /guides/nodes/add-edgelet-nodes
+    phase: migrate
+  - legacy_path: /get-started/edgelet-nodes/configuration-updates
+    canonical_path: /guides/nodes/configuration-updates
+    phase: migrate
+  - legacy_path: /get-started/edgelet-nodes/edgeguard
+    canonical_path: /guides/nodes/edgeguard
+    phase: migrate
+  - legacy_path: /get-started/edgelet-nodes/attach-detach
+    canonical_path: /guides/nodes/attach-detach
+    phase: migrate
+  - legacy_path: /get-started/edgelet-nodes/volume-distribution
+    canonical_path: /guides/nodes/volume-distribution
+    phase: migrate
+  - legacy_path: /get-started/edgelet-nodes/image-pruning
+    canonical_path: /guides/nodes/image-pruning
+    phase: migrate
+  - legacy_path: /get-started/edgelet-nodes/upgrade-rollback
+    canonical_path: /guides/nodes/upgrade-rollback
+    phase: migrate
+  - legacy_path: /get-started/edgelet-nodes/reconcile
+    canonical_path: /guides/nodes/reconcile
+    phase: migrate
+  - legacy_path: /get-started/workloads
+    canonical_path: /guides/workloads
+    phase: migrate
+  - legacy_path: /get-started/workloads/applications
+    canonical_path: /guides/workloads/applications
+    phase: migrate
+  - legacy_path: /get-started/workloads/templates
+    canonical_path: /guides/workloads/templates
+    phase: migrate
+  - legacy_path: /get-started/workloads/registries
+    canonical_path: /guides/workloads/registries
+    phase: migrate
+  - legacy_path: /get-started/workloads/models-and-knowledge
+    canonical_path: /guides/workloads/models-and-knowledge
+    phase: migrate
+  - legacy_path: /get-started/workloads/config
+    canonical_path: /guides/workloads/config
+    phase: migrate
+  - legacy_path: /learn/operate
+    canonical_path: /guides/operate
+    phase: migrate
+  - legacy_path: /learn/operate/observe-troubleshoot
+    canonical_path: /guides/operate/observe-troubleshoot
+    phase: migrate
+  - legacy_path: /learn/operate/node-debugging
+    canonical_path: /guides/operate/node-logs-and-exec
+    phase: migrate
+  - legacy_path: /learn/workloads/debugging
+    canonical_path: /guides/operate/workload-logs-and-exec
+    phase: migrate
+  - legacy_path: /get-started/edgelet-nodes/debugging
+    canonical_path: /guides/operate/debug-a-node
+    phase: migrate
+  - legacy_path: /get-started/cli/getting-familiar
+    canonical_path: /guides/potctl/getting-familiar
+    phase: migrate
+  - legacy_path: /get-started/cli/resource-management
+    canonical_path: /guides/potctl/resource-management
+    phase: migrate
+  - legacy_path: /get-started/cli/connect-disconnect
+    canonical_path: /guides/potctl/connect-disconnect
+    phase: migrate
+  - legacy_path: /developing-microservices/debugging
+    canonical_path: /guides/operate/workload-logs-and-exec
+    phase: migrate
+  - legacy_path: /getting-started/quick-start-minikube
+    canonical_path: /get-started/quick-start-local
+    phase: migrate
+  - legacy_path: /legacy-agent-v3-7
+    canonical_path: /release-notes/migrating-to-v3-8
+    phase: migrate
+  - legacy_path: /security/certificates-manager
+    canonical_path: /learn/config/certificates
+    phase: migrate
+  - legacy_path: /security/nats-account-rule
+    canonical_path: /learn/message-bus/account-rules
+    phase: migrate
+  - legacy_path: /security/nats-jwt-authentication
+    canonical_path: /learn/message-bus
+    phase: migrate
+  - legacy_path: /security/nats-user-rule
+    canonical_path: /learn/message-bus/user-rules
+    phase: migrate
+  - legacy_path: /security/role-bindings
+    canonical_path: /learn/access-control/role-bindings
+    phase: migrate
+  - legacy_path: /security/roles
+    canonical_path: /learn/access-control/roles
+    phase: migrate
+  - legacy_path: /learn/edgelet/api-rbac
+    canonical_path: /reference/edgelet/edgelet-api-v1-rbac-resources
+    phase: migrate
+  - legacy_path: /learn/edgelet/api
+    canonical_path: /reference/edgelet/edgelet-api-v1
+    phase: migrate
+  - legacy_path: /learn/edgelet/architecture
+    canonical_path: /reference/edgelet/architecture
+    phase: migrate
+  - legacy_path: /learn/edgelet/cgroups
+    canonical_path: /reference/edgelet/cgroups
+    phase: migrate
+  - legacy_path: /learn/edgelet/configuration
+    canonical_path: /reference/edgelet/config
+    phase: migrate
+  - legacy_path: /learn/edgelet/container-engines
+    canonical_path: /reference/edgelet/container-engine
+    phase: migrate
+  - legacy_path: /learn/edgelet/control-plane
+    canonical_path: /reference/edgelet/control-plane
+    phase: migrate
+  - legacy_path: /learn/edgelet/deployment
+    canonical_path: /reference/edgelet/deployment
+    phase: migrate
+  - legacy_path: /learn/edgelet/dns
+    canonical_path: /reference/edgelet/dns
+    phase: migrate
+  - legacy_path: /learn/edgelet/edgeguard
+    canonical_path: /reference/edgelet/edgeguard
+    phase: migrate
+  - legacy_path: /learn/edgelet/engine-lifecycle
+    canonical_path: /reference/edgelet/container-engine-lifecycle
+    phase: migrate
+  - legacy_path: /learn/edgelet/exec-sessions
+    canonical_path: /reference/edgelet/exec-sessions
+    phase: migrate
+  - legacy_path: /learn/edgelet/init-systems
+    canonical_path: /reference/edgelet/init-systems
+    phase: migrate
+  - legacy_path: /learn/edgelet/installation
+    canonical_path: /reference/edgelet/installation
+    phase: migrate
+  - legacy_path: /learn/edgelet/knowledge
+    canonical_path: /reference/edgelet/knowledge
+    phase: migrate
+  - legacy_path: /learn/edgelet/logging
+    canonical_path: /reference/edgelet/logging
+    phase: migrate
+  - legacy_path: /learn/edgelet/manifests
+    canonical_path: /reference/edgelet/manifest-reference
+    phase: migrate
+  - legacy_path: /learn/edgelet/models
+    canonical_path: /reference/edgelet/models
+    phase: migrate
+  - legacy_path: /learn/edgelet/oci-artifacts
+    canonical_path: /reference/edgelet/oci-artifacts
+    phase: migrate
+  - legacy_path: /learn/edgelet
+    canonical_path: /reference/edgelet
+    phase: migrate
+  - legacy_path: /learn/edgelet/persistence
+    canonical_path: /reference/edgelet/persistence
+    phase: migrate
+  - legacy_path: /learn/edgelet/troubleshooting
+    canonical_path: /reference/edgelet/troubleshooting
+    phase: migrate
+  - legacy_path: /learn/edgelet/volumes
+    canonical_path: /reference/edgelet/volumes
+    phase: migrate
+  - legacy_path: /learn/edgelet/workload-continuity
+    canonical_path: /reference/edgelet/workload-continuity
+    phase: migrate
+  - legacy_path: /learn/edgelet/workload-metadata
+    canonical_path: /reference/edgelet/workload-metadata
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/auth
+    canonical_path: /reference/edgelet/modules/auth
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/controlplane
+    canonical_path: /reference/edgelet/modules/controlplane
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/dnsresolver
+    canonical_path: /reference/edgelet/modules/dnsresolver
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/edgeguard
+    canonical_path: /reference/edgelet/modules/edgeguard
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/edgeletapi
+    canonical_path: /reference/edgelet/modules/edgeletapi
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/engines
+    canonical_path: /reference/edgelet/modules/engines
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/fieldagent
+    canonical_path: /reference/edgelet/modules/fieldagent
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/gps
+    canonical_path: /reference/edgelet/modules/gps
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/healthcheck
+    canonical_path: /reference/edgelet/modules/healthcheck
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/network
+    canonical_path: /reference/edgelet/modules/network
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/overview
+    canonical_path: /reference/edgelet/modules
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/processmanager
+    canonical_path: /reference/edgelet/modules/processmanager
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/proxy
+    canonical_path: /reference/edgelet/modules/proxy
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/pruning
+    canonical_path: /reference/edgelet/modules/pruning
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/resourceconsumption
+    canonical_path: /reference/edgelet/modules/resourceconsumption
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/resourcemanager
+    canonical_path: /reference/edgelet/modules/resourcemanager
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/runtimeapi
+    canonical_path: /reference/edgelet/modules/runtimeapi
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/serviceaccount
+    canonical_path: /reference/edgelet/modules/serviceaccount
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/statusreporter
+    canonical_path: /reference/edgelet/modules/statusreporter
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/store
+    canonical_path: /reference/edgelet/modules/store
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/supervisor
+    canonical_path: /reference/edgelet/modules/supervisor
+    phase: migrate
+  - legacy_path: /learn/edgelet/modules/volumemount
+    canonical_path: /reference/edgelet/modules/volumemount
+    phase: migrate
+  # D8.4 B2: Core concepts and Architecture merged into Welcome; Download merged into Install potctl.
+  - legacy_path: /get-started/core-concepts
+    canonical_path: /get-started/welcome
+    phase: migrate
+  - legacy_path: /get-started/architecture
+    canonical_path: /get-started/welcome
+    phase: migrate
+  - legacy_path: /get-started/cli/download
+    canonical_path: /get-started/cli/introduction
+    phase: migrate
+  # D8.4 B3: Controller add-on merged into Several controllers.
+  - legacy_path: /learn/control-plane/controller-add-on
+    canonical_path: /learn/control-plane/remote-ha
+    phase: migrate
+  # Phase 8.5 (2026-12-13): live docs.datasance.com URLs with no page on develop.
+  # The cluster-setup and workload-deployments pages were empty on the live site; each
+  # goes to the nearest current page.
+  - legacy_path: /contributing/
+    canonical_path: /contributing/guidelines
+    phase: migrate
+  - legacy_path: /getting-started/
+    canonical_path: /get-started/welcome
+    phase: migrate
+  - legacy_path: /tutorials/cluster-setup/agent-edge-leaf
+    canonical_path: /tutorials/chained-nodes
+    phase: migrate
+  - legacy_path: /tutorials/cluster-setup/agent-interior-server
+    canonical_path: /tutorials/chained-nodes
+    phase: migrate
+  - legacy_path: /tutorials/cluster-setup/agent-wasm
+    canonical_path: /tutorials/webassembly
+    phase: migrate
+  - legacy_path: /tutorials/cluster-setup/airgap-agent
+    canonical_path: /guides/deploy/air-gapped
+    phase: migrate
+  - legacy_path: /tutorials/cluster-setup/cp-vault
+    canonical_path: /tutorials
+    phase: migrate
+  - legacy_path: /tutorials/cluster-setup/k8s-ingress
+    canonical_path: /guides/deploy/kubernetes-helm
+    phase: migrate
+  - legacy_path: /tutorials/cluster-setup/remote-cp-airgap
+    canonical_path: /guides/deploy/air-gapped
+    phase: migrate
+  - legacy_path: /tutorials/cluster-setup/remote-cp-ha-tls
+    canonical_path: /learn/control-plane/remote-ha
+    phase: migrate
+  - legacy_path: /tutorials/workload-deployments/app-template
+    canonical_path: /learn/workloads/application-templates
+    phase: migrate
+  - legacy_path: /tutorials/workload-deployments/clickshouse-db
+    canonical_path: /guides/workloads/open-source-apps
+    phase: migrate
+  - legacy_path: /tutorials/workload-deployments/microservice-template
+    canonical_path: /learn/workloads/microservice-templates
+    phase: migrate
+  - legacy_path: /tutorials/workload-deployments/nodered
+    canonical_path: /guides/workloads/open-source-apps
+    phase: migrate
+  - legacy_path: /tutorials/workload-deployments/ollama
+    canonical_path: /tutorials/small-llm
+    phase: migrate
+  - legacy_path: /tutorials/workload-deployments/postgre
+    canonical_path: /guides/workloads/open-source-apps
+    phase: migrate
+  - legacy_path: /tutorials/workload-deployments/spin
+    canonical_path: /tutorials/webassembly
     phase: migrate
 
 new_canonical_only:

@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /**
- * Post-build SEO: split sitemap (current vs legacy), generate llms.txt and llms-full.txt.
+ * Post-build SEO: split sitemap (current vs legacy), generate llms.txt and llms-full.txt,
+ * and write a Markdown copy of every docs page next to it (<page>.md, decision D10).
  */
 
 const fs = require('fs');
 const path = require('path');
+const versions = require('../../src/config/versions.json');
 const {
   SITE_URL,
   DOCS_BASE_PATH,
@@ -12,6 +14,7 @@ const {
   PRODUCT_NAME,
   docLink,
   loadDocContent,
+  mdxToPlainMarkdown,
 } = require('./doc-utils');
 
 function sitePath(pathname) {
@@ -44,16 +47,12 @@ function getLlmsSections() {
       heading: 'Get started',
       entries: [
         { docId: 'get-started/welcome' },
-        { docId: 'get-started/core-concepts' },
-        { docId: 'get-started/architecture' },
-        { docId: 'get-started/quick-start-local' },
-        { docId: 'get-started/deploy/introduction' },
-        { docId: 'get-started/deploy/embedded-oidc' },
-        { docId: 'get-started/deploy/external-oidc' },
-        { docId: 'get-started/edgelet-nodes/introduction' },
-        { docId: 'get-started/workloads/overview' },
         { docId: 'get-started/cli/introduction' },
-        { docId: 'get-started/edgeops-console/shell' },
+        { docId: 'get-started/quick-start-local' },
+        { docId: 'get-started/quick-start-kubernetes' },
+        { docId: 'get-started/quick-start-remote' },
+        { docId: 'get-started/eclipse-iofog-users' },
+        { docId: 'reference/edgeops-console/01-edgeops-console/index' },
         { docId: 'get-started/edgeops-console/hosting' },
       ],
     },
@@ -63,7 +62,6 @@ function getLlmsSections() {
         { docId: 'learn/overview' },
         { docId: 'learn/control-plane/overview' },
         { docId: 'learn/edgelet-nodes/overview' },
-        { docId: 'learn/edgelet/overview', title: 'Get to know Edgelet' },
         { docId: 'learn/workloads/overview' },
         { docId: 'learn/config/overview' },
         { docId: 'learn/network/overview' },
@@ -71,8 +69,18 @@ function getLlmsSections() {
         { docId: 'learn/access-control/overview' },
         { docId: 'learn/security/securing-cluster' },
         { docId: 'learn/platform-components/overview' },
-        { docId: 'learn/operate/overview' },
-        { docId: 'learn/operate/node-debugging', title: 'Node logs and exec' },
+      ],
+    },
+    {
+      heading: 'Guides',
+      entries: [
+        { docId: 'guides/deploy/overview' },
+        { docId: 'guides/deploy/embedded-oidc' },
+        { docId: 'guides/deploy/external-oidc' },
+        { docId: 'guides/nodes/overview' },
+        { docId: 'guides/workloads/overview' },
+        { docId: 'guides/operate/overview' },
+        { docId: 'guides/operate/node-logs-and-exec', title: 'Node logs and exec' },
       ],
     },
     {
@@ -88,12 +96,9 @@ function getLlmsSections() {
       entries: [
         { docId: 'reference/overview' },
         { docId: 'reference/documentation-archive' },
-        { docId: 'reference/controller/controller-config' },
+        { docId: 'reference/controller/index' },
         { docId: 'reference/cli/edgelet/index', title: 'Edgelet CLI' },
-        {
-          docId: `reference/cli/${CLI_NAME}/${CLI_NAME}`,
-          title: `${CLI_NAME} CLI`,
-        },
+        { docId: 'reference/potctl/index', title: 'potctl reference' },
       ],
     },
     {
@@ -114,26 +119,20 @@ function getLlmsSections() {
         {
           docId: '__url__',
           title: 'Controller API',
-          note: 'Interactive Controller API docs (v3.9.0).',
-          url: sitePath('/api/v3.9.0/controller'),
+          note: 'Interactive Controller API docs (OpenAPI).',
+          url: sitePath('/api/controller'),
         },
         {
           docId: '__url__',
           title: 'Edgelet API',
-          note: 'Interactive Edgelet API docs (v1.1.0).',
-          url: sitePath('/api/v1.1.0/edgelet'),
+          note: 'Interactive Edgelet API docs (OpenAPI).',
+          url: sitePath('/api/edgelet'),
         },
       ],
     },
     {
       heading: 'Older docs',
       entries: [
-        {
-          docId: '__url__',
-          title: 'v3.9.0 docs snapshot',
-          note: 'Previous patch on this train.',
-          url: sitePath('/v3.9.0/'),
-        },
         {
           docId: '__url__',
           title: 'v3.8.0 docs snapshot',
@@ -188,19 +187,18 @@ function splitSitemap() {
     path.join(BUILD_DIR, 'sitemap-current.xml'),
     sitemapItemsToXml(current),
   );
-  fs.writeFileSync(
-    path.join(BUILD_DIR, 'sitemap-legacy.xml'),
-    sitemapItemsToXml(legacy),
-  );
+  // Archived versions are noindex (scripts/archive), so the legacy sitemap is usually empty:
+  // write it, and list it in the index, only when it has URLs.
   const sitemapPrefix = DOCS_BASE_PATH.replace(/\/$/, '') || '';
-  fs.writeFileSync(
-    SITEMAP_PATH,
-    sitemapIndexXml(SITE_URL, [
-      `${sitemapPrefix}/sitemap-current.xml`,
-      `${sitemapPrefix}/sitemap-legacy.xml`,
-    ]),
-  );
-
+  const sitemaps = [`${sitemapPrefix}/sitemap-current.xml`];
+  const legacyPath = path.join(BUILD_DIR, 'sitemap-legacy.xml');
+  if (legacy.length) {
+    fs.writeFileSync(legacyPath, sitemapItemsToXml(legacy));
+    sitemaps.push(`${sitemapPrefix}/sitemap-legacy.xml`);
+  } else if (fs.existsSync(legacyPath)) {
+    fs.unlinkSync(legacyPath);
+  }
+  fs.writeFileSync(SITEMAP_PATH, sitemapIndexXml(SITE_URL, sitemaps));
   console.log(
     `postbuild-seo: sitemap split - current=${current.length}, legacy=${legacy.length}`,
   );
@@ -226,15 +224,18 @@ function generateLlmsTxt() {
   const lines = [
     `# ${PRODUCT_NAME} Documentation`,
     '',
-    '> Official docs for platform train v3.9.3. In-place upgrade from v3.9.0 and v3.8.0. A move from v3.7 field deployments is greenfield.',
+    `> Official docs for platform train ${versions.docsLabel} (current release ${versions.platformTrain}, Edgelet ${versions.edgeletVersion}). In-place upgrade from v3.8.0 and earlier v3.9 releases. A move from v3.7 field deployments is greenfield.`,
     '',
     'Deploy a Control Plane on Kubernetes or remote hosts, connect Edgelet nodes, and run containerized microservices.',
     '',
-    `v3.9.3 upgrades in place from v3.9.0 and v3.8.0. A move from v3.7 needs a new Controller database, Edgelet v1.1.3 on every node, and ${CLI_NAME} v3.9.3. Legacy Java iofog-agent and v3.7 field agents are not supported on this Controller.`,
+    `${versions.docsLabel} upgrades in place from v3.8.0 and earlier v3.9 releases. A move from v3.7 needs a new Controller database, Edgelet v${versions.edgeletVersion} on every node, and ${CLI_NAME} v${versions.platformTrain}. Legacy Java iofog-agent and v3.7 field agents are not supported on this Controller.`,
     '',
     'The web UI is EdgeOps Console, embedded in the Controller image. Authentication defaults to embedded OIDC.',
     '',
     `Full corpus: [llms-full.txt](${sitePath('/llms-full.txt')}).`,
+    '',
+    'Every docs page also has a Markdown copy: add `.md` to its URL, for example',
+    `${sitePath('/get-started/welcome.md')}.`,
     '',
   ];
 
@@ -257,7 +258,7 @@ function generateLlmsFullTxt() {
   const blocks = [
     `# ${PRODUCT_NAME} Documentation (full corpus)`,
     '',
-    '> Full text of the current v3.9.3 guides. Generated at build time. CLI command pages and OpenAPI specs are linked from llms.txt.',
+    `> Full text of the current ${versions.docsLabel} guides. Generated at build time. CLI command pages and OpenAPI specs are linked from llms.txt.`,
     '',
   ];
 
@@ -282,10 +283,48 @@ function generateLlmsFullTxt() {
   console.log(`postbuild-seo: wrote llms-full.txt (${output.length} bytes)`);
 }
 
+/**
+ * Docs metadata written by the docs plugin during the build: one JSON file per page, with
+ * its source file and its permalink. Every docs page, the generated reference included.
+ */
+function listBuiltDocs() {
+  const dir = path.resolve(__dirname, '..', '..', '.docusaurus', 'docusaurus-plugin-content-docs', 'default');
+  if (!fs.existsSync(dir)) {
+    throw new Error(`Missing ${dir}. Run docusaurus build first.`);
+  }
+  return fs
+    .readdirSync(dir)
+    .filter((name) => name.startsWith('site-docs-') && name.endsWith('.json'))
+    .map((name) => JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')))
+    .filter((doc) => doc.permalink && doc.source && doc.source.startsWith('@site/'));
+}
+
+/** <page>.md beside each page: /learn/network -> build/learn/network.md, / -> build/index.md. */
+function writeMarkdownCopies() {
+  let count = 0;
+  for (const doc of listBuiltDocs()) {
+    const sourcePath = path.resolve(__dirname, '..', '..', doc.source.replace(/^@site\//, ''));
+    if (!fs.existsSync(sourcePath)) {
+      throw new Error(`Missing source for ${doc.permalink}: ${doc.source}`);
+    }
+    const permalink = doc.permalink.replace(/\/$/, '') || '/index';
+    const target = path.join(BUILD_DIR, `${permalink}.md`);
+    const body = mdxToPlainMarkdown(fs.readFileSync(sourcePath, 'utf8'));
+    // Most sources open with their own "# Title"; add one only when they don't.
+    const lines = body.startsWith('# ') ? [] : [`# ${doc.title}`, ''];
+    lines.push(`Source: ${sitePath(doc.permalink)}`, '', body, '');
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, lines.join('\n'));
+    count += 1;
+  }
+  console.log(`postbuild-seo: wrote ${count} Markdown page copies`);
+}
+
 function main() {
   splitSitemap();
   generateLlmsTxt();
   generateLlmsFullTxt();
+  writeMarkdownCopies();
 }
 
 if (require.main === module) {

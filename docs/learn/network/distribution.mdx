@@ -4,8 +4,6 @@ description: Which Edgelet nodes open a local listener for a Service. Bare token
 keywords: [service, tags, distribution, bridge port, edgelet node]
 ---
 
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Distribution tags
 
 An Edgelet node opens a local listener on `bridgePort` only when its tags select the Service. Hub `ready` does not mean every node is listening. Kubernetes annotation tags are a second use of the same list.
@@ -51,7 +49,7 @@ A node with `routerMode: none` does not get listeners.
 
 The connector for a microservice is written on the Edgelet node that runs the microservice, whether or not that node's tags select the Service. The listener on that same node appears only when the tags select it.
 
-A microservice on the bridge network of a node that received the listener dials the router on that node. Edgelet DNS reserves `router.default.svc.bridge.local` for the router microservice. See [Bridge DNS](/learn/workloads/microservices#bridge-dns) and [DNS](/learn/edgelet/dns).
+A microservice on the bridge network of a node that received the listener dials the router on that node. Edgelet DNS reserves `router.default.svc.bridge.local` for the router microservice. See [Bridge DNS](/learn/workloads/microservices#bridge-dns) and [DNS](/reference/edgelet/dns).
 
 `checkout-listener` binds bridge port `10024`. A microservice on plant-a or plant-b reaches that listener at `router.default.svc.bridge.local:10024`. Use the `bridgePort` assigned to the Service.
 
@@ -77,5 +75,3 @@ That pass rebuilds `tcpListeners` on the node. Entries whose name ends with `-li
 | Address | The Service name |
 
 The router joins a listener and a connector that share `address`. A microservice on the bridge network dials `router.default.svc.bridge.local` and that `bridgePort`. Traffic for that address goes to the connector on the backend node.
-
-<EditPageAdmonition />

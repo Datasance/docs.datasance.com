@@ -1,0 +1,57 @@
+---
+title: Prune images on Edgelet nodes
+description: Reclaim disk on Edgelet nodes with potctl prune agent, pruningFrequency in AgentConfig, and edgelet system prune on the device.
+keywords: [pruning, edgelet node, potctl prune, pruningFrequency, disk, images]
+slug: /guides/nodes/image-pruning
+---
+
+# Prune images on Edgelet nodes
+
+Edge hardware has little disk space. Edgelet can remove unused images and orphaned volume data on a schedule, or when you ask.
+
+## Prune from potctl
+
+Trigger an immediate image prune on one Edgelet node:
+
+```bash
+potctl prune agent zebra-1
+```
+
+Prune using a **detached** agent record:
+
+```bash
+potctl prune agent zebra-1 --detached
+```
+
+See [potctl prune agent](/reference/cli/potctl/potctl_prune_agent) for flags.
+
+## Scheduled prune via AgentConfig
+
+Set `pruningFrequency` in `AgentConfig`, in hours between runs. Older files call it `dockerPruningFrequency`.
+
+```yaml
+spec:
+  pruningFrequency: 24
+  availableDiskThreshold: 20
+  watchdogEnabled: true
+```
+
+The Edgelet pruning manager runs containers → volumes → images on the embedded engine. See [Configuration updates](/guides/nodes/configuration-updates).
+
+## On-device prune (break-glass)
+
+When SSH access is available and you need local cleanup without the orchestrator:
+
+```bash
+edgelet system prune images
+edgelet system prune volumes
+edgelet system prune all
+```
+
+Orphaned **`VOLUME`** data under `/var/lib/edgelet/volumes/data/` is not removed on microservice delete. Use volume prune or see [Edgelet volumes](/reference/edgelet/volumes).
+
+## See also
+
+- [AgentConfig fields](/reference/yaml/agent-config) - `pruningFrequency`, `availableDiskThreshold`
+- [Edgelet configuration reference](/reference/edgelet/config) - `pruningFrequency`, `watchdogEnabled`
+- [Troubleshooting](/reference/edgelet/troubleshooting) - disk growth after deletes

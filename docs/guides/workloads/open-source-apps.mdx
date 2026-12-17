@@ -1,0 +1,207 @@
+---
+title: Run common open-source apps
+description: Run Node-RED, Eclipse Mosquitto, PostgreSQL and Valkey as PoT microservices on an Edgelet node, with ports, users, volumes, config files and secrets.
+keywords: [node-red, mosquitto, mqtt, postgresql, valkey, open source, microservice, edgelet, docker image]
+slug: /guides/workloads/open-source-apps
+---
+
+# Run common open-source apps
+
+Most open-source server images run on an Edgelet node as they are. You put the image in a microservice and set what the image's own documentation asks for: ports, a user, a data directory, config files and passwords. This page shows four common apps in one application, and the fields each one needs.
+
+| App | What it is | Image | Port |
+| --- | --- | --- | --- |
+| Node-RED | Low-code flow editor for devices and APIs | `nodered/node-red:5.0.10` | 1880 |
+| Eclipse Mosquitto | MQTT broker | `eclipse-mosquitto:2.0.23` | 1883 |
+| PostgreSQL | Relational database | `postgres:18.7` | 5432 |
+| Valkey | In-memory key-value store | `valkey/valkey:9.2.2` | 6379 |
+
+All four images are multi-arch, for amd64 and arm64 at least. They are third-party images from each project, on Docker Hub. Pin a version tag, as here, so a node pulls the same image every time.
+
+For a telemetry stack with an OPC UA simulator, Telegraf, InfluxDB and Grafana, see the [Plant data stack](/tutorials/plant-data-stack) tutorial.
+
+## Before you begin
+
+- A PoT cluster, potctl, and an Edgelet node that can pull from Docker Hub. This page names the node **site-a**. With another name, change `agent.name`.
+- [Config, secrets and volumes](/guides/workloads/config) explains the kinds this page uses.
+
+## Add the password and the broker config
+
+PostgreSQL needs a password on first start. Keep it in a secret. Mosquitto 2 accepts only local clients until a config file opens a listener. Ship that file in a config map, and publish it with a volume mount.
+
+```yaml title="edge-apps-config.yaml"
+apiVersion: datasance.com/v3
+kind: Secret
+metadata:
+  name: edge-apps-postgres
+spec:
+  type: Opaque
+data:
+  password: CHANGE_ME_PASSWORD
+---
+apiVersion: datasance.com/v3
+kind: ConfigMap
+metadata:
+  name: edge-apps-mosquitto
+data:
+  mosquitto.conf: |
+    listener 1883
+    allow_anonymous true
+---
+apiVersion: datasance.com/v3
+kind: VolumeMount
+metadata:
+  name: edge-apps-mosquitto
+spec:
+  configMapName: edge-apps-mosquitto
+```
+
+Replace `CHANGE_ME_PASSWORD` with a strong password.
+
+`allow_anonymous true` lets any client connect without a password. Keep it to a lab or a closed network. For production, set up Mosquitto's password file or certificates, as its [documentation](https://mosquitto.org/man/mosquitto-conf-5.html) describes.
+
+```bash
+potctl deploy -f edge-apps-config.yaml
+```
+
+## Deploy the apps
+
+```yaml title="edge-apps.yaml"
+apiVersion: datasance.com/v3
+kind: Application
+metadata:
+  name: edge-apps
+spec:
+  microservices:
+    - name: nodered
+      agent:
+        name: site-a
+      images:
+        registry: remote
+        amd64: nodered/node-red:5.0.10
+        arm64: nodered/node-red:5.0.10
+      container:
+        runAsUser: "1000"
+        ports:
+          - internal: 1880
+            external: 1880
+            protocol: tcp
+        volumes:
+          - type: volume
+            hostDestination: nodered-data
+            containerDestination: /data
+            accessMode: rw
+
+    - name: mosquitto
+      agent:
+        name: site-a
+      images:
+        registry: remote
+        amd64: eclipse-mosquitto:2.0.23
+        arm64: eclipse-mosquitto:2.0.23
+      container:
+        ports:
+          - internal: 1883
+            external: 1883
+            protocol: tcp
+        volumes:
+          - type: volumeMount
+            hostDestination: edge-apps-mosquitto
+            containerDestination: /mosquitto/config
+            accessMode: ro
+
+    - name: postgres
+      agent:
+        name: site-a
+      images:
+        registry: remote
+        amd64: postgres:18.7
+        arm64: postgres:18.7
+      container:
+        env:
+          - key: POSTGRES_PASSWORD
+            valueFromSecret: edge-apps-postgres/password
+        volumes:
+          - type: volume
+            hostDestination: postgres-data
+            containerDestination: /var/lib/postgresql
+            accessMode: rw
+
+    - name: valkey
+      agent:
+        name: site-a
+      images:
+        registry: remote
+        amd64: valkey/valkey:9.2.2
+        arm64: valkey/valkey:9.2.2
+      container:
+        commands:
+          - valkey-server
+          - --appendonly
+          - "yes"
+        volumes:
+          - type: volume
+            hostDestination: valkey-data
+            containerDestination: /data
+            accessMode: rw
+```
+
+```bash
+potctl deploy -f edge-apps.yaml
+potctl get microservices
+```
+
+All four microservices reach `RUNNING` on **site-a**.
+
+## What each app needs
+
+| App | Field | Why |
+| --- | --- | --- |
+| Node-RED | `runAsUser: "1000"` | The image runs as user 1000. Edgelet creates the `nodered-data` directory with that owner, so Node-RED can save flows in `/data`. |
+| Node-RED | Port 1880 | The flow editor and HTTP endpoints. |
+| Mosquitto | `volumeMount` at `/mosquitto/config` | Puts `mosquitto.conf` where the image's default command reads it. |
+| PostgreSQL | `POSTGRES_PASSWORD` from the secret | The image refuses to start without a password. |
+| PostgreSQL | Volume at `/var/lib/postgresql` | Keeps the data. From PostgreSQL 18, the image keeps its data under this path. |
+| Valkey | `commands` | The arguments to the image's entrypoint. `--appendonly yes` writes changes to `/data`, so they survive a restart. |
+
+PostgreSQL and Valkey publish no host port. Other microservices in the application reach them by name. Add a `ports` entry only for clients outside the node.
+
+## Connect the apps
+
+Microservices on the same node find each other by `<application>.<microservice>`:
+
+| From | Address |
+| --- | --- |
+| Any microservice to Mosquitto | `edge-apps.mosquitto:1883` |
+| Any microservice to PostgreSQL | `edge-apps.postgres:5432`, user `postgres`, the password from the secret |
+| Any microservice to Valkey | `edge-apps.valkey:6379` |
+
+Try it in Node-RED. Open `http://NODE_HOST:1880`, add an **mqtt in** node, and set its server to `edge-apps.mosquitto` on port 1883. Add an **mqtt out** node on the same topic, and messages flow through the broker.
+
+From the node, check the broker with any MQTT client:
+
+```bash
+mosquitto_sub -h NODE_HOST -t test -C 1 &
+mosquitto_pub -h NODE_HOST -t test -m hello
+```
+
+`mosquitto_sub` prints `hello`.
+
+To reach an app from another node, publish it through the Router with a [Service](/learn/network/services). See [DNS](/reference/edgelet/dns) for how names resolve.
+
+## Common mistakes
+
+| What you see | What to check |
+| --- | --- |
+| Node-RED exits with `EACCES: permission denied` on `/data/settings.js` | `runAsUser: "1000"` is missing, or the volume was created before you added it. |
+| MQTT clients from other hosts can't connect | The config map is not mounted at `/mosquitto/config`, or it has no `listener 1883` line. |
+| PostgreSQL logs `Database is uninitialized and superuser password is not specified` | The `POSTGRES_PASSWORD` env is missing, or the secret name or key is wrong. |
+| PostgreSQL exits with `Error: in 18+, these Docker images are configured to store database data in a format...` | The volume is mounted at `/var/lib/postgresql/data`. From PostgreSQL 18, mount it at `/var/lib/postgresql`. |
+| A name such as `edge-apps.postgres` doesn't resolve | Both microservices must run on the same node. Across nodes, use a Service. |
+
+## Related
+
+- [Applications and microservices](/guides/workloads/applications)
+- [Config, secrets and volumes](/guides/workloads/config)
+- [Microservice fields](/reference/yaml/microservice)
+- [Plant data stack](/tutorials/plant-data-stack)

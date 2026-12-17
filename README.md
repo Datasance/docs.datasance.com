@@ -1,65 +1,49 @@
-# Website
+# docs.datasance.com
 
-This website is built using [Docusaurus](https://docusaurus.io/), a modern static website generator.
+The Datasance PoT documentation site, built with [Docusaurus](https://docusaurus.io/).
 
-### Installation
+## Local development
 
-```bash
-npm install
-```
-
-### Local Development
-
-The site ships two documentation flavors (Datasance and Eclipse ioFog). A single dev server uses one `baseUrl` at a time. Production serves both from one origin after a merged build.
-
-| Command | Use when |
-|---------|----------|
-| `npm run start` | Datasance docs at [http://localhost:3000/](http://localhost:3000/) (hot reload). |
-| `npm run start:iofog` | ioFog docs at [http://localhost:3000/iofog/](http://localhost:3000/iofog/) (hot reload). |
-| `npm run serve:merged` | Full dual-flavor build, then static serve on one origin (both `/` and `/iofog/`). Matches production layout; no hot reload. |
+Node version: `.nvmrc`.
 
 ```bash
-npm run start
+npm ci
+npm run start     # http://localhost:3000/ with hot reload
+npm run build     # static site in build/
+npm run serve     # serve build/ locally
 ```
 
-Most edits reload in the browser without restarting the server.
+## Archived versions
 
-### Build
+v3.8.0 and older are a frozen static build on the orphan `archive` branch. Deploys copy it into `build/`. To see archived pages locally, copy them in after a build:
 
 ```bash
-npm run build
+git fetch origin archive
+git worktree add .archive origin/archive
+rsync -a --ignore-existing --exclude /.git --exclude /README.md .archive/ build/
 ```
 
-This command generates static content into the `build` directory (Datasance at the root, ioFog under `build/iofog/`) and can be served using any static contents hosting service.
+Rebuild the archive only with `scripts/archive/build-archive.sh`.
 
-To build and preview both flavors locally:
+## Component docs and the learning path
 
-```bash
-npm run serve:merged
-```
+Component reference, including the operator (`/reference/operator/`), is imported from the submodules in `components/` at every build.
 
-### Upstream control plane docs
+The learning path (Get started, Learn, Guides, Tutorials) is written in this repo. The control-plane and node guides used to be synced from potctl's `docs/operators/`. Since D8.4 they are owned here, and potctl's guides are source material only.
 
-When **potctl** or **iofog-operator** update `docs/operators/controlplane` or `docs/controlplane`, re-sync Learn pages and examples:
+## Deployment
 
-```bash
-npm run sync:controlplane-docs
-```
+`develop` deploys a preview to Cloudflare Pages. `main` deploys production to GitHub Pages (`.github/workflows/deploy.yaml`).
 
-Requires sibling clones at `../potctl` and `../iofog-operator` (same layout as `sync:cli`).
+### Site variables
 
-### Deployment
+Search and analytics read public values from GitHub repository variables (Settings > Secrets and variables > Actions > Variables), not from the code:
 
-Using SSH:
+| Variable | What it is |
+| --- | --- |
+| `ALGOLIA_APP_ID` | Algolia application id |
+| `ALGOLIA_SEARCH_API_KEY` | Algolia search-only API key. Never an admin or write key. |
+| `ALGOLIA_INDEX_NAME` | Algolia index name |
+| `DOCS_GA_ID` | GA4 measurement id. Used only on docs.datasance.com, after the reader accepts analytics. |
 
-```bash
-USE_SSH=true npm run deploy
-```
-
-Not using SSH:
-
-```bash
-GIT_USER=<Your GitHub username> npm run deploy
-```
-
-If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
+They are variables, not secrets, because every reader's browser receives them. CI and previews pass the Algolia values; the production deploy stops if any of the four is missing. A local build without them has no search box and no analytics. To try search locally, export the three Algolia values before `npm run start`.

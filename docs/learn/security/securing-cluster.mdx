@@ -1,67 +1,50 @@
 ---
 title: Securing the cluster
-description: Who owns control plane TLS on Kubernetes, remote, and local deploy, and where access control, workload certificates, and sign-in are documented.
-keywords: [security, tls, certificates, jwt, control plane, router, nats, v3.9]
+description: Who sets up TLS for the Controller, the Router and NATS on each control plane type, and where access control and workload certificates fit.
+keywords: [security, tls, certificates, jwt, control plane, router, nats]
 slug: /learn/security/securing-cluster
 ---
 
-import CliName from '@site/src/components/flavor/CliName';
-import ProductName from '@site/src/components/flavor/ProductName';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Securing the cluster
 
-<ProductName /> trust for the control plane depends on the deploy path. This page names who owns each TLS layer, then links the page for that path.
+A PoT cluster has four layers of trust:
 
-## Who owns TLS
+1. **Control plane TLS.** HTTPS on the Controller API, and the CAs that the Router and NATS use between nodes.
+2. **Access control.** Which people and workloads may call the Controller API. See [Access control](/learn/access-control).
+3. **Message bus rules.** Which subjects a workload may use on NATS. See [Message bus](/learn/message-bus).
+4. **Workload certificates.** x509 certificates that your microservices use. See [Certificate authorities](/learn/config/certificate-authorities) and [Certificates](/learn/config/certificates).
 
-| Layer | Kubernetes | Local | Remote |
-| ----- | ---------- | ----- | ------ |
-| Controller HTTPS | Operator: pod TLS and/or Ingress | <CliName /> writes `spec.tls` to Edgelet `spec.tls.base64` | Same as local. A host may override with `controllers[].tls` |
-| Router and NATS CAs | Operator creates or reuses namespace Secrets, then imports the CAs into the Controller | YAML blocks are validated. They are not uploaded | <CliName /> uploads `routerSiteCA`, `routerLocalCA`, `natsSiteCA`, and `natsLocalCA` once after the API is up |
-| CLI trust of the Controller API | `spec.ca` in `~/.iofog/v3/trust/<namespace>/` | Same | Same |
-| `connect --ca` | Connect-time override | Same | Same |
+This page covers the first layer. Who sets it up depends on how you deploy the control plane.
 
-`~/.iofog/v3` is the CLI config directory for both flavors.
+<DdsDiagram id="t7-security-model" />
 
-Listener TLS is `spec.tls` or `controllers[].tls`. Legacy `controllers[].https` is retired. Edgelet listener fields (`spec.tls.path` and `spec.tls.base64`) are documented at [spec.tls](/learn/edgelet/control-plane#spec-tls).
+## Who sets up TLS
 
-Local bring-your-own messaging CAs are validated and not uploaded. Production bring-your-own CAs use a [remote control plane](/learn/security/control-plane-remote), or a manual Controller API import, until local deploy gains that upload.
+| Layer | On Kubernetes | On hosts (remote) | On one machine (local) |
+| --- | --- | --- | --- |
+| Controller HTTPS | The operator, through pod TLS, an Ingress or both | potctl writes `spec.tls` to the system node. A host can override it with `controllers[].tls` | potctl writes `spec.tls` to the system node |
+| Router and NATS CAs | The operator creates or reuses namespace Secrets, then imports the CAs into the Controller | potctl uploads `routerSiteCA`, `routerLocalCA`, `natsSiteCA` and `natsLocalCA` once, after the API is up | potctl checks the CA blocks but doesn't upload them |
+| potctl trust of the API | `spec.ca`, stored in `~/.iofog/v3/trust/<namespace>/` | Same | Same |
 
-A remote upload runs once, after the Controller API is up. A [Controller add-on](/learn/control-plane/controller-add-on) deploy does not upload those CAs again.
+`potctl connect --ca` overrides that trust when you connect to an existing control plane.
 
-## Control plane TLS
+Two limits to plan around:
 
-| Deploy path | TLS | Fields |
-| ----------- | --- | ------ |
-| Kubernetes (`KubernetesControlPlane`) | [CLI YAML](/learn/security/control-plane-kubernetes-cli), [operator](/learn/security/control-plane-kubernetes-operator) | [KubernetesControlPlane fields](/reference/yaml/kubernetes-control-plane), [ControlPlane CRD](/learn/control-plane/kubernetes-crd) |
-| Remote (`ControlPlane`) | [Remote](/learn/security/control-plane-remote) | [Remote ControlPlane fields](/reference/yaml/remote-control-plane) |
-| Local (`LocalControlPlane`) | [Local](/learn/security/control-plane-local) | [LocalControlPlane fields](/reference/yaml/local-control-plane) |
+- On a local control plane, your own Router and NATS CAs aren't uploaded. If you need your own CAs, use a remote control plane, or import them through the Controller API.
+- On a remote control plane, the CA upload runs only on the first deploy. A [Controller add-on](/learn/control-plane/remote-ha#controller-add-on) deploy doesn't upload them again.
 
-## Access, certificates, and sign-in
+The Edgelet listener fields, `spec.tls.path` and `spec.tls.base64`, are on [spec.tls](/reference/edgelet/control-plane#spectls).
 
-[Access control](/learn/access-control) is who may call the Controller API.
+## By control plane type
 
-Workload certificates are separate from Router and NATS site CAs:
+| Control plane | How to set up TLS | Fields |
+| --- | --- | --- |
+| On Kubernetes (`KubernetesControlPlane`) | [Kubernetes TLS](/learn/security/control-plane-kubernetes-cli), [operator TLS](/reference/operator/securing-cluster) | [KubernetesControlPlane fields](/reference/yaml/kubernetes-control-plane), [ControlPlane CRD](/reference/operator/controlplane-crd) |
+| On hosts (`ControlPlane`) | [Remote TLS](/learn/security/control-plane-remote) | [ControlPlane fields](/reference/yaml/remote-control-plane) |
+| On one machine (`LocalControlPlane`) | [Local TLS](/learn/security/control-plane-local) | [LocalControlPlane fields](/reference/yaml/local-control-plane) |
 
-- [Certificate authorities](/learn/config/certificate-authorities)
-- [Certificates](/learn/config/certificates)
+## Sign-in
 
-Message bus authorization:
+People sign in through OIDC. Set it up with [Embedded OIDC](/guides/deploy/embedded-oidc) or [External OIDC](/guides/deploy/external-oidc).
 
-- [NATS account rules](/learn/message-bus/account-rules)
-- [NATS user rules](/learn/message-bus/user-rules)
-- [NATS JWT authentication](/security/nats-jwt-authentication)
-
-[Certificates manager](/security/certificates-manager) is the x509 lifecycle for microservices.
-
-Sign-in:
-
-- [Embedded OIDC](/get-started/deploy/embedded-oidc)
-- [External OIDC](/get-started/deploy/external-oidc)
-
-## Edgelet node JWT
-
-After provision, the Controller stores the Edgelet node's public key. The node signs a short-lived JWT. Agent routes under `/api/v3/agent/*` use that token. User routes use an OIDC bearer token. See [Access control](/learn/access-control).
-
-<EditPageAdmonition />
+Edgelet nodes don't use OIDC. After provisioning, the Controller stores each node's public key. The node signs a short-lived JWT and uses it on the `/api/v3/agent/*` routes.

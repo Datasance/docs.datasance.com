@@ -1,0 +1,17 @@
+{
+  "_readme": "The one place for release versions (Phase 8, D8.1e). docsLabel is what readers see in the version menu and prose. Exact patch numbers reach pages only through these values: {{PLATFORM_TRAIN}}, {{CONTROLLER_VERSION}}, {{POTCTL_VERSION}}, {{OPERATOR_VERSION}}, {{ROUTER_VERSION}}, {{NATS_VERSION}}, {{EDGELET_VERSION}}, {{OPERATOR_CHART_VERSION}}, {{ONNX_VERSION}}, {{ONNX_DASHBOARD_VERSION}} and {{ONNX_RUNTIME_VERSION}} in code, or <PlatformTrain />, <EdgeletVersion />, <ChartVersion /> and <ComponentVersion name=\"...\" /> in text. Rule D2: a release candidate counts as the latest release. While a component has only an rc tag, its image tag below is the rc tag; set it to the final tag when that ships. scripts/seo/doc-utils.js reads this file too.",
+  "docsLabel": "v3.9",
+  "platformTrain": "3.9.6",
+  "controllerVersion": "3.9.6",
+  "potctlVersion": "3.9.6",
+  "operatorVersion": "3.9.6",
+  "routerVersion": "3.9.6",
+  "natsVersion": "2.15.4",
+  "edgeletVersion": "1.1.5",
+  "consoleVersion": "1.2.0",
+  "goSdkVersion": "3.9.6",
+  "operatorChartVersion": "3.9.6",
+  "onnxVersion": "0.1.1",
+  "onnxDashboardVersion": "0.1.1",
+  "onnxRuntimeVersion": "1.31.0"
+}

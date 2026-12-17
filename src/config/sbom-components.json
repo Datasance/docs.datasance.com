@@ -1,0 +1,15 @@
+{
+  "_readme": "Components whose SBOM files the docs site serves at /sbom/<id>/ (scripts/sbom/collect-sboms.js) and lists on /release-notes/sbom. submodule is the folder in components/, version is the key in versions.json, tag is the release tag pattern with {version}.",
+  "files": ["SBOM.md", "sbom.cdx.json", "sbom.spdx.json", "LICENSE-3RD-PARTY.md"],
+  "components": [
+    {"id": "controller", "name": "Controller", "submodule": "controller", "repo": "Datasance/Controller", "version": "controllerVersion", "tag": "v{version}", "note": "npm packages, the bundled SQLite library and the embedded EdgeOps Console"},
+    {"id": "potctl", "name": "potctl", "submodule": "potctl", "repo": "Datasance/potctl", "version": "potctlVersion", "tag": "v{version}", "note": "Go modules"},
+    {"id": "operator", "name": "Operator", "submodule": "iofog-operator", "repo": "Datasance/iofog-operator", "version": "operatorVersion", "tag": "v{version}", "note": "Go modules"},
+    {"id": "router", "name": "Router", "submodule": "router", "repo": "Datasance/Router", "version": "routerVersion", "tag": "v{version}", "note": "Go modules and the C components built into the image, such as Skupper Router"},
+    {"id": "nats-server", "name": "NATS", "submodule": "nats-server", "repo": "Datasance/nats-server", "version": "natsVersion", "tag": "v{version}", "note": "Go modules and the embedded NATS Server"},
+    {"id": "edgelet", "name": "Edgelet", "submodule": "edgelet", "repo": "Datasance/edgelet", "version": "edgeletVersion", "tag": "v{version}", "note": "Go modules and the embedded container runtime"},
+    {"id": "edgeops-console", "name": "EdgeOps Console", "submodule": "edgeops-console", "repo": "Datasance/edgeops-console", "version": "consoleVersion", "tag": "v{version}", "note": "npm packages and the bundled fonts"},
+    {"id": "go-sdk", "name": "Go SDK", "submodule": "go-sdk", "repo": "Datasance/iofog-go-sdk", "version": "goSdkVersion", "tag": "v{version}", "note": "Go modules"},
+    {"id": "ai-inference-onnx", "name": "ONNX inference server", "submodule": "ai-inference-onnx", "repo": "Datasance/ai-inference-onnx", "version": "onnxVersion", "tag": "v{version}", "note": "Go modules of the engine and the dashboard, and the ONNX Runtime and provider SDK versions of each image"}
+  ]
+}

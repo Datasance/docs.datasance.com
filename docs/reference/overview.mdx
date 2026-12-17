@@ -1,6 +1,6 @@
 ---
 title: Reference
-description: Index of deploy YAML, the Controller HTTP API, and the command-line references.
+description: Index of deploy YAML, the Controller HTTP API, the ONNX inference server and the command-line references.
 keywords: [reference, yaml, cli, controller, catalog]
 slug: /reference
 ---
@@ -13,7 +13,7 @@ import {CLI_DOCS_DIR, CLI_NAME} from '@site/src/config/distribution';
 
 # Reference
 
-Field reference for the files you pass to <CliName />. Guides for how a <ProductName /> cluster is declared and run are in [Learn](/learn). HTTP routes are in the [Controller API](/api/v3.9.0/controller).
+Field reference for the files you pass to <CliName />. Guides for how a <ProductName /> cluster is declared and run are in [Learn](/learn). HTTP routes are in the [Controller API](/api/controller).
 
 ## YAML
 
@@ -68,17 +68,78 @@ Field reference for the files you pass to <CliName />. Guides for how a <Product
 
 ## Controller
 
-- [Configuration](/reference/controller/controller-config)
-- [OIDC](/reference/controller/oidc-configuration)
-- [External OIDC providers](/reference/controller/external-oidc-providers)
-- [External OIDC client](/reference/controller/external-oidc-client-setup)
-- [RBAC](/reference/controller/rbac-reference)
-- [Control plane networking](/reference/controller/networking-topology-controlplane)
-- [Messaging fabric](/reference/controller/networking-topology-messaging-fabric)
-- [Service interconnection topology](/reference/controller/networking-topology-service-interconnection)
-- [Service interconnection](/reference/controller/service-interconnection)
-- [NATS access](/reference/controller/nats-access)
-- [NATS rules](/reference/controller/nats-rules)
+The Controller reference comes from the Controller repository. Start at the [Controller reference](/reference/controller/).
+
+- [Controller architecture](/reference/controller/architecture/)
+- [Controller configuration](/reference/controller/controller-config/)
+- [OIDC configuration](/reference/controller/oidc-configuration/)
+- [External OIDC client setup](/reference/controller/external-oidc-client-setup/)
+- [External OIDC providers](/reference/controller/external-oidc-providers/)
+- [RBAC reference](/reference/controller/rbac-reference/)
+- [Certificates and PKI](/reference/controller/pki/)
+- [Control plane topology](/reference/controller/networking-topology-controlplane/)
+- [Router topology](/reference/controller/networking-topology-service-interconnection/)
+- [Service interconnection](/reference/controller/service-interconnection/)
+- [NATS topology](/reference/controller/networking-topology-messaging-fabric/)
+- [NATS access](/reference/controller/nats-access/)
+- [NATS rules](/reference/controller/nats-rules/)
+- [Exec and log sessions](/reference/controller/ws-sessions/)
+- [Controller API](/api/controller)
+
+## ONNX inference server
+
+The ONNX inference server reference comes from the ai-inference-onnx repository. Start at the [ONNX inference server reference](/reference/ai-inference-onnx/). The [user guide](/reference/ai-inference-onnx/user-guide/) walks from a first container run to a model bound by Edgelet.
+
+- [Engine configuration](/reference/ai-inference-onnx/configuration/)
+- [Model repository](/reference/ai-inference-onnx/repository/)
+- [Authentication](/reference/ai-inference-onnx/auth/)
+- [REST API](/reference/ai-inference-onnx/rest/)
+- [gRPC API](/reference/ai-inference-onnx/grpc/)
+- [NATS](/reference/ai-inference-onnx/nats/)
+- [Metrics](/reference/ai-inference-onnx/metrics/)
+- [Engine and dashboard images](/reference/ai-inference-onnx/images/)
+- [Catalog example](/reference/ai-inference-onnx/catalog/)
+
+## Operator
+
+The operator reference comes from the operator repository. Start at the [Operator reference](/reference/operator/).
+
+- [How the operator works](/reference/operator/how-it-works/)
+- [ControlPlane CRD reference](/reference/operator/controlplane-crd/)
+- [Router and NATS](/reference/operator/router-and-nats/)
+- [Securing the cluster](/reference/operator/securing-cluster/)
+- [Operator Helm chart](/reference/operator/helm/)
+
+## Router
+
+The Router reference comes from the Router repository. Start at the [Router reference](/reference/router/).
+
+- [Router configuration](/reference/router/configuration/)
+- [Router configuration formats](/reference/router/config-format/)
+- [Router hot reload](/reference/router/hot-reload/)
+- [Router certificates](/reference/router/certificates/)
+- [Operate the router](/reference/router/operations/)
+
+## NATS server
+
+The NATS server reference comes from the nats-server repository. Start at the [NATS server reference](/reference/nats-server/).
+
+- [NATS deployment](/reference/nats-server/deployment/)
+- [NATS configuration](/reference/nats-server/configuration/)
+- [NATS reload](/reference/nats-server/reload/)
+- [NATS accounts](/reference/nats-server/accounts/)
+- [Operate NATS](/reference/nats-server/operations/)
+
+## Go SDK
+
+The Go SDK reference comes from the Go SDK repository. Start at the [Go SDK reference](/reference/go-sdk/).
+
+- [Call the Controller from Go](/reference/go-sdk/getting-started/)
+- [Controller client](/reference/go-sdk/client/)
+- [Apps (YAML deploy)](/reference/go-sdk/apps/)
+- [EdgeletAPI client](/reference/go-sdk/microservices/)
+- [NATS control plane](/reference/go-sdk/nats/)
+- [Errors and retries](/reference/go-sdk/errors/)
 
 ## Command line
 

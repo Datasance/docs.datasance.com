@@ -1,0 +1,41 @@
+---
+title: Support matrix
+description: The component versions that make up the current PoT platform train, and the platforms each component runs on.
+keywords: [support matrix, platform train, versions, compatibility, architectures, kubernetes]
+slug: /release-notes/support-matrix
+---
+
+{/* docs-lint-disable-file V1: this page is the one place that lists component versions that have no site variable. */}
+
+# Support matrix
+
+Run every component at the version of the same platform train. Mixing trains isn't supported. To move to a new train, follow [Upgrading to v3.9](/release-notes/upgrading-to-v3-9).
+
+## Current train
+
+These docs cover platform train <PlatformTrain />. A release candidate counts as the latest release until its final tag ships, so a component that only has a release candidate shows that tag here.
+
+| Component | Version | Notes |
+| --- | --- | --- |
+| Controller | <ComponentVersion name="controller" /> | Includes the EdgeOps Console |
+| potctl | <ComponentVersion name="potctl" /> | |
+| Operator | <ComponentVersion name="operator" /> | Helm chart <ChartVersion /> |
+| Router | <ComponentVersion name="router" /> | Embeds Skupper Router 3.5.4 |
+| NATS | <ComponentVersion name="nats" /> | Embeds upstream NATS Server <ComponentVersion name="nats" /> |
+| Edgelet | <EdgeletVersion /> | |
+| EdgeOps Console | <ComponentVersion name="console" /> | Built into the Controller image |
+| Go SDK | <ComponentVersion name="goSdk" /> | Needs Go 1.27.5 or later |
+| ONNX inference server | <ComponentVersion name="onnx" /> | Released separately. Runs as a microservice. |
+
+What changed in this train is in [What's new](/release-notes/whats-new). The SBOM of each component is in [Software bill of materials](/release-notes/sbom).
+
+## Platforms
+
+| Component | Runs on |
+| --- | --- |
+| Edgelet on Linux | `amd64`, `arm64`, `arm` and `riscv64`. Ubuntu 20.04 or later, RHEL 8 or later, Debian 11 or later, or an equivalent. Edgelet brings its own container runtime, or uses Docker or Podman. |
+| Edgelet on macOS and Windows | macOS 13 or later on `amd64` and `arm64`, Windows on `amd64`. Needs Docker 27.3 or later, or Podman. No upgrades through `install.sh`. See [Edgelet installation](/reference/edgelet/installation). |
+| Control plane on hosts | Linux hosts that potctl reaches over SSH, with passwordless sudo. See [Prepare remote hosts](/guides/deploy/prepare-your-remote-hosts). |
+| Control plane on Kubernetes | Kubernetes 1.22 or later. Helm 3 only if you install with the chart. Managed clusters and Minikube work. MicroK8s and K3s are not fully supported. See [Prepare a Kubernetes cluster](/guides/deploy/kubernetes-prepare-cluster). |
+| Controller database | SQLite by default, or PostgreSQL or MySQL. Several controllers need PostgreSQL or MySQL. |
+| ONNX inference server | `amd64`, `arm64` and `riscv64` with the CPU image. GPU and NPU images cover fewer platforms. See [Engine and dashboard images](/reference/ai-inference-onnx/images/). |

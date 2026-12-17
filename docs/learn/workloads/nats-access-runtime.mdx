@@ -1,12 +1,9 @@
 ---
 title: NATS runtime
 description: Signing chain, credential mount, NATS_CREDS_PATH, NATS_SERVER_URL, and resolver bundles after natsAccess is enabled.
-keywords: [nats, credentials, jwt, resolver, volume mount, nats server url, v3.9]
+keywords: [nats, credentials, jwt, resolver, volume mount, nats server url]
 slug: /learn/workloads/nats-access-runtime
 ---
-
-import CliName from '@site/src/components/flavor/CliName';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
 
 # NATS runtime
 
@@ -28,7 +25,7 @@ A creds file is the user JWT plus the user seed. The secret data key is `{accoun
 
 When no rule name is set, the application uses `default-account` and the microservice uses `default-user`.
 
-Inspect accounts with <CliName /> `get nats-accounts` and `describe nats-account APP`.
+Inspect accounts with potctl `get nats-accounts` and `describe nats-account APP`.
 
 ## What the microservice receives
 
@@ -67,7 +64,7 @@ Microservice users are not bearer tokens. Their JWTs have no expiry.
 
 The default port is `4222`. If the node has no local NATS and no hub exists, enabling NATS fails validation.
 
-`nats.default.svc.bridge.local` is a reserved bridge name. See [Bridge DNS](/learn/workloads/microservices#bridge-dns) and [DNS](/learn/edgelet/dns).
+`nats.default.svc.bridge.local` is a reserved bridge name. See [Bridge DNS](/learn/workloads/microservices#bridge-dns) and [DNS](/reference/edgelet/dns).
 
 When a microservice moves to another Edgelet node, the Controller recomputes `NATS_SERVER_URL` for the new placement.
 
@@ -87,5 +84,3 @@ After an account JWT changes, the Controller enqueues NATS reconcile and refresh
 NATS rereads the resolver directory on its configured interval. User creds are not in the bundle. They are only on the workload, via the secret mount.
 
 How NATS servers and leaves are provisioned is on [NATS fabric](/learn/edgelet-nodes/nats-fabric) and [Networking](/learn/edgelet-nodes/networking).
-
-<EditPageAdmonition />

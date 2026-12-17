@@ -1,0 +1,372 @@
+# Website-to-docs URL map (Phase 8, step D8.1c; decision 2026-12-13-docs-phase8, D5 and D11).
+#
+# Every link from datasance.com (Datasance/datasance.com, branch develop) to the docs
+# site or to docs pages on GitHub, and where that link points once Phase 8 ships.
+# The website switched its links to the `docs` paths in Phase 8.5 (datasance.com branch
+# site/docs-links-launch); `was` keeps the link it replaced.
+#
+# Path rules
+# - Learning-path pages (Get started, Learn, Guides, Tutorials, Release notes) keep their paths.
+# - Component reference comes from the component repo (git submodule) and lives at
+#   /reference/<component>/<file name without .md>/. Components: controller, edgelet,
+#   operator, ai-inference-onnx. A repo README or docs folder maps to /reference/<component>/.
+# - The potctl command reference stays generated at /reference/cli/potctl/.
+# - LICENSE and SBOM files stay on GitHub.
+# - A page that moves keeps its old path as a redirect (see `moves`).
+#
+# status
+#   live             the page exists at `docs` today
+#   moves            the page exists today at an old path and moves to `docs` (D8.2/D8.3; none left)
+#   new              the page arrives from the component repo in D8.2/D8.3 (none left)
+#   stays-on-github  the website keeps the GitHub link
+#
+# Check: `npm run check:website-map` after a build. It fails when a `live` path or the old
+# path of a `move` is missing, and lists `moves`/`new` entries that are still pending.
+# `--strict` (used at launch, D8.5) also fails on pending entries.
+#
+# Website inventory taken from Datasance/datasance.com develop 09b9492 (2026-12-12):
+# 108 links in app/, content/, lib/ and components/, 34 distinct URLs.
+links:
+  - website: https://docs.datasance.com
+    docs: /
+    status: live
+    source: docs repo
+    used_in: [app/edge-ai/page.tsx, app/platform/control-plane/page.tsx, app/platform/edgelet/page.tsx, app/platform/networking-and-messaging/page.tsx, app/platform/security/page.tsx, content/404.md, content/contact.md, content/edge-ai.md, content/get-started.md, content/home.md, content/platform.md, content/platform/capabilities.md, content/platform/control-plane.md, content/platform/edgelet.md, content/platform/networking-and-messaging.md, content/platform/security.md, lib/llms.ts, lib/sitemap.ts]
+  - website: https://docs.datasance.com/get-started/cli/introduction/
+    was: https://github.com/Datasance/potctl/blob/develop/README.md
+    docs: /get-started/cli/introduction/
+    status: live
+    source: docs repo (CLI introduction)
+    used_in: [app/platform/control-plane/page.tsx, app/platform/page.tsx, content/platform.md, content/platform/control-plane.md]
+  - website: https://docs.datasance.com/get-started/quick-start-local/
+    docs: /get-started/quick-start-local/
+    status: live
+    source: docs repo
+    used_in: [app/get-started/page.tsx, content/get-started.md]
+  - website: https://docs.datasance.com/reference/cli/potctl/potctl/
+    docs: /reference/cli/potctl/potctl/
+    status: live
+    source: generated from Datasance/potctl
+    used_in: [app/edge-ai/page.tsx, app/platform/control-plane/page.tsx, app/platform/edgelet/page.tsx, app/platform/networking-and-messaging/page.tsx, app/platform/page.tsx, app/platform/security/page.tsx, content/edge-ai.md, content/platform.md, content/platform/control-plane.md, content/platform/edgelet.md, content/platform/networking-and-messaging.md, content/platform/security.md]
+  - website: https://docs.datasance.com/reference/controller/controller-config/
+    was: https://github.com/Datasance/Controller/blob/develop/docs/controller-config.md
+    docs: /reference/controller/controller-config/
+    status: live
+    source: Datasance/Controller docs/controller-config.md
+    used_in: [content/platform/security.md]
+  - website: https://docs.datasance.com/reference/controller/nats-access/
+    was: https://github.com/Datasance/Controller/blob/develop/docs/nats-access.md
+    docs: /reference/controller/nats-access/
+    status: live
+    source: Datasance/Controller docs/nats-access.md
+    used_in: [content/platform.md, content/platform/networking-and-messaging.md, content/platform/security.md]
+  - website: https://docs.datasance.com/reference/controller/networking-topology-controlplane/
+    was: https://github.com/Datasance/Controller/blob/develop/docs/networking-topology-controlplane.md
+    docs: /reference/controller/networking-topology-controlplane/
+    status: live
+    source: Datasance/Controller docs/networking-topology-controlplane.md
+    used_in: [content/platform.md, content/platform/control-plane.md]
+  - website: https://docs.datasance.com/reference/controller/networking-topology-messaging-fabric/
+    was: https://github.com/Datasance/Controller/blob/develop/docs/networking-topology-messaging-fabric.md
+    docs: /reference/controller/networking-topology-messaging-fabric/
+    status: live
+    source: Datasance/Controller docs/networking-topology-messaging-fabric.md
+    used_in: [content/platform.md, content/platform/networking-and-messaging.md, content/platform/security.md]
+  - website: https://docs.datasance.com/reference/controller/networking-topology-service-interconnection/
+    was: https://github.com/Datasance/Controller/blob/develop/docs/networking-topology-service-interconnection.md
+    docs: /reference/controller/networking-topology-service-interconnection/
+    status: live
+    source: Datasance/Controller docs/networking-topology-service-interconnection.md
+    used_in: [content/platform.md, content/platform/networking-and-messaging.md, content/platform/security.md]
+  - website: https://docs.datasance.com/reference/controller/oidc-configuration/
+    was: https://github.com/Datasance/Controller/blob/develop/docs/oidc-configuration.md
+    docs: /reference/controller/oidc-configuration/
+    status: live
+    source: Datasance/Controller docs/oidc-configuration.md
+    used_in: [content/platform/security.md]
+  - website: https://docs.datasance.com/reference/controller/rbac-reference/
+    was: https://github.com/Datasance/Controller/blob/develop/docs/rbac-reference.md
+    docs: /reference/controller/rbac-reference/
+    status: live
+    source: Datasance/Controller docs/rbac-reference.md
+    used_in: [content/platform/control-plane.md, content/platform/security.md]
+  - website: https://docs.datasance.com/reference/controller/service-interconnection/
+    was: https://github.com/Datasance/Controller/blob/develop/docs/service-interconnection.md
+    docs: /reference/controller/service-interconnection/
+    status: live
+    source: Datasance/Controller docs/service-interconnection.md
+    used_in: [content/platform/networking-and-messaging.md]
+  - website: https://docs.datasance.com/release-notes/
+    docs: /release-notes/
+    status: live
+    source: docs repo
+    used_in: [app/releases/page.tsx, content/releases.md]
+  - website: https://docs.datasance.com/reference/edgelet/architecture/
+    was: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/architecture.md
+    docs: /reference/edgelet/architecture/
+    status: live
+    source: Datasance/edgelet docs/edgelet/architecture.md
+    used_in: [app/platform/page.tsx, content/platform.md, content/platform/edgelet.md]
+  - website: https://docs.datasance.com/reference/edgelet/container-engine/
+    was: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/container-engine.md
+    docs: /reference/edgelet/container-engine/
+    status: live
+    source: Datasance/edgelet docs/edgelet/container-engine.md
+    used_in: [content/platform/edgelet.md]
+  - website: https://docs.datasance.com/reference/edgelet/control-plane/
+    was: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/control-plane.md
+    docs: /reference/edgelet/control-plane/
+    status: live
+    source: Datasance/edgelet docs/edgelet/control-plane.md
+    used_in: [app/platform/control-plane/page.tsx, content/platform/control-plane.md]
+  - website: https://docs.datasance.com/reference/edgelet/edgeguard/
+    was: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/edgeguard.md
+    docs: /reference/edgelet/edgeguard/
+    status: live
+    source: Datasance/edgelet docs/edgelet/edgeguard.md
+    used_in: [content/platform/edgelet.md, content/platform/security.md]
+  - website: https://docs.datasance.com/reference/edgelet/edgelet-api-v1-rbac-resources/
+    was: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/edgelet-api-v1-rbac-resources.md
+    docs: /reference/edgelet/edgelet-api-v1-rbac-resources/
+    status: live
+    source: Datasance/edgelet docs/edgelet/edgelet-api-v1-rbac-resources.md
+    used_in: [content/platform/security.md]
+  - website: https://docs.datasance.com/reference/edgelet/installation/
+    was: https://docs.datasance.com/learn/edgelet/installation/
+    docs: /reference/edgelet/installation/
+    status: live
+    source: Datasance/edgelet docs/edgelet/installation.md
+    used_in: [app/platform/edgelet/page.tsx, content/platform/edgelet.md]
+  - website: https://docs.datasance.com/reference/edgelet/knowledge/
+    was: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/knowledge.md
+    docs: /reference/edgelet/knowledge/
+    status: live
+    source: Datasance/edgelet docs/edgelet/knowledge.md
+    used_in: [content/edge-ai.md, content/platform/edgelet.md]
+  - website: https://docs.datasance.com/reference/edgelet/models/
+    was: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/models.md
+    docs: /reference/edgelet/models/
+    status: live
+    source: Datasance/edgelet docs/edgelet/models.md
+    used_in: [content/edge-ai.md, content/platform/edgelet.md]
+  - website: https://docs.datasance.com/reference/edgelet/volumes/
+    was: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet/volumes.md
+    docs: /reference/edgelet/volumes/
+    status: live
+    source: Datasance/edgelet docs/edgelet/volumes.md
+    used_in: [content/platform/security.md]
+  - website: https://docs.datasance.com/reference/ai-inference-onnx/
+    was: https://github.com/Datasance/ai-inference-onnx/blob/develop/README.md
+    docs: /reference/ai-inference-onnx/
+    status: live
+    source: Datasance/ai-inference-onnx README.md
+    used_in: [content/edge-ai.md]
+  - website: https://docs.datasance.com/reference/ai-inference-onnx/auth/
+    was: https://github.com/Datasance/ai-inference-onnx/blob/develop/docs/reference/auth.md
+    docs: /reference/ai-inference-onnx/auth/
+    status: live
+    source: Datasance/ai-inference-onnx docs/reference/auth.md
+    used_in: [content/edge-ai.md]
+  - website: https://docs.datasance.com/reference/ai-inference-onnx/images/
+    was: https://github.com/Datasance/ai-inference-onnx/blob/develop/docs/reference/images.md
+    docs: /reference/ai-inference-onnx/images/
+    status: live
+    source: Datasance/ai-inference-onnx docs/reference/images.md
+    used_in: [content/edge-ai.md]
+  - website: https://docs.datasance.com/reference/ai-inference-onnx/nats/
+    was: https://github.com/Datasance/ai-inference-onnx/blob/develop/docs/reference/nats.md
+    docs: /reference/ai-inference-onnx/nats/
+    status: live
+    source: Datasance/ai-inference-onnx docs/reference/nats.md
+    used_in: [content/edge-ai.md]
+  - website: https://docs.datasance.com/reference/controller/
+    was: https://github.com/Datasance/Controller/blob/develop/docs
+    docs: /reference/controller/
+    status: live
+    source: Datasance/Controller docs
+    used_in: [app/platform/control-plane/page.tsx, app/platform/networking-and-messaging/page.tsx, app/platform/page.tsx, app/platform/security/page.tsx]
+  - website: https://docs.datasance.com/reference/controller/architecture/
+    was: https://github.com/Datasance/Controller/blob/develop/docs/architecture.md
+    docs: /reference/controller/architecture/
+    status: live
+    source: Datasance/Controller docs/architecture.md
+    used_in: [content/platform.md, content/platform/control-plane.md, content/platform/security.md]
+  - website: https://docs.datasance.com/reference/controller/pki/
+    was: https://github.com/Datasance/Controller/blob/develop/docs/pki.md
+    docs: /reference/controller/pki/
+    status: live
+    source: Datasance/Controller docs/pki.md
+    used_in: [content/platform/security.md]
+  - website: https://docs.datasance.com/reference/edgelet/
+    was: https://github.com/Datasance/edgelet/blob/develop/README.md
+    docs: /reference/edgelet/
+    status: live
+    source: Datasance/edgelet README.md
+    used_in: [app/platform/edgelet/page.tsx, content/platform/edgelet.md]
+  - website: https://docs.datasance.com/reference/edgelet/
+    was: https://github.com/Datasance/edgelet/blob/develop/docs/edgelet
+    docs: /reference/edgelet/
+    status: live
+    source: Datasance/edgelet docs/edgelet
+    used_in: [app/edge-ai/page.tsx, app/platform/edgelet/page.tsx, app/platform/security/page.tsx]
+  - website: https://docs.datasance.com/reference/operator/
+    was: https://github.com/Datasance/iofog-operator/blob/develop/README.md
+    docs: /reference/operator/
+    status: live
+    source: Datasance/iofog-operator README.md
+    used_in: [app/platform/control-plane/page.tsx, content/platform/control-plane.md]
+  - website: https://github.com/Datasance/ai-inference-onnx/blob/develop/SBOM.md
+    docs: null  # stays on GitHub
+    status: stays-on-github
+    source: Datasance/ai-inference-onnx SBOM.md
+    used_in: [app/platform/security/page.tsx, content/platform/security.md]
+  - website: https://github.com/Datasance/edgelet/blob/develop/LICENSE
+    docs: null  # stays on GitHub
+    status: stays-on-github
+    source: Datasance/edgelet LICENSE
+    used_in: [app/page.tsx, content/home.md]
+
+# Pages under /learn/edgelet/ move to the Edgelet reference (D5). Old paths redirect.
+
+moves:
+  - from: /learn/edgelet/api-rbac/
+    to: /reference/edgelet/edgelet-api-v1-rbac-resources/
+    page: docs/learn/edgelet/api-rbac.mdx
+  - from: /learn/edgelet/api/
+    to: /reference/edgelet/edgelet-api-v1/
+    page: docs/learn/edgelet/api.mdx
+  - from: /learn/edgelet/architecture/
+    to: /reference/edgelet/architecture/
+    page: docs/learn/edgelet/architecture.mdx
+  - from: /learn/edgelet/cgroups/
+    to: /reference/edgelet/cgroups/
+    page: docs/learn/edgelet/cgroups.mdx
+  - from: /learn/edgelet/configuration/
+    to: /reference/edgelet/config/
+    page: docs/learn/edgelet/configuration.mdx
+  - from: /learn/edgelet/container-engines/
+    to: /reference/edgelet/container-engine/
+    page: docs/learn/edgelet/container-engines.mdx
+  - from: /learn/edgelet/control-plane/
+    to: /reference/edgelet/control-plane/
+    page: docs/learn/edgelet/control-plane.mdx
+  - from: /learn/edgelet/deployment/
+    to: /reference/edgelet/deployment/
+    page: docs/learn/edgelet/deployment.mdx
+  - from: /learn/edgelet/dns/
+    to: /reference/edgelet/dns/
+    page: docs/learn/edgelet/dns.mdx
+  - from: /learn/edgelet/edgeguard/
+    to: /reference/edgelet/edgeguard/
+    page: docs/learn/edgelet/edgeguard.mdx
+  - from: /learn/edgelet/engine-lifecycle/
+    to: /reference/edgelet/container-engine-lifecycle/
+    page: docs/learn/edgelet/engine-lifecycle.mdx
+  - from: /learn/edgelet/exec-sessions/
+    to: /reference/edgelet/exec-sessions/
+    page: docs/learn/edgelet/exec-sessions.mdx
+  - from: /learn/edgelet/init-systems/
+    to: /reference/edgelet/init-systems/
+    page: docs/learn/edgelet/init-systems.mdx
+  - from: /learn/edgelet/installation/
+    to: /reference/edgelet/installation/
+    page: docs/learn/edgelet/installation.mdx
+  - from: /learn/edgelet/knowledge/
+    to: /reference/edgelet/knowledge/
+    page: docs/learn/edgelet/knowledge.mdx
+  - from: /learn/edgelet/logging/
+    to: /reference/edgelet/logging/
+    page: docs/learn/edgelet/logging.mdx
+  - from: /learn/edgelet/manifests/
+    to: /reference/edgelet/manifest-reference/
+    page: docs/learn/edgelet/manifests.mdx
+  - from: /learn/edgelet/models/
+    to: /reference/edgelet/models/
+    page: docs/learn/edgelet/models.mdx
+  - from: /learn/edgelet/oci-artifacts/
+    to: /reference/edgelet/oci-artifacts/
+    page: docs/learn/edgelet/oci-artifacts.mdx
+  - from: /learn/edgelet/
+    to: /reference/edgelet/
+    page: docs/learn/edgelet/overview.mdx
+  - from: /learn/edgelet/persistence/
+    to: /reference/edgelet/persistence/
+    page: docs/learn/edgelet/persistence.mdx
+  - from: /learn/edgelet/troubleshooting/
+    to: /reference/edgelet/troubleshooting/
+    page: docs/learn/edgelet/troubleshooting.mdx
+  - from: /learn/edgelet/volumes/
+    to: /reference/edgelet/volumes/
+    page: docs/learn/edgelet/volumes.mdx
+  - from: /learn/edgelet/workload-continuity/
+    to: /reference/edgelet/workload-continuity/
+    page: docs/learn/edgelet/workload-continuity.mdx
+  - from: /learn/edgelet/workload-metadata/
+    to: /reference/edgelet/workload-metadata/
+    page: docs/learn/edgelet/workload-metadata.mdx
+  - from: /learn/edgelet/modules/auth/
+    to: /reference/edgelet/modules/auth/
+    page: docs/learn/edgelet/modules/auth.mdx
+  - from: /learn/edgelet/modules/controlplane/
+    to: /reference/edgelet/modules/controlplane/
+    page: docs/learn/edgelet/modules/controlplane.mdx
+  - from: /learn/edgelet/modules/dnsresolver/
+    to: /reference/edgelet/modules/dnsresolver/
+    page: docs/learn/edgelet/modules/dnsresolver.mdx
+  - from: /learn/edgelet/modules/edgeguard/
+    to: /reference/edgelet/modules/edgeguard/
+    page: docs/learn/edgelet/modules/edgeguard.mdx
+  - from: /learn/edgelet/modules/edgeletapi/
+    to: /reference/edgelet/modules/edgeletapi/
+    page: docs/learn/edgelet/modules/edgeletapi.mdx
+  - from: /learn/edgelet/modules/engines/
+    to: /reference/edgelet/modules/engines/
+    page: docs/learn/edgelet/modules/engines.mdx
+  - from: /learn/edgelet/modules/fieldagent/
+    to: /reference/edgelet/modules/fieldagent/
+    page: docs/learn/edgelet/modules/fieldagent.mdx
+  - from: /learn/edgelet/modules/gps/
+    to: /reference/edgelet/modules/gps/
+    page: docs/learn/edgelet/modules/gps.mdx
+  - from: /learn/edgelet/modules/healthcheck/
+    to: /reference/edgelet/modules/healthcheck/
+    page: docs/learn/edgelet/modules/healthcheck.mdx
+  - from: /learn/edgelet/modules/network/
+    to: /reference/edgelet/modules/network/
+    page: docs/learn/edgelet/modules/network.mdx
+  - from: /learn/edgelet/modules/overview/
+    to: /reference/edgelet/modules/
+    page: docs/learn/edgelet/modules/overview.mdx
+  - from: /learn/edgelet/modules/processmanager/
+    to: /reference/edgelet/modules/processmanager/
+    page: docs/learn/edgelet/modules/processmanager.mdx
+  - from: /learn/edgelet/modules/proxy/
+    to: /reference/edgelet/modules/proxy/
+    page: docs/learn/edgelet/modules/proxy.mdx
+  - from: /learn/edgelet/modules/pruning/
+    to: /reference/edgelet/modules/pruning/
+    page: docs/learn/edgelet/modules/pruning.mdx
+  - from: /learn/edgelet/modules/resourceconsumption/
+    to: /reference/edgelet/modules/resourceconsumption/
+    page: docs/learn/edgelet/modules/resourceconsumption.mdx
+  - from: /learn/edgelet/modules/resourcemanager/
+    to: /reference/edgelet/modules/resourcemanager/
+    page: docs/learn/edgelet/modules/resourcemanager.mdx
+  - from: /learn/edgelet/modules/runtimeapi/
+    to: /reference/edgelet/modules/runtimeapi/
+    page: docs/learn/edgelet/modules/runtimeapi.mdx
+  - from: /learn/edgelet/modules/serviceaccount/
+    to: /reference/edgelet/modules/serviceaccount/
+    page: docs/learn/edgelet/modules/serviceaccount.mdx
+  - from: /learn/edgelet/modules/statusreporter/
+    to: /reference/edgelet/modules/statusreporter/
+    page: docs/learn/edgelet/modules/statusreporter.mdx
+  - from: /learn/edgelet/modules/store/
+    to: /reference/edgelet/modules/store/
+    page: docs/learn/edgelet/modules/store.mdx
+  - from: /learn/edgelet/modules/supervisor/
+    to: /reference/edgelet/modules/supervisor/
+    page: docs/learn/edgelet/modules/supervisor.mdx
+  - from: /learn/edgelet/modules/volumemount/
+    to: /reference/edgelet/modules/volumemount/
+    page: docs/learn/edgelet/modules/volumemount.mdx

@@ -8,6 +8,27 @@ const {referenceExact, rewriteCliPrefix} = require('../../scripts/reference-move
   referenceExact: Record<string, string>;
   rewriteCliPrefix: (normalized: string) => string | undefined;
 };
+const {getLearnMigrationRedirects} = require('../../scripts/url-migration-redirects.js') as {
+  getLearnMigrationRedirects: () => {from: string; to: string}[];
+};
+
+/** Moves from scripts/url-migration-map.yaml (phase: migrate), applied after the rules below. */
+const MIGRATED: Record<string, string> = Object.fromEntries(
+  getLearnMigrationRedirects().map(({from, to}) => [from, to]),
+);
+
+function resolveMigrated(pathname: string): string {
+  let current = pathname;
+  for (let hops = 0; hops < 5; hops += 1) {
+    const normalized = current.length > 1 ? current.replace(/\/$/, '') : current;
+    const next = MIGRATED[normalized];
+    if (!next) {
+      return current;
+    }
+    current = next;
+  }
+  return current;
+}
 
 /**
  * Rewrite links that still use previous Get started, release-notes, and application paths.
@@ -17,25 +38,25 @@ const {referenceExact, rewriteCliPrefix} = require('../../scripts/reference-move
 
 const EXACT: Record<string, string> = {
   '/potctl/introduction': '/get-started/cli/introduction',
-  '/potctl/download': '/get-started/cli/download',
-  '/potctl/getting-familiar': '/get-started/cli/getting-familiar',
-  '/potctl/resource-management': '/get-started/cli/resource-management',
-  '/potctl/connect-disconnect': '/get-started/cli/connect-disconnect',
+  '/potctl/download': '/get-started/cli/introduction',
+  '/potctl/getting-familiar': '/guides/potctl/getting-familiar',
+  '/potctl/resource-management': '/guides/potctl/resource-management',
+  '/potctl/connect-disconnect': '/guides/potctl/connect-disconnect',
   '/getting-started/welcome': '/get-started/welcome',
-  '/getting-started/core-concepts': '/get-started/core-concepts',
-  '/getting-started/architecture': '/get-started/architecture',
+  '/getting-started/core-concepts': '/get-started/welcome',
+  '/getting-started/architecture': '/get-started/welcome',
   '/getting-started/quick-start-local': '/get-started/quick-start-local',
   '/home/whats-new': '/release-notes/whats-new',
   '/upgrading-to-v3-9': '/release-notes/upgrading-to-v3-9',
   '/migrating-to-v3-8': '/release-notes/migrating-to-v3-8',
-  '/applications': '/get-started/workloads',
-  '/applications/introduction': '/get-started/workloads',
-  '/applications/applications': '/get-started/workloads/applications',
-  '/applications/application-templates': '/get-started/workloads/templates',
-  '/applications/microservice-lifecycle-management': '/get-started/workloads/applications',
-  '/applications/microservice-logs': '/get-started/workloads/applications',
-  '/applications/microservice-move-rename': '/get-started/workloads/applications',
-  '/applications/microservice-registry-catalog': '/get-started/workloads/registries',
+  '/applications': '/guides/workloads',
+  '/applications/introduction': '/guides/workloads',
+  '/applications/applications': '/guides/workloads/applications',
+  '/applications/application-templates': '/guides/workloads/templates',
+  '/applications/microservice-lifecycle-management': '/guides/workloads/applications',
+  '/applications/microservice-logs': '/guides/workloads/applications',
+  '/applications/microservice-move-rename': '/guides/workloads/applications',
+  '/applications/microservice-registry-catalog': '/guides/workloads/registries',
   '/edgeops-console': '/get-started/edgeops-console',
   '/edgeops-console/introduction': '/get-started/edgeops-console',
   '/edgeops-console/configuration': '/get-started/edgeops-console/hosting',
@@ -43,35 +64,36 @@ const EXACT: Record<string, string> = {
   '/learn/platform/control-plane': '/learn/control-plane',
   '/learn/platform/control-plane-kubernetes-guide': '/learn/control-plane/kubernetes',
   '/learn/platform/control-plane-kubernetes-schema': '/reference/yaml/kubernetes-control-plane',
-  '/learn/platform/control-plane-crd': '/learn/control-plane/kubernetes-crd',
+  '/learn/platform/control-plane-crd': '/reference/operator/controlplane-crd',
   '/learn/platform/control-plane-remote-guide': '/learn/control-plane/remote',
   '/learn/platform/control-plane-remote-schema': '/reference/yaml/remote-control-plane',
   '/learn/platform/control-plane-remote-ha': '/learn/control-plane/remote-ha',
-  '/learn/platform/control-plane-controller-add-on': '/learn/control-plane/controller-add-on',
+  '/learn/platform/control-plane-controller-add-on': '/learn/control-plane/remote-ha',
+  '/learn/control-plane/controller-add-on': '/learn/control-plane/remote-ha',
   '/learn/platform/control-plane-local-guide': '/learn/control-plane/local',
   '/learn/platform/control-plane-local-schema': '/reference/yaml/local-control-plane',
   '/learn/operate/control-plane': '/learn/control-plane',
   '/learn/nodes/edgelet-nodes': '/learn/edgelet-nodes',
   '/learn/operate/nodes': '/learn/edgelet-nodes',
-  '/edgelet/introduction': '/learn/edgelet',
-  '/edgelet/architecture': '/learn/edgelet/architecture',
-  '/edgelet/installation': '/learn/edgelet/installation',
-  '/edgelet/deployment': '/learn/edgelet/deployment',
-  '/edgelet/configuration': '/learn/edgelet/configuration',
-  '/edgelet/configuration-reference': '/learn/edgelet/configuration',
-  '/edgelet/troubleshooting': '/learn/edgelet/troubleshooting',
-  '/edgelet/deploy-manifests': '/learn/edgelet/manifests',
-  '/edgelet/container-engines': '/learn/edgelet/container-engines',
-  '/edgelet/wasm-runtime': '/learn/edgelet/container-engines',
-  '/edgelet/dns': '/learn/edgelet/dns',
-  '/edgelet/volumes': '/learn/edgelet/volumes',
-  '/edgelet/workload-continuity': '/learn/edgelet/workload-continuity',
-  '/edgelet/control-plane': '/learn/edgelet/control-plane',
-  '/edgelet/control-plane-microservice': '/learn/edgelet/control-plane',
-  '/edgelet/exec-sessions': '/learn/edgelet/exec-sessions',
-  '/edgelet/persistence': '/learn/edgelet/persistence',
-  '/edgelet/logging': '/learn/edgelet/logging',
-  '/edgelet/edgelet-api': '/learn/edgelet/api',
+  '/edgelet/introduction': '/reference/edgelet',
+  '/edgelet/architecture': '/reference/edgelet/architecture',
+  '/edgelet/installation': '/reference/edgelet/installation',
+  '/edgelet/deployment': '/reference/edgelet/deployment',
+  '/edgelet/configuration': '/reference/edgelet/config',
+  '/edgelet/configuration-reference': '/reference/edgelet/config',
+  '/edgelet/troubleshooting': '/reference/edgelet/troubleshooting',
+  '/edgelet/deploy-manifests': '/reference/edgelet/manifest-reference',
+  '/edgelet/container-engines': '/reference/edgelet/container-engine',
+  '/edgelet/wasm-runtime': '/reference/edgelet/container-engine',
+  '/edgelet/dns': '/reference/edgelet/dns',
+  '/edgelet/volumes': '/reference/edgelet/volumes',
+  '/edgelet/workload-continuity': '/reference/edgelet/workload-continuity',
+  '/edgelet/control-plane': '/reference/edgelet/control-plane',
+  '/edgelet/control-plane-microservice': '/reference/edgelet/control-plane',
+  '/edgelet/exec-sessions': '/reference/edgelet/exec-sessions',
+  '/edgelet/persistence': '/reference/edgelet/persistence',
+  '/edgelet/logging': '/reference/edgelet/logging',
+  '/edgelet/edgelet-api': '/reference/edgelet/edgelet-api-v1',
   '/learn/workloads/overview': '/learn/workloads',
   '/learn/operate/workloads': '/learn/workloads',
   '/learn/config/application-templates': '/learn/workloads/application-templates',
@@ -84,13 +106,39 @@ const EXACT: Record<string, string> = {
   '/learn/access-control/nats-user-rules': '/learn/message-bus/user-rules',
   '/learn/operate/access-control': '/learn/access-control',
   '/platform-components': '/learn/platform-components',
-  '/platform-components/operator': '/learn/platform-components/operator',
-  '/platform-components/router': '/learn/platform-components/router',
-  '/platform-components/nats-server': '/learn/platform-components/nats-server',
-  '/platform-components/sdk': '/learn/platform-components/sdk',
-  '/platform-components/sdk/client': '/learn/platform-components/sdk/client',
-  '/platform-components/sdk/microservices': '/learn/platform-components/sdk/microservices',
-  '/platform-components/sdk/apps': '/learn/platform-components/sdk/apps',
+  '/platform-components/operator': '/reference/operator/',
+  '/learn/platform-components/operator': '/reference/operator/',
+  '/learn/control-plane/kubernetes-crd': '/reference/operator/controlplane-crd',
+  '/learn/platform-components/operator/how-it-works': '/reference/operator/how-it-works',
+  '/learn/platform-components/operator/controlplane-crd': '/reference/operator/controlplane-crd',
+  '/learn/platform-components/operator/router-and-nats': '/reference/operator/router-and-nats',
+  '/learn/security/control-plane-kubernetes-operator': '/reference/operator/securing-cluster',
+  '/platform-components/router': '/reference/router/',
+  '/platform-components/nats-server': '/reference/nats-server/',
+  '/learn/platform-components/router': '/reference/router/',
+  '/learn/platform-components/nats-server': '/reference/nats-server/',
+  '/platform-components/sdk': '/reference/go-sdk/',
+  '/platform-components/sdk/client': '/reference/go-sdk/client/',
+  '/platform-components/sdk/microservices': '/reference/go-sdk/microservices/',
+  '/platform-components/sdk/apps': '/reference/go-sdk/apps/',
+  '/learn/platform-components/sdk': '/reference/go-sdk/',
+  '/learn/platform-components/sdk/overview': '/reference/go-sdk/',
+  '/learn/platform-components/sdk/getting-started': '/reference/go-sdk/getting-started/',
+  '/learn/platform-components/sdk/packages': '/reference/go-sdk/packages/',
+  '/learn/platform-components/sdk/security': '/reference/go-sdk/security/',
+  '/learn/platform-components/sdk/messaging': '/reference/go-sdk/messaging/',
+  '/learn/platform-components/sdk/controller-client': '/reference/go-sdk/controller-client/',
+  '/learn/platform-components/sdk/deploy-yaml': '/reference/go-sdk/deploy-yaml/',
+  '/learn/platform-components/sdk/edge-microservice': '/reference/go-sdk/edge-microservice/',
+  '/learn/platform-components/sdk/exec-and-logs': '/reference/go-sdk/exec-and-logs/',
+  '/learn/platform-components/sdk/fleet-resources': '/reference/go-sdk/fleet-resources/',
+  '/learn/platform-components/sdk/client': '/reference/go-sdk/client/',
+  '/learn/platform-components/sdk/microservices': '/reference/go-sdk/microservices/',
+  '/learn/platform-components/sdk/apps': '/reference/go-sdk/apps/',
+  '/learn/platform-components/sdk/nats': '/reference/go-sdk/nats/',
+  '/learn/platform-components/sdk/kubernetes': '/reference/go-sdk/kubernetes/',
+  '/learn/platform-components/sdk/codes': '/reference/go-sdk/codes/',
+  '/learn/platform-components/sdk/errors': '/reference/go-sdk/errors/',
   '/tutorials/acme-smart-plant/runbook': '/tutorials/acme-smart-plant',
   '/tutorials/acme-smart-plant/step-01-nats-user-rules': '/tutorials/acme-smart-plant/plant-user-rules',
   '/tutorials/acme-smart-plant/step-02-nats-account-export': '/tutorials/acme-smart-plant/account-export',
@@ -166,37 +214,14 @@ function embeddedLegacyPath(pathname: string): string | undefined {
   return `/${match[1].replace(/\/$/, '')}`;
 }
 
-function isIofogBuild(): boolean {
-  return process.env.DOCUSAURUS_DISTRIBUTION === 'iofog';
-}
-
-/** Map a potctl CLI reference path onto the iofogctl pages included in an ioFog build. */
-function flavorCliPath(pathname: string): string {
-  if (!isIofogBuild()) {
-    return pathname;
-  }
-  if (pathname !== '/reference/cli/potctl' && !pathname.startsWith('/reference/cli/potctl/')) {
-    return pathname;
-  }
-  return pathname
-    .replace('/reference/cli/potctl', '/reference/cli/iofogctl')
-    .replace(/\/potctl(?=_|$)/g, '/iofogctl');
-}
-
 function rewritePathname(pathname: string): string {
   if (pathname.includes('../../platform-deployment/')) {
-    return rewritePathname(pathname.replace('../../platform-deployment/', '/get-started/deploy/'));
+    return rewritePathname(pathname.replace('../../platform-deployment/', '/guides/deploy'));
   }
   if (pathname.includes('../../applications/')) {
     return rewritePathname(pathname.replace('../../applications/', '/applications/'));
   }
 
-  if (isIofogBuild()) {
-    const lifted = pathname.replace(/^(?:\.\.\/)+potctl\/cli(?=\/|$)/, '/potctl/cli');
-    if (lifted !== pathname) {
-      return rewritePathname(lifted);
-    }
-  }
 
   if (!pathname.startsWith('/') || /^\/v\d+\.\d+/.test(pathname)) {
     const embedded = embeddedLegacyPath(pathname);
@@ -213,10 +238,10 @@ function rewritePathname(pathname: string): string {
 
   const cliPrefix = rewriteCliPrefix(normalized);
   if (cliPrefix) {
-    return flavorCliPath(cliPrefix);
+    return cliPrefix;
   }
 
-  const flavored = flavorCliPath(normalized);
+  const flavored = normalized;
   if (flavored !== normalized) {
     return flavored;
   }
@@ -258,7 +283,7 @@ export function rewriteMovedDocHref(url: string): string {
   const queryAt = beforeHash.indexOf('?');
   const query = queryAt >= 0 ? beforeHash.slice(queryAt) : '';
   const pathname = queryAt >= 0 ? beforeHash.slice(0, queryAt) : beforeHash;
-  const next = rewritePathname(pathname);
+  const next = pathname.startsWith('/') ? resolveMigrated(rewritePathname(pathname)) : rewritePathname(pathname);
   if (next === pathname) {
     return url;
   }

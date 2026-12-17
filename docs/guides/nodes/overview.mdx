@@ -1,0 +1,35 @@
+---
+title: Manage Edgelet nodes
+description: Day-to-day work on Edgelet nodes with potctl. Add nodes, change their configuration, move, upgrade and roll them back, prune images and repair them.
+keywords: [edgelet node management, agentconfig, edgelet, fleet operations, upgrade agent]
+slug: /guides/nodes
+---
+
+# Manage Edgelet nodes
+
+These guides cover the work you do on Edgelet nodes once your control plane runs. You do all of it from your own machine with potctl. In YAML the kind is `Agent`. In these pages we say Edgelet node.
+
+No control plane yet? Start with [Deploy PoT](/guides/deploy).
+
+| To do this | Read | Command |
+| --- | --- | --- |
+| Add nodes to the cluster | [Add Edgelet nodes](/guides/nodes/add-edgelet-nodes) | `potctl deploy -f agent.yaml` |
+| Change settings on running nodes | [Change node configuration](/guides/nodes/configuration-updates) | `potctl deploy -f agent-config.yaml` |
+| Detect hardware changes | [EdgeGuard](/guides/nodes/edgeguard) | `potctl deploy -f agent-config.yaml` |
+| Move a node to another namespace or cluster | [Attach and detach](/guides/nodes/attach-detach) | `potctl detach agent`, `potctl attach agent`, `potctl move agent` |
+| Copy host directories to nodes | [Distribute volumes](/guides/nodes/volume-distribution) | `potctl deploy -f volume.yaml` |
+| Free disk space | [Prune images](/guides/nodes/image-pruning) | `potctl prune agent` |
+| Change the Edgelet version | [Upgrade and roll back](/guides/nodes/upgrade-rollback) | `potctl upgrade agent`, `potctl rollback agent` |
+| Repair the Router or NATS on a node | [Reconcile a node](/guides/nodes/reconcile) | `potctl reconcile agent` |
+| Read logs or open a shell | [Debug a node](/guides/operate/debug-a-node) | `potctl logs agent`, `potctl exec agent` |
+
+Each node runs the Edgelet version that matches the platform train, <EdgeletVersion /> for <PlatformTrain />.
+
+## From the control plane or on the node
+
+Make changes through the Controller with potctl whenever you can. The Controller keeps the desired state and pushes it to every node. Change settings on the node itself, with `edgelet config` and `edgelet provision`, only to repair a node or when it can't reach the Controller. See [Edgelet configuration](/reference/edgelet/config).
+
+## Related
+
+- [Edgelet nodes](/learn/edgelet-nodes) in Learn: how nodes work, and the `Agent` and `AgentConfig` kinds
+- [Edgelet installation](/reference/edgelet/installation): installing Edgelet by hand

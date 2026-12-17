@@ -4,9 +4,6 @@ description: Copy the production-monitoring NATS account id after the plant Appl
 keywords: [tutorial, acme smart plant, nats accounts, account id]
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Account public key
 
 ## Goal
@@ -15,7 +12,9 @@ Copy the **production-monitoring** account id. The import rule pastes it into `a
 
 ## Copy the id
 
-<CliBlock>{`{{CLI_NAME}} get nats-accounts`}</CliBlock>
+```bash
+potctl get nats-accounts
+```
 
 Find the row for **production-monitoring**. Copy the id. CLI output may label it `id` or `publicKey`.
 
@@ -24,13 +23,15 @@ NAME                     ID
 production-monitoring    ABCD1234...
 ```
 
-Replace every `<production-monitoring-account-id>` in `deploy/steps/04-nats-account-import.yaml`. Paste the id only. Do not keep the angle brackets.
+Keep the id. On the next page, you paste it over every `<production-monitoring-account-id>` in `operations-center-import.yaml`. Paste the id only. Do not keep the angle brackets.
 
 ## What you should see
 
 The id is a non-empty string from the **production-monitoring** row.
 
-<CliBlock>{`{{CLI_NAME}} describe application production-monitoring`}</CliBlock>
+```bash
+potctl describe application production-monitoring
+```
 
 `natsConfig.natsRule` is `production-monitoring-export`.
 
@@ -45,5 +46,3 @@ Deploying the import file while the placeholder text is still in `account`. Aler
 ## Next
 
 [Account import](/tutorials/acme-smart-plant/account-import)
-
-<EditPageAdmonition />

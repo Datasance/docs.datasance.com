@@ -1,0 +1,30 @@
+---
+title: Prepare your network
+description: The ports to open for the Controller, Router, NATS and SSH before you deploy a PoT control plane and Edgelet nodes.
+keywords: [firewall, ports, network, controller, router, nats, ssh]
+slug: /guides/deploy/prepare-your-network
+---
+
+# Prepare your network
+
+Open these inbound ports before you deploy. The numbers are the defaults. You can change each one in the control plane YAML.
+
+| Component | Port | Who connects |
+| --- | --- | --- |
+| Controller | TCP 51121 | The Controller API. Edgelet nodes and potctl connect here. |
+| Controller | TCP 8008 | The EdgeOps Console. On Kubernetes, the Service exposes it on port 80. |
+| Router | TCP 5671 | Messaging port |
+| Router | TCP 45671 | Edge routers on Edgelet nodes connect here |
+| Router | TCP 55671 | Interior routers connect to each other here |
+| NATS | TCP 4222 | Client port. Internal only. |
+| NATS | TCP 7422 | Leaf connections from Edgelet nodes |
+| NATS | TCP 6222 | Cluster connections between NATS servers |
+| NATS | TCP 8883 | MQTT |
+| NATS | TCP 8222 | Monitoring. Internal only. |
+| SSH | TCP 22 | potctl installs the Controller and Edgelet on hosts over SSH |
+
+The Router ports and the NATS cluster, leaf and MQTT ports use TLS by default. The NATS client and monitoring ports are for traffic inside the control plane. Don't expose them to the internet. On Kubernetes, give the `nats-server` Service the type `ClusterIP`, or an internal IP through annotations if it is a `LoadBalancer`.
+
+Field names for each port are on [ControlPlane fields](/reference/yaml/remote-control-plane) and [KubernetesControlPlane fields](/reference/yaml/kubernetes-control-plane).
+
+Next, [prepare your remote hosts](/guides/deploy/prepare-your-remote-hosts).

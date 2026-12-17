@@ -6,134 +6,122 @@ import path from 'path';
 import { createRequire } from 'node:module';
 import {
   BASE_PATH,
-  FOOTER_COPYRIGHT,
   FAVICON,
-  GITHUB_ORG_URL,
   SITE_KEYWORDS,
-  LINKEDIN_URL,
-  NAVBAR_LOGO,
   PRODUCT_NAME,
-  SHOW_LINKEDIN,
-  SHOW_TRIAL_CTA,
   SITE_TAGLINE,
   SOCIAL_CARD_IMAGE,
-  TRIAL_URL,
   getSiteCustomFields,
+  DOCS_VERSION_LABEL,
 } from './src/config/distribution';
 import { applySitemapPriorities, SITEMAP_IGNORE_PATTERNS } from './scripts/seo/sitemap-utils';
-import flavorEnvPlugin from './src/plugins/flavorEnvPlugin';
 import flavorYamlMdxPlugin from './src/plugins/flavorYamlMdxPlugin';
 import remarkFlavorPlaceholders from './src/remark/remarkFlavorPlaceholders';
 import remarkMovedDocLinks from './src/remark/remarkMovedDocLinks';
+import remarkDdsDiagrams from './src/remark/remarkDdsDiagrams';
 
 const require = createRequire(import.meta.url);
 const { getLearnMigrationRedirects } = require('./scripts/url-migration-redirects.js');
 const { toClientRedirects, createReferenceRedirects } = require('./scripts/reference-moved-redirects.js');
 
-const distribution = (process.env.DOCUSAURUS_DISTRIBUTION as 'datasance' | 'iofog') ?? 'datasance';
+/** Frozen archive versions served from the `archive` branch (D8.1b), with their start page. */
+const ARCHIVED_VERSIONS: [string, string][] = [
+  ['v3.8.0', '/v3.8.0/'],
+  ['v3.7.3', '/v3.7.3/'],
+  ['v3.7.1', '/v3.7.1/'],
+  ['v3.7.0', '/v3.7.0/'],
+  ['v3.6.0', '/v3.6.0/'],
+  ['v3.5.11', '/v3.5.11/'],
+  ['v3.5.8', '/v3.5.8/home/welcome'],
+  ['v3.4.10', '/v3.4.10/home/welcome'],
+];
 
 const legacyManualRedirects = [
+  // API pages had a second, patch-named route until D8.5 (D4).
+  { from: '/api/v3.9.0/controller', to: '/api/controller' },
+  { from: '/api/v1.1.0/edgelet', to: '/api/edgelet' },
   { from: '/ECN-Viewer/', to: '/get-started/edgeops-console' },
   { from: '/edgeops-console', to: '/get-started/edgeops-console' },
-  { from: '/agent-management', to: '/get-started/edgelet-nodes/introduction' },
-  { from: '/agent-management/introduction', to: '/get-started/edgelet-nodes/introduction' },
+  { from: '/agent-management', to: '/guides/nodes' },
+  { from: '/agent-management/introduction', to: '/guides/nodes' },
   {
     from: '/agent-management/agent-configuration',
-    to: '/get-started/edgelet-nodes/configuration-updates',
+    to: '/guides/nodes/configuration-updates',
   },
-  { from: '/agent-management/attach-detach', to: '/get-started/edgelet-nodes/attach-detach' },
+  { from: '/agent-management/attach-detach', to: '/guides/nodes/attach-detach' },
   {
     from: '/agent-management/docker-image-pruning',
-    to: '/get-started/edgelet-nodes/image-pruning',
-  },
-  {
-    from: '/agent-management/edge-resources',
-    to: '/v3.7.3/agent-management/edge-resources',
+    to: '/guides/nodes/image-pruning',
   },
   {
     from: '/agent-management/upgrade-rollback',
-    to: '/get-started/edgelet-nodes/upgrade-rollback',
+    to: '/guides/nodes/upgrade-rollback',
   },
-  { from: '/agent-management/volumes', to: '/get-started/edgelet-nodes/volume-distribution' },
-  { from: '/reference-agent', to: '/learn/edgelet' },
-  { from: '/reference-agent/overview', to: '/learn/edgelet' },
-  { from: '/reference-agent/cli-usage', to: '/v3.7.3/reference-agent/cli-usage' },
-  {
-    from: '/reference-agent/configuration',
-    to: '/v3.7.3/reference-agent/configuration',
-  },
-  { from: '/reference-agent/local-api', to: '/v3.7.3/reference-agent/local-api' },
-  { from: '/reference-agent/agent-logs', to: '/v3.7.3/reference-agent/agent-logs' },
-  {
-    from: '/platform-deployment/prepare-realm',
-    to: '/v3.7.3/platform-deployment/prepare-realm',
-  },
-  {
-    from: '/platform-deployment/keycloak-deployment',
-    to: '/v3.7.3/platform-deployment/keycloak-deployment',
-  },
+  { from: '/agent-management/volumes', to: '/guides/nodes/volume-distribution' },
+  { from: '/reference-agent', to: '/reference/edgelet' },
+  { from: '/reference-agent/overview', to: '/reference/edgelet' },
 ] as const;
 
 const v39SectionRedirects = [
   { from: '/getting-started/welcome', to: '/get-started/welcome' },
-  { from: '/getting-started/core-concepts', to: '/get-started/core-concepts' },
-  { from: '/getting-started/architecture', to: '/get-started/architecture' },
+  { from: '/getting-started/core-concepts', to: '/get-started/welcome' },
+  { from: '/getting-started/architecture', to: '/get-started/welcome' },
   { from: '/getting-started/quick-start-local', to: '/get-started/quick-start-local' },
   { from: '/potctl/introduction', to: '/get-started/cli/introduction' },
-  { from: '/potctl/download', to: '/get-started/cli/download' },
-  { from: '/potctl/getting-familiar', to: '/get-started/cli/getting-familiar' },
-  { from: '/potctl/resource-management', to: '/get-started/cli/resource-management' },
-  { from: '/potctl/connect-disconnect', to: '/get-started/cli/connect-disconnect' },
-  { from: '/platform-deployment', to: '/get-started/deploy' },
-  { from: '/platform-deployment/introduction', to: '/get-started/deploy/introduction' },
-  { from: '/platform-deployment/embedded-oidc', to: '/get-started/deploy/embedded-oidc' },
-  { from: '/platform-deployment/external-oidc', to: '/get-started/deploy/external-oidc' },
+  { from: '/potctl/download', to: '/get-started/cli/introduction' },
+  { from: '/potctl/getting-familiar', to: '/guides/potctl/getting-familiar' },
+  { from: '/potctl/resource-management', to: '/guides/potctl/resource-management' },
+  { from: '/potctl/connect-disconnect', to: '/guides/potctl/connect-disconnect' },
+  { from: '/platform-deployment', to: '/guides/deploy' },
+  { from: '/platform-deployment/introduction', to: '/guides/deploy' },
+  { from: '/platform-deployment/embedded-oidc', to: '/guides/deploy/embedded-oidc' },
+  { from: '/platform-deployment/external-oidc', to: '/guides/deploy/external-oidc' },
   {
     from: '/platform-deployment/external-oidc-providers',
-    to: '/get-started/deploy/external-oidc-providers',
+    to: '/guides/deploy/external-oidc-providers',
   },
-  { from: '/platform-deployment/prepare-your-network', to: '/get-started/deploy/prepare-your-network' },
+  { from: '/platform-deployment/prepare-your-network', to: '/guides/deploy/prepare-your-network' },
   {
     from: '/platform-deployment/prepare-your-remote-hosts',
-    to: '/get-started/deploy/prepare-your-remote-hosts',
+    to: '/guides/deploy/prepare-your-remote-hosts',
   },
-  { from: '/platform-deployment/remote-control-plane', to: '/get-started/deploy/remote-control-plane' },
+  { from: '/platform-deployment/remote-control-plane', to: '/guides/deploy/remote-control-plane' },
   {
     from: '/platform-deployment/kubernetes-prepare-cluster',
-    to: '/get-started/deploy/kubernetes-prepare-cluster',
+    to: '/guides/deploy/kubernetes-prepare-cluster',
   },
-  { from: '/platform-deployment/database', to: '/get-started/deploy/database' },
-  { from: '/platform-deployment/kubernetes-potctl', to: '/get-started/deploy/kubernetes-cli' },
-  { from: '/platform-deployment/kubernetes-helm', to: '/get-started/deploy/kubernetes-helm' },
-  { from: '/platform-deployment/setup-your-agents', to: '/get-started/deploy/setup-edgelet-nodes' },
-  { from: '/platform-deployment/airgap-deployment', to: '/get-started/deploy/airgap-deployment' },
-  { from: '/edgelet-management/introduction', to: '/get-started/edgelet-nodes/introduction' },
+  { from: '/platform-deployment/database', to: '/guides/deploy/external-database' },
+  { from: '/platform-deployment/kubernetes-potctl', to: '/guides/deploy/kubernetes-potctl' },
+  { from: '/platform-deployment/kubernetes-helm', to: '/guides/deploy/kubernetes-helm' },
+  { from: '/platform-deployment/setup-your-agents', to: '/guides/nodes/add-edgelet-nodes' },
+  { from: '/platform-deployment/airgap-deployment', to: '/guides/deploy/air-gapped' },
+  { from: '/edgelet-management/introduction', to: '/guides/nodes' },
   {
     from: '/edgelet-management/configuration-updates',
-    to: '/get-started/edgelet-nodes/configuration-updates',
+    to: '/guides/nodes/configuration-updates',
   },
-  { from: '/edgelet-management/edgeguard', to: '/get-started/edgelet-nodes/edgeguard' },
-  { from: '/edgelet-management/attach-detach', to: '/get-started/edgelet-nodes/attach-detach' },
+  { from: '/edgelet-management/edgeguard', to: '/guides/nodes/edgeguard' },
+  { from: '/edgelet-management/attach-detach', to: '/guides/nodes/attach-detach' },
   {
     from: '/edgelet-management/volume-distribution',
-    to: '/get-started/edgelet-nodes/volume-distribution',
+    to: '/guides/nodes/volume-distribution',
   },
-  { from: '/edgelet-management/image-pruning', to: '/get-started/edgelet-nodes/image-pruning' },
-  { from: '/edgelet-management/upgrade-rollback', to: '/get-started/edgelet-nodes/upgrade-rollback' },
-  { from: '/edgelet-management/reconcile', to: '/get-started/edgelet-nodes/reconcile' },
-  { from: '/edgelet-management/debugging', to: '/get-started/edgelet-nodes/debugging' },
-  { from: '/applications', to: '/get-started/workloads' },
-  { from: '/applications/introduction', to: '/get-started/workloads' },
-  { from: '/applications/application-templates', to: '/get-started/workloads/templates' },
+  { from: '/edgelet-management/image-pruning', to: '/guides/nodes/image-pruning' },
+  { from: '/edgelet-management/upgrade-rollback', to: '/guides/nodes/upgrade-rollback' },
+  { from: '/edgelet-management/reconcile', to: '/guides/nodes/reconcile' },
+  { from: '/edgelet-management/debugging', to: '/guides/operate/debug-a-node' },
+  { from: '/applications', to: '/guides/workloads' },
+  { from: '/applications/introduction', to: '/guides/workloads' },
+  { from: '/applications/application-templates', to: '/guides/workloads/templates' },
   {
     from: '/applications/microservice-lifecycle-management',
-    to: '/get-started/workloads/applications',
+    to: '/guides/workloads/applications',
   },
-  { from: '/applications/microservice-logs', to: '/get-started/workloads/applications' },
-  { from: '/applications/microservice-move-rename', to: '/get-started/workloads/applications' },
+  { from: '/applications/microservice-logs', to: '/guides/workloads/applications' },
+  { from: '/applications/microservice-move-rename', to: '/guides/workloads/applications' },
   {
     from: '/applications/microservice-registry-catalog',
-    to: '/get-started/workloads/registries',
+    to: '/guides/workloads/registries',
   },
   { from: '/edgeops-console/introduction', to: '/get-started/edgeops-console' },
   { from: '/edgeops-console/features', to: '/get-started/edgeops-console' },
@@ -144,38 +132,38 @@ const v39SectionRedirects = [
   { from: '/learn/platform/control-plane', to: '/learn/control-plane' },
   { from: '/learn/platform/control-plane-kubernetes-guide', to: '/learn/control-plane/kubernetes' },
   { from: '/learn/platform/control-plane-kubernetes-schema', to: '/reference/yaml/kubernetes-control-plane' },
-  { from: '/learn/platform/control-plane-crd', to: '/learn/control-plane/kubernetes-crd' },
+  { from: '/learn/platform/control-plane-crd', to: '/reference/operator/controlplane-crd' },
   { from: '/learn/platform/control-plane-remote-guide', to: '/learn/control-plane/remote' },
   { from: '/learn/platform/control-plane-remote-schema', to: '/reference/yaml/remote-control-plane' },
   { from: '/learn/platform/control-plane-remote-ha', to: '/learn/control-plane/remote-ha' },
   {
     from: '/learn/platform/control-plane-controller-add-on',
-    to: '/learn/control-plane/controller-add-on',
+    to: '/learn/control-plane/remote-ha',
   },
   { from: '/learn/platform/control-plane-local-guide', to: '/learn/control-plane/local' },
   { from: '/learn/platform/control-plane-local-schema', to: '/reference/yaml/local-control-plane' },
   { from: '/learn/operate/control-plane', to: '/learn/control-plane' },
   { from: '/learn/nodes/edgelet-nodes', to: '/learn/edgelet-nodes' },
   { from: '/learn/operate/nodes', to: '/learn/edgelet-nodes' },
-  { from: '/edgelet/introduction', to: '/learn/edgelet' },
-  { from: '/edgelet/architecture', to: '/learn/edgelet/architecture' },
-  { from: '/edgelet/installation', to: '/learn/edgelet/installation' },
-  { from: '/edgelet/deployment', to: '/learn/edgelet/deployment' },
-  { from: '/edgelet/configuration', to: '/learn/edgelet/configuration' },
-  { from: '/edgelet/configuration-reference', to: '/learn/edgelet/configuration' },
-  { from: '/edgelet/troubleshooting', to: '/learn/edgelet/troubleshooting' },
-  { from: '/edgelet/deploy-manifests', to: '/learn/edgelet/manifests' },
-  { from: '/edgelet/container-engines', to: '/learn/edgelet/container-engines' },
-  { from: '/edgelet/wasm-runtime', to: '/learn/edgelet/container-engines' },
-  { from: '/edgelet/dns', to: '/learn/edgelet/dns' },
-  { from: '/edgelet/volumes', to: '/learn/edgelet/volumes' },
-  { from: '/edgelet/workload-continuity', to: '/learn/edgelet/workload-continuity' },
-  { from: '/edgelet/control-plane', to: '/learn/edgelet/control-plane' },
-  { from: '/edgelet/control-plane-microservice', to: '/learn/edgelet/control-plane' },
-  { from: '/edgelet/exec-sessions', to: '/learn/edgelet/exec-sessions' },
-  { from: '/edgelet/persistence', to: '/learn/edgelet/persistence' },
-  { from: '/edgelet/logging', to: '/learn/edgelet/logging' },
-  { from: '/edgelet/edgelet-api', to: '/learn/edgelet/api' },
+  { from: '/edgelet/introduction', to: '/reference/edgelet' },
+  { from: '/edgelet/architecture', to: '/reference/edgelet/architecture' },
+  { from: '/edgelet/installation', to: '/reference/edgelet/installation' },
+  { from: '/edgelet/deployment', to: '/reference/edgelet/deployment' },
+  { from: '/edgelet/configuration', to: '/reference/edgelet/config' },
+  { from: '/edgelet/configuration-reference', to: '/reference/edgelet/config' },
+  { from: '/edgelet/troubleshooting', to: '/reference/edgelet/troubleshooting' },
+  { from: '/edgelet/deploy-manifests', to: '/reference/edgelet/manifest-reference' },
+  { from: '/edgelet/container-engines', to: '/reference/edgelet/container-engine' },
+  { from: '/edgelet/wasm-runtime', to: '/reference/edgelet/container-engine' },
+  { from: '/edgelet/dns', to: '/reference/edgelet/dns' },
+  { from: '/edgelet/volumes', to: '/reference/edgelet/volumes' },
+  { from: '/edgelet/workload-continuity', to: '/reference/edgelet/workload-continuity' },
+  { from: '/edgelet/control-plane', to: '/reference/edgelet/control-plane' },
+  { from: '/edgelet/control-plane-microservice', to: '/reference/edgelet/control-plane' },
+  { from: '/edgelet/exec-sessions', to: '/reference/edgelet/exec-sessions' },
+  { from: '/edgelet/persistence', to: '/reference/edgelet/persistence' },
+  { from: '/edgelet/logging', to: '/reference/edgelet/logging' },
+  { from: '/edgelet/edgelet-api', to: '/reference/edgelet/edgelet-api-v1' },
   { from: '/learn/workloads/overview', to: '/learn/workloads' },
   { from: '/learn/operate/workloads', to: '/learn/workloads' },
   { from: '/learn/config/application-templates', to: '/learn/workloads/application-templates' },
@@ -188,13 +176,42 @@ const v39SectionRedirects = [
   { from: '/learn/access-control/nats-user-rules', to: '/learn/message-bus/user-rules' },
   { from: '/learn/operate/access-control', to: '/learn/access-control' },
   { from: '/platform-components', to: '/learn/platform-components' },
-  { from: '/platform-components/operator', to: '/learn/platform-components/operator' },
-  { from: '/platform-components/router', to: '/learn/platform-components/router' },
-  { from: '/platform-components/nats-server', to: '/learn/platform-components/nats-server' },
-  { from: '/platform-components/sdk', to: '/learn/platform-components/sdk' },
-  { from: '/platform-components/sdk/client', to: '/learn/platform-components/sdk/client' },
-  { from: '/platform-components/sdk/microservices', to: '/learn/platform-components/sdk/microservices' },
-  { from: '/platform-components/sdk/apps', to: '/learn/platform-components/sdk/apps' },
+  { from: '/platform-components/operator', to: '/reference/operator/' },
+  { from: '/learn/platform-components/operator', to: '/reference/operator/' },
+  { from: '/learn/control-plane/kubernetes-crd', to: '/reference/operator/controlplane-crd' },
+  { from: '/learn/platform-components/operator/how-it-works', to: '/reference/operator/how-it-works' },
+  { from: '/learn/platform-components/operator/controlplane-crd', to: '/reference/operator/controlplane-crd' },
+  { from: '/learn/platform-components/operator/router-and-nats', to: '/reference/operator/router-and-nats' },
+  { from: '/learn/security/control-plane-kubernetes-operator', to: '/reference/operator/securing-cluster' },
+  { from: '/platform-components/router', to: '/reference/router' },
+  { from: '/platform-components/nats-server', to: '/reference/nats-server' },
+  { from: '/platform-components/sdk', to: '/reference/go-sdk/' },
+  { from: '/platform-components/sdk/client', to: '/reference/go-sdk/client/' },
+  { from: '/platform-components/sdk/microservices', to: '/reference/go-sdk/microservices/' },
+  { from: '/platform-components/sdk/apps', to: '/reference/go-sdk/apps/' },
+  // The old developing-microservices pages were removed (D8.4); the Go SDK reference replaces them.
+  { from: '/developing-microservices', to: '/reference/go-sdk/' },
+  { from: '/developing-microservices/overview', to: '/reference/go-sdk/' },
+  { from: '/developing-microservices/sdk', to: '/reference/go-sdk/' },
+  // Go SDK pages moved to the reference imported from Datasance/iofog-go-sdk (Phase 8, D8.3).
+  { from: '/learn/platform-components/sdk', to: '/reference/go-sdk/' },
+  { from: '/learn/platform-components/sdk/overview', to: '/reference/go-sdk/' },
+  { from: '/learn/platform-components/sdk/getting-started', to: '/reference/go-sdk/getting-started/' },
+  { from: '/learn/platform-components/sdk/packages', to: '/reference/go-sdk/packages/' },
+  { from: '/learn/platform-components/sdk/security', to: '/reference/go-sdk/security/' },
+  { from: '/learn/platform-components/sdk/messaging', to: '/reference/go-sdk/messaging/' },
+  { from: '/learn/platform-components/sdk/controller-client', to: '/reference/go-sdk/controller-client/' },
+  { from: '/learn/platform-components/sdk/deploy-yaml', to: '/reference/go-sdk/deploy-yaml/' },
+  { from: '/learn/platform-components/sdk/edge-microservice', to: '/reference/go-sdk/edge-microservice/' },
+  { from: '/learn/platform-components/sdk/exec-and-logs', to: '/reference/go-sdk/exec-and-logs/' },
+  { from: '/learn/platform-components/sdk/fleet-resources', to: '/reference/go-sdk/fleet-resources/' },
+  { from: '/learn/platform-components/sdk/client', to: '/reference/go-sdk/client/' },
+  { from: '/learn/platform-components/sdk/microservices', to: '/reference/go-sdk/microservices/' },
+  { from: '/learn/platform-components/sdk/apps', to: '/reference/go-sdk/apps/' },
+  { from: '/learn/platform-components/sdk/nats', to: '/reference/go-sdk/nats/' },
+  { from: '/learn/platform-components/sdk/kubernetes', to: '/reference/go-sdk/kubernetes/' },
+  { from: '/learn/platform-components/sdk/codes', to: '/reference/go-sdk/codes/' },
+  { from: '/learn/platform-components/sdk/errors', to: '/reference/go-sdk/errors/' },
 ] as const;
 
 const tutorialRedirects = [
@@ -249,19 +266,69 @@ const tutorialRedirects = [
   },
 ] as const;
 
-const learnMigrationRedirects = getLearnMigrationRedirects({ distribution });
+const learnMigrationRedirects = getLearnMigrationRedirects();
 const learnMigrationFrom = new Set(learnMigrationRedirects.map((entry) => entry.from));
 const referenceMovedRedirects = toClientRedirects().filter((entry) => !learnMigrationFrom.has(entry.from));
 
+/**
+ * Old paths with no page of their own (/iofog/ and /v3.9.0-2/): static hosts serve 404.html
+ * for them, and this script sends the reader to the current page (scripts/legacy-path-rewrite.js).
+ */
+const { LEGACY_REDIRECT_SCRIPT } = require('./scripts/legacy-path-rewrite.js');
+
+/**
+ * Redoc (the API pages) bundles the global prismjs, which highlights every
+ * `code[class*=language-]` on page load unless `Prism.manual` is set. On docs pages that
+ * rewrites the code blocks before React hydrates them, so hydration fails (React #418) on
+ * every page with code. Docusaurus replaces `window.Prism` while the bundle loads, so a plain
+ * flag is lost: this setter marks each Prism object as manual. Redoc calls Prism directly.
+ */
+const PRISM_MANUAL_SCRIPT = `(function(){var v;Object.defineProperty(window,'Prism',{configurable:true,get:function(){return v},set:function(x){if(x&&typeof x==='object'){try{x.manual=true}catch(e){}}v=x}});})();`;
+
+/**
+ * Public site keys come from the build environment, not from this file (founder note 1,
+ * 2026-12-13). CI sets them from GitHub repository variables (Settings > Secrets and
+ * variables > Actions > Variables): ALGOLIA_APP_ID, ALGOLIA_SEARCH_API_KEY, ALGOLIA_INDEX_NAME
+ * and DOCS_GA_ID. They are variables, not secrets: the search-only key and the GA4 measurement
+ * id are sent to every reader's browser. Never use an Algolia admin or write key here.
+ * Without the Algolia values the build has no search box (local builds, forks); without
+ * DOCS_GA_ID no analytics. The production deploy fails if any of them is missing.
+ */
+const ALGOLIA_APP_ID = process.env.ALGOLIA_APP_ID ?? '';
+const ALGOLIA_SEARCH_API_KEY = process.env.ALGOLIA_SEARCH_API_KEY ?? '';
+const ALGOLIA_INDEX_NAME = process.env.ALGOLIA_INDEX_NAME ?? '';
+const HAS_SEARCH = Boolean(ALGOLIA_APP_ID && ALGOLIA_SEARCH_API_KEY && ALGOLIA_INDEX_NAME);
+const DOCS_GA_ID = process.env.DOCS_GA_ID ?? '';
+
 const config: Config = {
+  // Google Analytics loads only after the visitor accepts it in the cookie banner
+  // (src/theme/Root.tsx, src/consent/); this module sends a page_view on each
+  // client-side page change while it runs. Replaces @docusaurus/plugin-google-gtag.
+  clientModules: [require.resolve('./src/consent/route-analytics.ts')],
+  headTags: [
+    { tagName: 'script', attributes: {}, innerHTML: LEGACY_REDIRECT_SCRIPT },
+    { tagName: 'script', attributes: {}, innerHTML: PRISM_MANUAL_SCRIPT },
+    // dds favicon set, as on datasance.com (static/dds/logo/favicon).
+    { tagName: 'link', attributes: { rel: 'icon', type: 'image/svg+xml', href: '/dds/logo/favicon/favicon.svg' } },
+    { tagName: 'link', attributes: { rel: 'apple-touch-icon', sizes: '180x180', href: '/dds/logo/favicon/apple-touch-icon.png' } },
+    // Geist, the dds typeface, self-hosted (static/dds/fonts, SIL OFL).
+    { tagName: 'link', attributes: { rel: 'preload', href: '/dds/fonts/Geist-Variable.woff2', as: 'font', type: 'font/woff2', crossorigin: 'anonymous' } },
+  ],
+  // Docusaurus v4 behaviour now, so the v4 upgrade is small (D7).
+  future: {
+    v4: true,
+  },
   markdown: {
     mermaid: true,
+    hooks: {
+      onBrokenMarkdownLinks: 'warn',
+    },
   },
   themes: ['@docusaurus/theme-mermaid'],
   title: `${PRODUCT_NAME} Documentation`,
   tagline: SITE_TAGLINE,
   favicon: FAVICON,
-  customFields: getSiteCustomFields(),
+  customFields: {...getSiteCustomFields(), gaMeasurementId: DOCS_GA_ID},
 
   // Set the production url of your site here
   url: 'https://docs.datasance.com',
@@ -275,7 +342,6 @@ const config: Config = {
   projectName: 'docs.datasance.com', // Usually your repo name.
 
   onBrokenLinks: 'throw',
-  onBrokenMarkdownLinks: 'warn',
 
   // Even if you don't use internationalization, you can use this field to set
   // useful metadata like html lang. For example, if your site is Chinese, you
@@ -286,15 +352,7 @@ const config: Config = {
   },
 
   plugins: [
-    flavorEnvPlugin,
     flavorYamlMdxPlugin,
-    [
-      '@docusaurus/plugin-google-gtag',
-      {
-        trackingID: 'G-KGPCD08K90',
-        anonymizeIP: false,
-      },
-    ],
     [
       '@docusaurus/plugin-client-redirects',
       {
@@ -318,39 +376,31 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
+          // A component's reference category links to its index page (sidebarsShared.ts), and the
+          // autogenerated list of the same folder holds that index again. Drop the copy, or
+          // Previous and Next lead from the index page to itself (founder note 6, 2026-12-13).
+          async sidebarItemsGenerator({defaultSidebarItemsGenerator, ...args}) {
+            const items = await defaultSidebarItemsGenerator(args);
+            const {dirName} = args.item;
+            if (!/^reference\/[^/]+$/.test(dirName)) return items;
+            return items.filter((i) => !(i.type === 'doc' && i.id === `${dirName}/index`));
+          },
           routeBasePath: '/',
           beforeDefaultRemarkPlugins: [remarkMovedDocLinks],
-          remarkPlugins: [remarkFlavorPlaceholders],
+          remarkPlugins: [remarkFlavorPlaceholders, remarkDdsDiagrams],
           lastVersion: 'current',
+          // v3.8.0 and older are the frozen archive (scripts/archive/, D8.1b).
           versions: {
             current: {
-              label: 'v3.9.3',
-            },
-            'v3.9.2': {
-              label: 'v3.9.2',
-            },
-            'v3.9.1': {
-              label: 'v3.9.1',
-            },
-            'v3.9.0': {
-              label: 'v3.9.0',
-            },
-            'v3.8.0': {
-              label: 'v3.8.0',
+              label: DOCS_VERSION_LABEL,
             },
           },
-          exclude: [
-            '**/reference/cli/*/md/**',
-            '**/potctl/md/**',
-            '**/iofogctl/md/**',
-            ...(distribution === 'datasance'
-              ? ['**/reference/cli/iofogctl/**', '**/iofogctl/cli/**']
-              : ['**/reference/cli/potctl/**', '**/potctl/cli/**']),
-          ],
+          exclude: ['**/reference/cli/*/md/**', '**/potctl/md/**'],
         },
         blog: false,
         theme: {
-          customCss: './src/css/custom.css',
+          // dds tokens and components first (src/dds, pinned by scripts/dds/dds-sync.json; D8).
+          customCss: ['./src/dds/tokens.css', './src/dds/dds.css', './src/css/custom.css'],
         },
         sitemap: {
           lastmod: 'date',
@@ -374,37 +424,22 @@ const config: Config = {
           path: 'openapi',
           routeBasePath: '/api',
         },
-        // Plugin Options for loading OpenAPI files
+        // Plugin Options for loading OpenAPI files. One unversioned route per API (D4: no patch
+        // names in URLs); the old /api/v3.9.0/controller and /api/v1.1.0/edgelet redirect.
         specs: [
           {
-            spec: 'openapi/controller-api.yaml',
-            route: '/api/v3.9.0/controller',
-          },
-          {
-            spec: 'openapi/controller-api.yaml',
+            spec: 'components/controller/docs/swagger.yaml',
             route: '/api/controller',
           },
           {
-            spec: 'openapi/controller-api-v3.8.0.yaml',
-            route: '/api/v3.8.0/controller',
-          },
-          {
-            spec: 'openapi/edgelet-api.yaml',
-            route: '/api/v1.1.0/edgelet',
-          },
-          {
-            spec: 'openapi/edgelet-api.yaml',
+            spec: 'components/edgelet/docs/edgelet/edgelet-api-v1-openapi.yaml',
             route: '/api/edgelet',
-          },
-          {
-            spec: 'openapi/edgelet-api-v1.0.0.yaml',
-            route: '/api/v1.0.0/edgelet',
           },
         ],
         // Theme Options for modifying how redoc renders them
         theme: {
           // Change with your site colors
-          primaryColor: '#1890ff',
+          primaryColor: '#006764', // dds teal-700 (--ds-link)
         },
       },
     ] satisfies Redocusaurus.PresetEntry,
@@ -422,54 +457,32 @@ const config: Config = {
       minHeadingLevel: 2,
       maxHeadingLevel: 4,
     },
-    algolia: {
-      // The application ID provided by Algolia
-      appId: 'TELSEYYP4A',
-
-      // Public API key: it is safe to commit it
-      apiKey: 'defb41f96bd809c802a7f3533eeb91ef',
-
-      indexName: 'datasance',
-
-      // Optional: see doc section below
-      contextualSearch: true,
-
-      // Optional: Specify domains where the navigation should occur through window.location instead on history.push. Useful when our Algolia config crawls multiple documentation sites and we want to navigate with window.location.href to them.
-      externalUrlRegex: 'external\\.com|domain\\.com',
-
-      // Optional: Replace parts of the item URLs from Algolia. Useful when using the same search index for multiple deployments using a different baseUrl. You can use regexp or string in the `from` param. For example: localhost:3000 vs myCompany.com/docs
-      replaceSearchResultPathname: {
-        from: '//', // or as RegExp: /\/docs\//
-        to: '/',
+    ...(HAS_SEARCH && {
+      algolia: {
+        appId: ALGOLIA_APP_ID,
+        apiKey: ALGOLIA_SEARCH_API_KEY,
+        indexName: ALGOLIA_INDEX_NAME,
+        contextualSearch: true,
+        replaceSearchResultPathname: {
+          from: '//',
+          to: '/',
+        },
+        searchParameters: {},
+        searchPagePath: 'search',
+        // Insights stay off: they would send search events to Algolia (docs cookie consent).
+        insights: false,
       },
-
-      // Optional: Algolia search parameters
-      searchParameters: {},
-
-      // Optional: path for search page that enabled by default (`false` to disable it)
-      searchPagePath: 'search',
-
-      // Optional: whether the insights feature is enabled or not on Docsearch (`false` by default)
-      insights: false,
-
-      //... other Algolia params
-    },
+    }),
     navbar: {
-      title: '',
-      logo: {
-        alt: PRODUCT_NAME,
-        src: NAVBAR_LOGO.src,
-        srcDark: NAVBAR_LOGO.srcDark,
-        href: BASE_PATH,
-        width: 120,
-        height: 32,
-      },
+      // Row 2 of the D8 header: "Docs" links to the docs home; the Datasance brand
+      // and the website links are in row 1 (src/theme/Navbar/Layout, SiteHeader).
+      title: 'Docs',
       items: [
         {
           type: 'custom-docSidebar',
           sidebarId: 'getStartedSidebar',
           position: 'left',
-          label: 'Get Started',
+          label: 'Get started',
           href: '/get-started/welcome',
         },
         {
@@ -478,6 +491,13 @@ const config: Config = {
           position: 'left',
           label: 'Learn',
           href: '/learn',
+        },
+        {
+          type: 'custom-docSidebar',
+          sidebarId: 'guidesSidebar',
+          position: 'left',
+          label: 'Guides',
+          href: '/guides/deploy',
         },
         {
           type: 'custom-docSidebar',
@@ -497,7 +517,7 @@ const config: Config = {
           type: 'custom-docSidebar',
           sidebarId: 'releaseNotesSidebar',
           position: 'left',
-          label: 'Release Notes',
+          label: 'Release notes',
           href: '/release-notes',
         },
         {
@@ -508,97 +528,26 @@ const config: Config = {
         {
           type: 'docsVersionDropdown',
           position: 'right',
-          versions: ['current', 'v3.9.2', 'v3.9.1', 'v3.9.0', 'v3.8.0'],
+          // Archived versions are static files, so they load as full pages.
+          dropdownItemsAfter: ARCHIVED_VERSIONS.map(([label, start]) => ({
+            href: `pathname://${start}`,
+            label: `${label} (archive)`,
+          })),
         },
+        // Search before GitHub and "Request a trial", so the button ends the row.
+        ...(HAS_SEARCH ? [{type: 'search' as const, position: 'right' as const}] : []),
         {
-          href: GITHUB_ORG_URL,
-          label: 'GitHub',
+          // GitHub and "Request a trial" (founder notes 7 and 8).
+          type: 'custom-docsActions',
           position: 'right',
         },
-        ...(SHOW_LINKEDIN
-          ? [
-              {
-                href: LINKEDIN_URL,
-                label: 'LinkedIn',
-                position: 'right' as const,
-              },
-            ]
-          : []),
-        ...(SHOW_TRIAL_CTA
-          ? [
-              {
-                href: TRIAL_URL,
-                label: 'Trial Request',
-                position: 'right' as const,
-                class: 'button button--primary button--small',
-              },
-            ]
-          : []),
       ],
     },
-    footer: {
-      style: 'dark',
-      links: [
-        {
-          title: 'Documentation',
-          items: [
-            { label: 'Get Started', to: '/get-started/welcome' },
-            { label: 'Learn', to: '/learn' },
-            { label: 'Tutorials', to: '/tutorials' },
-            { label: 'Reference', to: '/reference' },
-            { label: 'Release Notes', to: '/release-notes' },
-            { label: 'Controller API', to: '/api/v3.9.0/controller' },
-            { label: 'Edgelet API', to: '/api/v1.1.0/edgelet' },
-          ],
-        },
-        {
-          title: 'Community',
-          items: [
-            {
-              label: 'Eclipse ioFog Community',
-              href: 'https://iofog.org/community.html/',
-            },
-            {
-              label: 'Visit the ioFog Discussion Forum',
-              href: 'https://discuss.iofog.org/',
-            },
-            {
-              label: 'Eclipse ioFog Slack',
-              href: 'https://iofog.slack.com/join/shared_invite/enQtNTQxMDczNjE0Mjc5LTRhMTE2YjgwNmRhOTg5ZmI3MGQ5OGM0N2E1MDg0OTJmMWYxZTgxZjE2MjA3NzY2MTFlZmEyYzc3OGQ5NmM4ZjI',
-            },
-          ],
-        },
-        {
-          title: 'More',
-          items: [
-            {
-              label: 'GitHub',
-              href: GITHUB_ORG_URL,
-            },
-            ...(SHOW_LINKEDIN
-              ? [
-                  {
-                    label: 'LinkedIn',
-                    href: LINKEDIN_URL,
-                  },
-                ]
-              : []),
-            ...(SHOW_TRIAL_CTA
-              ? [
-                  {
-                    label: 'Trial request',
-                    href: TRIAL_URL,
-                  },
-                ]
-              : []),
-          ],
-        },
-      ],
-      copyright: FOOTER_COPYRIGHT,
-    },
+    // The footer is the datasance.com footer as dds markup (src/theme/Footer, D8).
     prism: {
       additionalLanguages: ['yaml'],
-      theme: prismThemes.github,
+      // dds code blocks are dark in both themes (--ds-code-bg), so one dark Prism theme.
+      theme: prismThemes.oneDark,
       darkTheme: prismThemes.oneDark,
     },
   } satisfies Preset.ThemeConfig,

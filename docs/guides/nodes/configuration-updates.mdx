@@ -1,0 +1,120 @@
+---
+title: Change node configuration
+description: Change settings on running Edgelet nodes with an AgentConfig file and potctl. How the change reaches the node, and which keys the Controller owns.
+keywords: [agentconfig, edgelet node, configuration, arch, pruningFrequency, containerEngine]
+slug: /guides/nodes/configuration-updates
+---
+
+# Change node configuration
+
+To change settings on a running Edgelet node, deploy an `AgentConfig` file with potctl.
+
+Deploy-time settings live on the **`Agent`** or **`LocalAgent`** kind. **`AgentConfig`** updates only the fields you list. Unlisted fields stay unchanged.
+
+Retrieve the current config:
+
+```bash
+potctl describe agent-config <EDGELET_NODE_NAME>
+```
+
+Apply changes:
+
+```bash
+potctl deploy -f agent-config.yaml
+```
+
+## Example AgentConfig
+
+```yaml
+---
+apiVersion: datasance.com/v3
+kind: AgentConfig
+metadata:
+  name: zebra-1
+spec:
+  host: 10.100.1.25
+  description: Edgelet node on factory floor VM
+  latitude: 46.204391
+  longitude: 6.143158
+  arch: amd64
+  containerEngine: edgelet
+  containerEngineUrl: unix:///run/edgelet/containerd.sock
+  diskLimit: 50
+  diskDirectory: /var/lib/edgelet/
+  memoryLimit: 4096
+  cpuLimit: 80
+  logLimit: 10
+  logDirectory: /var/log/edgelet/
+  logFileCount: 10
+  statusFrequency: 10
+  changeFrequency: 10
+  watchdogEnabled: true
+  gpsMode: auto
+  gpsScanFrequency: 60
+  edgeGuardFrequency: 0
+  upstreamRouters:
+    - default-router
+  routerConfig:
+    routerMode: edge
+    messagingPort: 5671
+    edgeRouterPort: 45671
+    interRouterPort: 55671
+  upstreamNatsServers:
+    - default-nats-hub
+  natsConfig:
+    natsMode: leaf
+    natsServerPort: 4222
+    natsLeafPort: 7422
+    natsMqttPort: 8883
+    natsHttpPort: 8222
+    jsStorageSize: 10g
+    jsMemoryStoreSize: 1g
+  pruningFrequency: 24
+  logLevel: INFO
+  availableDiskThreshold: 20
+  timeZone: Etc/UTC
+```
+
+:::info[Removed fields]
+
+Do not use **`deviceScanFrequency`**, **`bluetoothEnabled`**, or **`abstractedHardwareEnabled`**. Use **`edgeGuardFrequency`** for hardware attestation. See [EdgeGuard](/guides/nodes/edgeguard).
+
+:::
+
+## Renamed fields
+
+Older YAML files use some old field names. Rename them:
+
+| Old | Current |
+| ------------- | ------- |
+| `agentType` | **`arch`** |
+| `dockerUrl` | **`containerEngineUrl`** |
+| `dockerPruningFrequency` | **`pruningFrequency`** (hours) |
+
+Default linux engine is **`edgelet`**, not `docker`.
+
+## How updates reach the node
+
+1. You deploy **`AgentConfig`** with potctl.
+2. The Controller stores the desired config.
+3. Edgelet polls **`config/changes`**, **`GET`s** agent config when flagged, and applies **diff-only** keys to local **`config.yaml`**.
+4. The node hot-reloads some keys on SIGHUP. Others need a restart. See [Configuration reference](/reference/edgelet/config).
+
+### Controller-owned vs local keys
+
+After provision, the Controller can overwrite local values for keys it pushes (limits, frequencies, **`edgeGuardFrequency`**, router-related fields mirrored on the API, and others). Keys such as **`controllerUrl`** and **`controllerCert`** are usually set locally before provision or managed deliberately on both sides.
+
+| Change type | Tool |
+| ----------- | ---- |
+| Fleet limits, NATS, router, EdgeGuard interval | **`AgentConfig`** + potctl |
+| SSH jump host or key rotation | **`configure agent`** (namespace cache only) |
+| Break-glass on device | **`edgelet config`**, **`edgelet system reload`** |
+
+See [Edgelet configuration](/reference/edgelet/config) for the full pull and push matrix.
+
+## See also
+
+- [EdgeGuard](/guides/nodes/edgeguard) - **`edgeGuardFrequency`** and mismatch response
+- [AgentConfig fields](/reference/yaml/agent-config) - full configuration table
+- [Edgelet configuration reference](/reference/edgelet/config) - on-device keys and reload matrix
+- [Image and disk pruning](/guides/nodes/image-pruning) - `pruningFrequency`

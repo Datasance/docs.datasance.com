@@ -1,0 +1,84 @@
+---
+title: Connect to a cluster
+description: Connect potctl to a PoT cluster that already runs, on hosts or on Kubernetes, and disconnect when you're done.
+keywords: [potctl, connect, disconnect, control plane, namespace]
+slug: /guides/potctl/connect-disconnect
+---
+
+# Connect to a cluster
+
+If someone else deployed the cluster, or you work from a new machine, connect potctl to it instead of deploying again.
+
+Connect into an empty namespace. Keep one cluster per namespace. If you leave out `-n`, potctl uses `default`.
+
+## Control plane on hosts
+
+Write a short `ControlPlane` file with your user and the Controller host:
+
+```yaml title="controlplane.yaml"
+apiVersion: datasance.com/v3
+kind: ControlPlane
+metadata:
+  name: plant-a
+spec:
+  iofogUser:
+    email: user@example.com
+    password: CHANGE_ME
+  controllers:
+    - name: ctrl-1
+      host: 192.168.1.10
+```
+
+```bash
+potctl connect -f controlplane.yaml -n plant-a
+```
+
+## Control plane on Kubernetes
+
+The namespace must match the Kubernetes namespace where the control plane runs.
+
+```yaml title="controlplane.yaml"
+apiVersion: datasance.com/v3
+kind: KubernetesControlPlane
+metadata:
+  name: plant-a
+spec:
+  iofogUser:
+    email: user@example.com
+    password: CHANGE_ME
+  config: ~/.kube/config
+```
+
+```bash
+potctl connect -f controlplane.yaml -n iofog
+```
+
+## Without a file
+
+```bash
+potctl connect --ecn-addr 192.168.1.10 --name ctrl-1 --email user@example.com --pass CHANGE_ME
+potctl connect --kube ~/.kube/config --email user@example.com --pass CHANGE_ME
+```
+
+If the Controller uses HTTPS with a private CA, add `--ca`. See [Securing the cluster](/learn/security/securing-cluster).
+
+## Add SSH details
+
+`connect` doesn't know the SSH keys for your hosts. Add them if you want potctl to reach the hosts, for example to read logs:
+
+```bash
+potctl configure controller NAME --user USER --key KEYFILE --port PORT
+potctl configure agent NAME --user USER --key KEYFILE --port PORT
+potctl configure controllers --user USER --key KEYFILE --port PORT
+potctl configure agents --user USER --key KEYFILE --port PORT
+```
+
+For Kubernetes, set the kubeconfig with `potctl configure controlplane --kube KUBECONFIG`.
+
+## Disconnect
+
+```bash
+potctl disconnect
+```
+
+This removes the namespace and its connection details from your machine. The cluster keeps running. To uninstall it, use `potctl delete` instead.

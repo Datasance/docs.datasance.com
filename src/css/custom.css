@@ -1,202 +1,469 @@
+/*
+ * docs.datasance.com on dds (Phase 8 decision D8).
+ * Load order (docusaurus.config.ts): src/dds/tokens.css, src/dds/dds.css, this file.
+ * Colours, type, radii and spacing come from dds tokens (--ds-*); this file maps
+ * Docusaurus' Infima variables onto them and lays out the two-row header
+ * (src/theme/Navbar/Layout) and the website footer (src/theme/Footer).
+ * Dark mode: dds dark tokens apply on [data-theme="dark"], the attribute Docusaurus
+ * sets on <html>, so every var(--ds-*) below follows the theme switch.
+ */
 
-/* Keep initial root and dark theme colors */
-:root {
-  --ifm-color-primary: #2e8555;
-  --ifm-color-primary-dark: #29784c;
-  --ifm-color-primary-darker: #277148;
-  --ifm-color-primary-darkest: #205d3b;
-  --ifm-color-primary-light: #33925d;
-  --ifm-color-primary-lighter: #359962;
-  --ifm-color-primary-lightest: #3cad6e;
-  --ifm-code-font-size: 90%;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
-  --alert-highlight: rgba(230, 100, 102, 0.2);
-  --alert-foreground: #10253D;
-
-  /* Sidebar width (aligned with classic Docusaurus / NATS-style docs) */
-  --doc-sidebar-width: 280px;
-  /* Use more horizontal space on large screens */
-  --ifm-container-width: 1280px;
-  --ifm-container-width-xl: 1600px;
-  --ifm-menu-link-padding-vertical: 0.375rem;
-  --ifm-menu-link-padding-horizontal: 0.75rem;
-  --ifm-font-size-base: 100%;
-  --ifm-line-height-base: 1.6;
-  --ifm-leading-desktop: 1.2;
-  --ifm-paragraph-margin-bottom: 1rem;
-  --ifm-heading-margin-top: 1.5rem;
-  --ifm-heading-margin-bottom: 0.75rem;
-  --ifm-h1-font-size: 1.75rem;
-  --ifm-h2-font-size: 1.35rem;
-  --ifm-h3-font-size: 1.15rem;
-  --ifm-toc-padding-vertical: 0.35rem;
-  --ifm-toc-padding-horizontal: 0.35rem;
+@font-face {
+  font-family: 'Geist';
+  src: url('/dds/fonts/Geist-Variable.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/dds/fonts/GeistMono-Variable.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
 }
 
-[data-theme='light'] {
-  --ifm-color-primary: #2e8555;
-  --ifm-color-primary-dark: #29784c;
-  --ifm-color-primary-darker: #277148;
-  --ifm-color-primary-darkest: #205d3b;
-  --ifm-color-primary-light: #33925d;
-  --ifm-color-primary-lighter: #359962;
-  --ifm-color-primary-lightest: #3cad6e;
-  --ifm-code-font-size: 90%;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
-  --alert-highlight: rgba(230, 100, 102, 0.2);
-  --alert-foreground: #10253D ;
+/* ---------- Infima mapped to dds tokens ---------- */
+:root {
+  /* Type steps the cookie banner and dialog use, copied from the website's dds theme.css
+     (Tailwind theme, not vendored here). Without them the banner text fell back to 16/26 px
+     instead of 14/22 px (Phase 8.5 screenshot check). */
+  --text-small: 14px;
+  --text-small--line-height: 22px;
+  --text-h4: 21px;
+  --text-h4--line-height: 28px;
+  --text-h4--letter-spacing: -0.01em;
+  --text-h4--font-weight: 600;
 
+  /* Row heights of the header: row 1 (website) scrolls away, row 2 (docs bar) sticks. */
+  --dx-site-height: 64px;
+  --ifm-navbar-height: 56px;
+
+  --ifm-font-family-base: var(--ds-font-sans);
+  --ifm-font-family-monospace: var(--ds-font-mono);
+  --ifm-font-size-base: 100%;
+  --ifm-line-height-base: 1.625;
+  --ifm-font-color-base: var(--ds-text);
+  --ifm-heading-color: var(--ds-text);
+  --ifm-heading-font-weight: 600;
+  --ifm-color-content: var(--ds-text);
+  --ifm-color-content-secondary: var(--ds-text-muted);
+  --ifm-background-color: var(--ds-bg);
+  --ifm-background-surface-color: var(--ds-bg);
+  --ifm-global-radius: var(--ds-radius-md);
+  --ifm-hr-border-color: var(--ds-border);
+  --ifm-toc-border-color: var(--ds-border);
+  --ifm-color-emphasis-200: var(--ds-border);
+  --ifm-color-emphasis-300: var(--ds-border);
+  --ifm-card-background-color: var(--ds-surface);
+
+  /* Primary is the dds link colour (teal-700 light, teal-300 dark). */
+  --ifm-color-primary: var(--ds-teal-700);
+  --ifm-color-primary-dark: var(--ds-teal-800);
+  --ifm-color-primary-darker: var(--ds-teal-800);
+  --ifm-color-primary-darkest: var(--ds-teal-900);
+  --ifm-color-primary-light: var(--ds-teal-600);
+  --ifm-color-primary-lighter: var(--ds-teal-500);
+  --ifm-color-primary-lightest: var(--ds-teal-400);
+  --ifm-link-color: var(--ds-link);
+  --ifm-link-hover-color: var(--ds-link);
+
+  --ifm-h1-font-size: 38px;
+  --ifm-h2-font-size: 28px;
+  --ifm-h3-font-size: 21px;
+  --ifm-h4-font-size: 18px;
+  --ifm-heading-margin-top: 1.5rem;
+  --ifm-heading-margin-bottom: 0.75rem;
+  --ifm-paragraph-margin-bottom: 1rem;
+
+  --ifm-code-font-size: 0.875em;
+  --ifm-code-background: var(--ds-bg-subtle);
+  --ifm-code-border-radius: var(--ds-radius-xs);
+  --docusaurus-highlighted-code-line-bg: rgba(255, 255, 255, 0.08);
+
+  --ifm-table-border-color: var(--ds-border);
+  --ifm-table-stripe-background: transparent;
+  --ifm-table-head-background: var(--ds-bg-subtle);
+  --ifm-table-head-color: var(--ds-text-muted);
+
+  --ifm-menu-color: var(--ds-text-muted);
+  --ifm-menu-color-active: var(--ds-text);
+  --ifm-menu-color-background-active: var(--ds-selected-bg);
+  --ifm-menu-color-background-hover: var(--ds-surface-raised);
+  --ifm-menu-link-padding-vertical: 7px;
+  --ifm-menu-link-padding-horizontal: var(--ds-space-3);
+
+  --ifm-navbar-background-color: var(--ds-bg);
+  --ifm-navbar-shadow: none;
+  --ifm-navbar-padding-horizontal: var(--ds-space-6);
+  --ifm-navbar-padding-vertical: 0;
+  --ifm-navbar-item-padding-horizontal: 0;
+  --ifm-navbar-link-color: var(--ds-text-muted);
+  --ifm-navbar-link-hover-color: var(--ds-text);
+  --ifm-navbar-link-active-color: var(--ds-text);
+  --ifm-navbar-sidebar-width: 320px;
+
+  --ifm-dropdown-background-color: var(--ds-surface);
+  --ifm-dropdown-link-color: var(--ds-text-muted);
+  --ifm-dropdown-hover-background-color: var(--ds-bg-subtle);
+
+  --ifm-breadcrumb-item-background-active: var(--ds-selected-bg);
+  --ifm-breadcrumb-color-active: var(--ds-text);
+
+  --ifm-footer-background-color: var(--ds-bg-subtle);
+
+  --doc-sidebar-width: 280px;
+  --ifm-container-width: 1280px;
+  --ifm-container-width-xl: 1600px;
+  --ifm-toc-padding-vertical: 0.35rem;
+  --ifm-toc-padding-horizontal: 0.35rem;
+
+  /* Algolia DocSearch */
+  --docsearch-primary-color: var(--ds-accent-strong);
+  --docsearch-text-color: var(--ds-text);
+  --docsearch-muted-color: var(--ds-text-muted);
+  --docsearch-searchbox-background: var(--ds-bg-subtle);
+  --docsearch-searchbox-focus-background: var(--ds-surface);
+  --docsearch-searchbox-shadow: inset 0 0 0 1px var(--ds-border-strong);
+  --docsearch-modal-background: var(--ds-bg);
+  --docsearch-footer-background: var(--ds-bg-subtle);
+  --docsearch-hit-background: var(--ds-surface);
+  --docsearch-hit-color: var(--ds-text);
+  --docsearch-highlight-color: var(--ds-accent-strong);
+  --docsearch-key-gradient: none;
+  --docsearch-key-shadow: inset 0 0 0 1px var(--ds-border-strong);
+  --docsearch-container-background: rgba(1, 38, 64, 0.45);
 }
 
 [data-theme='dark'] {
-  --ifm-color-primary: #25c2a0;
-  --ifm-color-primary-dark: #21af90;
-  --ifm-color-primary-darker: #1fa588;
-  --ifm-color-primary-darkest: #1a8870;
-  --ifm-color-primary-light: #29d5b0;
-  --ifm-color-primary-lighter: #32d8b4;
-  --ifm-color-primary-lightest: #4fddbf;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
-  --alert-highlight: rgba(230, 100, 102, 0.2);
-  --alert-foreground: #ebedf0 ;
-
-
+  --ifm-color-primary: var(--ds-teal-300);
+  --ifm-color-primary-dark: var(--ds-teal-400);
+  --ifm-color-primary-darker: var(--ds-teal-400);
+  --ifm-color-primary-darkest: var(--ds-teal-500);
+  --ifm-color-primary-light: var(--ds-teal-200);
+  --ifm-color-primary-lighter: var(--ds-teal-100);
+  --ifm-color-primary-lightest: var(--ds-teal-50);
+  --docsearch-container-background: rgba(0, 0, 0, 0.6);
 }
 
-/*note */
-.alert--secondary {
-  --ifm-alert-background-color: #10253d0a;
-  --ifm-alert-background-color-highlight: var(--alert-highlight); 
-  --ifm-alert-foreground-color:var(--alert-foreground);
-  --ifm-alert-border-color: #10253D;
+body {
+  -webkit-font-smoothing: antialiased;
 }
 
-/*tip */
-.alert--success {
-  --ifm-alert-background-color: #6abec160;
-  --ifm-alert-background-color-highlight: var(--alert-highlight); 
-  --ifm-alert-foreground-color:var(--alert-foreground);
-  --ifm-alert-border-color: #6ABEC1;
+/* ---------- Header: two rows (decision D8) ---------- */
+.dx-header {
+  position: sticky;
+  top: calc(-1 * var(--dx-site-height));
+  z-index: var(--ifm-z-index-fixed);
 }
 
-/*info */
-.alert--info {
-  --ifm-alert-background-color: #6abec160;
-  --ifm-alert-background-color-highlight: var(--alert-highlight); 
-  --ifm-alert-foreground-color:var(--alert-foreground);
-  --ifm-alert-border-color: #6ABEC1;
+/* Row 1: the website header (SiteHeader). Full width, the same 24 px side padding as the docs bar. */
+.dx-site .ds-nav {
+  height: var(--dx-site-height);
 }
-
-/*warning */
-.alert--warning {
-  --ifm-alert-background-color: #e7646609;
-  --ifm-alert-background-color-highlight: var(--alert-highlight); 
-  --ifm-alert-foreground-color:var(--alert-foreground);
-  --ifm-alert-border-color: #644A92;
+.dx-row {
+  width: 100%;
+  padding: 0 var(--ds-space-6);
 }
-
-/*warning */
-.alert--danger {
-  --ifm-alert-background-color: #e7646609;
-  --ifm-alert-background-color-highlight: var(--alert-highlight); 
-  --ifm-alert-foreground-color:var(--alert-foreground);
-  --ifm-alert-border-color: #E76467;
+.dx-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
 }
-
-/* resolution less than 992px */
-@media (max-width: 991px) {
-  .page-wrapper {
-    padding-top: 68px;
+.dx-push {
+  margin-left: auto;
+}
+/* The website shows its links from 1280 px (Tailwind xl) and a Menu button below. */
+@media (max-width: 1279.98px) {
+  .dx-site .dx-wide {
+    display: none;
   }
 }
-/* resolution less than 768px */
-@media (max-width: 767px) {
-  /* entry */
-  .entry {
-    padding-top: 60px;
-    padding-bottom: 30px;
-
-    &__header {
-      max-width: 670px;
-      margin: 0 auto;
-      text-align: left;
-
-      h2 {
-        font-size: 29px;
-      }
-
-      h4 {
-        font-size: 23px;
-        letter-spacing: 0.2px;
-      }
-
-      p {
-        font-size: 15px;
-      }
-    }
-
-    .discourse-button img {
-      margin-left: 0;
-      margin-right: 0;
-    }
+@media (min-width: 1280px) {
+  .dx-site .dx-narrow,
+  .dx-menu {
+    display: none;
   }
 }
+/* The website shell uses Tailwind's base line height (1.5); Infima's 1.625 made each
+   footer and menu row 2 px taller than on datasance.com (Phase 8.5 screenshot check). */
+.dx-site,
+.dx-menu,
+.dx-footer {
+  line-height: 1.5;
+}
+/* Infima underlines links on hover; dds nav links and buttons are never underlined. */
+.dx-site a:hover,
+.dx-menu a:hover,
+.dx-footer a:hover {
+  text-decoration: none;
+}
+.dx-site .ds-btn--primary:hover,
+.dx-menu .ds-btn--primary:hover {
+  color: var(--ds-text-on-brand);
+}
+.dx-site .ds-btn--secondary:hover,
+.dx-site .ds-btn--ghost:hover,
+.dx-menu .ds-btn--secondary:hover,
+.dx-menu .ds-btn--ghost:hover,
+.dx-site .ds-nav__brand:hover,
+.dx-menu .ds-nav__brand:hover {
+  color: var(--ds-text);
+}
 
-/* Sidebar typography */
-.theme-doc-sidebar-container .menu__link {
-  font-size: 0.9375rem;
+/* Row 1 below 1280 px: the website's full-screen menu. */
+.dx-menu {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--ds-bg);
+  color: var(--ds-text);
+}
+.dx-menu::backdrop {
+  background: var(--ds-bg);
+}
+.dx-menu__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-8);
+  padding: var(--ds-space-6);
+}
+.dx-menu__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dx-menu__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-2) 0;
+}
+.dx-menu__heading {
+  margin: 0;
+  padding: var(--ds-space-2) var(--ds-space-4);
+}
+/* Links after the groups in a dropdown (Solutions: Market context), across the full
+   width and set apart by a rule, as on the website (dds v0.15 groups). */
+.dx-site .ds-nav__menu--groups > .dx-nav-after {
+  grid-column: 1 / -1;
+  margin-top: var(--ds-space-1);
+  padding-top: var(--ds-space-1);
+  border-top: 1px solid var(--ds-border);
+}
+.dx-menu__after {
+  padding-top: var(--ds-space-2);
+}
+.dx-menu__link {
+  width: 100%;
+  justify-content: flex-start;
+}
+.dx-menu__link[aria-current='page'] {
+  background: var(--ds-selected-bg);
+}
+.dx-menu__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-3);
+}
+.dx-menu__actions .ds-btn {
+  width: 100%;
+}
+
+/* Row 2: the docs bar (Docusaurus navbar). */
+.dx-docs-bar.navbar {
+  height: var(--ifm-navbar-height);
+  background: var(--ds-bg);
+  border-bottom: 1px solid var(--ds-border);
+}
+.dx-docs-bar .navbar__inner {
+  gap: var(--ds-space-4);
+}
+.dx-docs-bar .navbar__items {
+  gap: var(--ds-space-1);
+}
+.dx-docs-bar .navbar__brand {
+  flex-shrink: 0;
+  margin-right: var(--ds-space-4);
+  color: var(--ds-text);
+}
+.dx-docs-bar .navbar__title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.dx-docs-bar .navbar__link {
+  align-items: center;
+  padding: 6px var(--ds-space-3);
+  border-radius: var(--ds-radius-sm);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+@media (min-width: 997px) {
+  .dx-docs-bar .navbar__link {
+    display: inline-flex;
+  }
+}
+.dx-docs-bar .navbar__link:hover {
+  background: var(--ds-bg-subtle);
+  text-decoration: none;
+}
+/* The section the reader is in: bold and full-contrast text (founder note 5, 2026-12-13). */
+.dx-docs-bar .navbar__link--active {
+  color: var(--ds-text);
+  font-weight: 700;
+}
+.dx-docs-bar .dropdown > .navbar__link::after {
+  margin-left: var(--ds-space-2);
+  top: 0;
+  border-width: 0.3em 0.3em 0;
+}
+/* Dropdowns (API, version): the dds top-bar menu. */
+.dx-docs-bar .dropdown__menu {
+  min-width: 200px;
+  padding: var(--ds-space-2);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: var(--ds-shadow-overlay);
+}
+.dx-docs-bar .dropdown__link {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--ds-space-3);
+  border-radius: var(--ds-radius-sm);
+  font-size: 14px;
+  line-height: 20px;
+}
+.dx-docs-bar .dropdown__link:hover {
+  color: var(--ds-text);
+  text-decoration: none;
+}
+.dx-docs-bar .dropdown__link--active {
+  background: var(--ds-selected-bg);
+  color: var(--ds-text);
+  font-weight: 600;
+}
+/* Search: a dds input-sized button; icon only below 1280 px so the sections keep one line. */
+.DocSearch-Button {
+  height: var(--ds-control-md);
+  margin: 0;
+  border-radius: var(--ds-radius-md);
+  font-family: var(--ds-font-sans);
+}
+.DocSearch-Button-Placeholder {
+  font-size: 14px;
+}
+@media (max-width: 1279.98px) {
+  .dx-docs-bar .DocSearch-Button-Placeholder,
+  .dx-docs-bar .DocSearch-Button-Keys {
+    display: none;
+  }
+  .dx-docs-bar .DocSearch-Button {
+    width: var(--ds-control-md);
+    padding: 0;
+    justify-content: center;
+  }
+}
+/* GitHub icon and "Request a trial" at the right end of the docs bar (founder notes 7 and 8). */
+.dx-docs-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  margin-left: var(--ds-space-2);
+}
+.dx-docs-actions__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ds-control-md);
+  height: var(--ds-control-md);
+  border-radius: var(--ds-radius-md);
+  color: var(--ds-text-muted);
+}
+.dx-docs-actions__icon:hover {
+  background: var(--ds-bg-subtle);
+  color: var(--ds-text);
+}
+.dx-docs-actions__trial {
+  white-space: nowrap;
+}
+.dx-docs-actions__trial:hover {
+  text-decoration: none;
+}
+/* 997-1279 px: the sections, API and version menus share one line, so the button gets small. */
+@media (max-width: 1279.98px) {
+  .dx-docs-actions {
+    gap: var(--ds-space-1);
+    margin-left: 0;
+  }
+  .dx-docs-actions__trial {
+    height: var(--ds-control-sm);
+    padding: 0 var(--ds-space-3);
+    font-size: 13px;
+    border-radius: var(--ds-radius-sm);
+  }
+}
+/* Mobile doc menu (drawer under 997 px). */
+.navbar-sidebar {
+  background: var(--ds-bg);
+}
+.navbar-sidebar__brand {
+  height: var(--ifm-navbar-height);
+  border-bottom: 1px solid var(--ds-border);
+  box-shadow: none;
+}
+
+/* ---------- Doc sidebar: dds side nav ---------- */
+.theme-doc-sidebar-container {
+  background: var(--ds-bg-subtle);
+}
+.theme-doc-sidebar-container .menu {
+  padding: var(--ds-space-4) var(--ds-space-3);
+}
+.theme-doc-sidebar-container .menu__link,
+.theme-doc-sidebar-container .menu__caret {
+  border-radius: var(--ds-radius-sm);
+  font-size: 14px;
+  line-height: 22px;
+}
+.theme-doc-sidebar-container .menu__link--active:not(.menu__link--sublist) {
+  font-weight: 600;
 }
 .theme-doc-sidebar-container .menu__list-item-collapsible {
-  font-size: 0.9375rem;
+  border-radius: var(--ds-radius-sm);
+}
+.theme-doc-sidebar-container .menu__link--sublist-caret,
+.theme-doc-sidebar-container .menu__list-item-collapsible > .menu__link {
+  font-weight: 600;
+  color: var(--ds-text);
+}
+
+/* ---------- Content ---------- */
+.theme-doc-toc-desktop .table-of-contents__link {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ds-text-muted);
+}
+.theme-doc-toc-desktop .table-of-contents__link--active {
+  color: var(--ds-text);
   font-weight: 600;
 }
 
-/* Navbar (NATS-style alignment) */
-.navbar__logo {
-  height: 2rem;
-  width: auto;
-  margin-right: 0.5rem;
-}
-
-.navbar__item svg {
-  flex-shrink: 0;
-  opacity: 0.85;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.navbar__item:hover svg {
-  opacity: 1;
-}
-
-.navbar__link {
-  align-items: center;
-  display: inline-flex;
-  gap: 0.35rem;
-  font-size: 0.9375rem;
-  padding: 0.375rem 0.65rem;
-}
-
-.navbar__link:hover {
-  text-decoration: none;
-}
-
-/* Compact right-hand TOC */
-.theme-doc-toc-desktop .table-of-contents__link {
-  font-size: 0.85rem;
-  line-height: 1.4;
-}
-/* TOC (context section): ensure readable width on all screen sizes */
-.theme-doc-toc-desktop {
-  min-width: 180px;
-}
-
-/* Main content: responsive width - grows on large screens for better balance with TOC */
 .theme-doc-markdown {
   max-width: 48rem;
   margin-left: auto;
   margin-right: auto;
 }
-/* On large screens, widen content so TOC sits closer and layout uses space better */
 @media (min-width: 1400px) {
   .theme-doc-markdown {
     max-width: 58rem;
@@ -212,20 +479,37 @@
     max-width: 72rem;
   }
 }
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+  font-weight: 600;
+}
+.markdown h1,
+.markdown h1:first-child {
+  --ifm-h1-font-size: 38px;
+  line-height: 46px;
+  letter-spacing: -0.025em;
+}
+.markdown h2 {
+  line-height: 36px;
+  letter-spacing: -0.02em;
+}
+.markdown h3 {
+  line-height: 28px;
+  letter-spacing: -0.01em;
+}
 .theme-doc-markdown h1 {
   margin-top: 0;
   padding-bottom: 0.5rem;
 }
 .theme-doc-markdown h2 {
-  margin-top: 1.75rem;
-  padding-bottom: 0.25rem;
-  border-bottom: 1px solid var(--ifm-color-emphasis-300);
+  margin-top: 2.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--ds-border);
 }
 .theme-doc-markdown h3 {
-  margin-top: 1.25rem;
-}
-.theme-doc-markdown p {
-  line-height: 1.6;
+  margin-top: 1.75rem;
 }
 .theme-doc-markdown ul,
 .theme-doc-markdown ol {
@@ -238,75 +522,470 @@
   margin-bottom: 0.5rem;
 }
 
+/* Inline code: dds inline code. */
+.markdown :not(pre) > code {
+  padding: 1px 6px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-xs);
+  background: var(--ds-bg-subtle);
+  color: var(--ds-text);
+  vertical-align: baseline;
+}
+
+/* Links in body text are underlined, as dds .ds-link: colour alone does not set them
+ * apart from the text around them (WCAG 1.4.1). Cards and heading anchors keep no line. */
+.markdown a:not(.hash-link):not(.card):not([class*='button']) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Code blocks: dds code (navy ground in light, subtle ground in dark). */
+.theme-code-block {
+  --prism-background-color: var(--ds-code-bg) !important;
+  border: 1px solid var(--ds-code-bg);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: none;
+}
+[data-theme='dark'] .theme-code-block {
+  border-color: var(--ds-border);
+}
+.theme-code-block pre {
+  background-color: var(--ds-code-bg) !important;
+}
+/* The oneDark comment colour is 3.1:1 on the dds code ground; dds code-muted passes AA. */
+.theme-code-block .token.comment,
+.theme-code-block .token.prolog,
+.theme-code-block .token.doctype,
+.theme-code-block .token.cdata {
+  color: var(--ds-code-muted) !important;
+}
+.theme-code-block pre,
+.theme-code-block code {
+  font-size: 14px;
+  line-height: 22px;
+}
+.theme-code-block [class*='codeBlockTitle'] {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--ds-font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ds-code-muted);
+}
+
+/* Tables: dds table. */
+.markdown table {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  line-height: 22px;
+}
+.markdown table th,
+.markdown table td {
+  border: 0;
+  border-bottom: 1px solid var(--ds-border);
+  padding: var(--ds-space-3) var(--ds-space-4);
+}
+.markdown table th {
+  background: var(--ds-bg-subtle);
+  padding-top: 10px;
+  padding-bottom: 10px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--ds-text-muted);
+  text-align: left;
+}
+.markdown table thead tr {
+  border: 0;
+}
+.markdown table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.markdown table thead th:first-child {
+  border-top-left-radius: var(--ds-radius-lg);
+}
+.markdown table thead th:last-child {
+  border-top-right-radius: var(--ds-radius-lg);
+}
+
+/* Admonitions: dds alerts (ground colour per kind, 1 px border, icon in the kind's colour). */
+.theme-admonition.alert {
+  --ifm-alert-border-width: 1px;
+  --ifm-alert-border-left-width: 1px;
+  --ifm-alert-border-radius: var(--ds-radius-lg);
+  --ifm-alert-foreground-color: var(--ds-text);
+  --ifm-alert-border-color: var(--ds-border);
+  --ifm-alert-shadow: none;
+  font-size: 15px;
+  line-height: 24px;
+}
+.theme-admonition.alert--secondary {
+  --ifm-alert-background-color: var(--ds-bg-subtle);
+  --ifm-alert-background-color-highlight: var(--ds-border);
+  --dx-alert-icon: var(--ds-text-muted);
+}
+.theme-admonition.alert--success {
+  --ifm-alert-background-color: var(--ds-success-bg);
+  --ifm-alert-background-color-highlight: var(--ds-border);
+  --dx-alert-icon: var(--ds-success);
+}
+.theme-admonition.alert--info {
+  --ifm-alert-background-color: var(--ds-info-bg);
+  --ifm-alert-background-color-highlight: var(--ds-border);
+  --dx-alert-icon: var(--ds-info);
+}
+.theme-admonition.alert--warning {
+  --ifm-alert-background-color: var(--ds-warning-bg);
+  --ifm-alert-background-color-highlight: var(--ds-border);
+  --dx-alert-icon: var(--ds-warning);
+}
+.theme-admonition.alert--danger {
+  --ifm-alert-background-color: var(--ds-error-bg);
+  --ifm-alert-background-color-highlight: var(--ds-border);
+  --dx-alert-icon: var(--ds-error);
+}
+.theme-admonition [class*='admonitionHeading'] {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+.theme-admonition [class*='admonitionIcon'] svg {
+  fill: var(--dx-alert-icon);
+}
+
+/* Pagination and cards. */
+.pagination-nav__link {
+  border-color: var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+}
+.pagination-nav__link:hover {
+  border-color: var(--ds-border-strong);
+}
+.pagination-nav__sublabel {
+  font-family: var(--ds-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ds-text-muted);
+}
+
 .emoji-icon {
   vertical-align: initial;
 }
 
-.button {
-  color: #fff; /* Text color */
-  padding: 5px 15px;
-  border-radius: 10px;
-  text-decoration: none;
-  font-weight: bold;
-  background-color: #644A92;
-  border-color: #e7646609;
+/* ---------- dds diagrams and platform icons (D8.4b) ----------
+   src/components/dds/DdsDiagram.tsx and PlatformIcon.tsx put the light and the dark file in the
+   HTML; the theme attribute shows one. The figure scroll itself is dds.css (.ds-figure-scroll). */
+[data-theme='light'] .dds-diagram__img--dark,
+[data-theme='dark'] .dds-diagram__img--light,
+[data-theme='light'] .dds-diagram__full--dark,
+[data-theme='dark'] .dds-diagram__full--light,
+[data-theme='light'] .dds-picon__img--dark,
+[data-theme='dark'] .dds-picon__img--light {
+  display: none;
 }
-
-/* Architecture diagrams: fit within content layer, scale to fit */
-.theme-doc-markdown figure.arch-diagram {
-  max-width: 100%;
-  overflow: hidden;
+.theme-doc-markdown figure.dds-diagram {
+  margin: var(--ds-space-6) 0 var(--ds-space-8);
 }
-.theme-doc-markdown figure.arch-diagram img {
-  max-width: 100%;
-  height: auto;
+.dds-diagram .ds-figure-scroll {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+}
+.dds-diagram figcaption {
+  margin-top: var(--ds-space-2);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ds-text-muted);
+}
+.dds-picon {
+  display: inline-flex;
+  vertical-align: -3px;
+  margin-right: var(--ds-space-2);
+}
+.dds-picon__img {
   display: block;
-  cursor: zoom-in;
-}
-.theme-doc-markdown figure.arch-diagram figcaption {
-  text-align: center;
-  font-size: 0.9rem;
-  color: var(--ifm-color-content-secondary);
-  margin-top: 0.5rem;
+  width: 16px;
+  height: 16px;
 }
 
-/* Eclipse ioFog flavor (iofog.org release/3.7 palette) */
-html[data-distribution='iofog'] {
-  --ifm-color-primary: #4668fd;
-  --ifm-color-primary-dark: #3d5ce0;
-  --ifm-color-primary-darker: #3956d4;
-  --ifm-color-primary-darkest: #2f46ae;
-  --ifm-color-primary-light: #5f7bfd;
-  --ifm-color-primary-lighter: #6b85fd;
-  --ifm-color-primary-lightest: #8fa2fe;
-  --homepage-accent-teal: #6abec1;
-  --homepage-accent-navy: #375c93;
+/* ---------- Footer: the website footer (src/theme/Footer) ---------- */
+.dx-footer {
+  border-top: 1px solid var(--ds-border);
+  background: var(--ds-bg-subtle);
+  color: var(--ds-text);
+}
+.dx-footer__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-12);
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--ds-space-16) var(--ds-space-6) var(--ds-space-8);
+}
+@media (min-width: 768px) {
+  .dx-footer__inner {
+    padding-left: var(--ds-space-16);
+    padding-right: var(--ds-space-16);
+  }
+}
+.dx-footer__top {
+  display: grid;
+  gap: var(--ds-space-12);
+}
+.dx-footer__brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-4);
+}
+.dx-footer__brand > .ds-nav__brand {
+  align-self: flex-start;
+  text-decoration: none;
+}
+.dx-footer__line {
+  max-width: 20rem;
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--ds-text-muted);
+}
+.dx-footer__social {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  margin: var(--ds-space-1) 0 0 calc(-1 * var(--ds-space-1));
+  padding: 0;
+  list-style: none;
+}
+.dx-footer__social a {
+  display: flex;
+  padding: var(--ds-space-1);
+  color: var(--ds-text);
+}
+.dx-footer__groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-space-8);
+}
+@media (min-width: 768px) {
+  .dx-footer__groups {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .dx-footer__top {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--ds-space-8);
+  }
+  .dx-footer__brand {
+    grid-column: span 3;
+  }
+  .dx-footer__social {
+    margin-top: auto;
+  }
+  .dx-footer__groups {
+    grid-column: span 9;
+  }
+}
+.dx-footer__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-3);
+}
+.dx-footer__group h2 {
+  margin: 0;
+}
+.dx-footer__group ul,
+.dx-footer__bottom ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dx-footer__group ul {
+  flex-direction: column;
+  gap: var(--ds-space-2);
+}
+.dx-footer__link {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--ds-text-muted);
+}
+.dx-footer a.dx-footer__link:hover,
+.dx-footer button.dx-footer__link:hover {
+  color: var(--ds-text);
+  text-decoration: underline;
+}
+.dx-footer__bottom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-4);
+  padding-top: var(--ds-space-8);
+  border-top: 1px solid var(--ds-border);
+}
+.dx-footer__bottom p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--ds-text-muted);
+}
+.dx-footer__bottom ul {
+  flex-wrap: wrap;
+  gap: var(--ds-space-2) var(--ds-space-6);
+}
+@media (min-width: 768px) {
+  .dx-footer__bottom {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
 }
 
-html[data-distribution='iofog'] .button.button--primary {
-  background-color: #4668fd;
-  border-color: #4668fd;
+/* "Cookie settings" in the footer opens a dialog, so it is a button styled as the links around it. */
+button.dx-footer__link,
+.dx-consent__settings {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
 }
 
-html[data-distribution='iofog'] .button {
-  background-color: #4668fd;
-  border-color: #375c93;
+/* ---------- Cookie banner and Cookie settings (src/components/site/CookieConsent.tsx) ----------
+ * The website's banner (Datasance/datasance.com components/site/CookieConsent.tsx),
+ * its Tailwind utilities written out on dds tokens. */
+.dx-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.dx-consent {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--ifm-z-index-fixed);
+  border-top: 1px solid var(--ds-border);
+  background: var(--ds-bg);
+  color: var(--ds-text);
+}
+.dx-consent__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-4);
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--ds-space-6);
+}
+.dx-consent__text {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--ds-text);
+}
+.dx-consent__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-3);
+}
+.dx-consent__settings {
+  align-self: flex-start;
+  white-space: nowrap;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--ds-text-muted);
+}
+.dx-consent__settings:hover {
+  color: var(--ds-text);
+}
+@media (min-width: 640px) {
+  .dx-consent__actions {
+    flex-direction: row;
+    align-items: center;
+  }
+  .dx-consent__settings {
+    align-self: center;
+  }
+}
+@media (min-width: 768px) {
+  .dx-consent__inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: var(--ds-space-16);
+    padding-right: var(--ds-space-16);
+  }
 }
 
-html[data-distribution='iofog'][data-theme='dark'] {
-  --ifm-color-primary: #6b85fd;
-  --ifm-color-primary-dark: #4668fd;
-  --ifm-color-primary-darker: #3d5ce0;
-  --ifm-color-primary-darkest: #2f46ae;
-  --ifm-color-primary-light: #8fa2fe;
-  --ifm-color-primary-lighter: #9fafff;
-  --ifm-color-primary-lightest: #c2ccff;
+.dx-consent-dialog {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 32rem;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-bg);
+  color: var(--ds-text);
 }
-
-html[data-distribution='datasance'] .footer--dark {
-  --ifm-footer-background-color: #10253d;
+.dx-consent-dialog::backdrop {
+  background: color-mix(in srgb, var(--ds-navy-950) 60%, transparent);
 }
-
-html[data-distribution='iofog'] .footer--dark {
-  --ifm-footer-background-color: #375c93;
+.dx-consent-dialog__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-6);
+  padding: var(--ds-space-6);
+}
+.dx-consent-dialog__title {
+  margin: 0;
+  font-size: var(--text-h4);
+  line-height: var(--text-h4--line-height);
+  letter-spacing: var(--text-h4--letter-spacing);
+  font-weight: var(--text-h4--font-weight);
+}
+.dx-consent-dialog__intro {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--ds-text-muted);
+}
+.dx-consent-dialog__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.dx-consent-dialog__category {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ds-space-3);
+}
+.dx-consent-dialog__check {
+  display: flex;
+  align-items: center;
+  height: var(--ds-control-md);
+}
+.dx-consent-dialog__actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--ds-space-3);
+}
+@media (min-width: 640px) {
+  .dx-consent-dialog__actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
 }

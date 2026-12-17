@@ -5,13 +5,11 @@ keywords: [migration, v3.8, greenfield, edgelet, v3.7]
 slug: /release-notes/migrating-to-v3-8
 ---
 
-import { CLI_NAME, PRODUCT_NAME } from '@site/src/config/distribution';
-
 # Migrating to v3.8.0
 
 :::warning[Greenfield release: v3.8.0]
 
-There is no in-place upgrade from v3.7 or v1.6.x field deployments. You need a new Controller database, **Edgelet v1.0.0+** on every node, and **{CLI_NAME} v3.8.0**.
+There is no in-place upgrade from v3.7 or v1.6.x field deployments. You need a new Controller database, **Edgelet v1.0.0+** on every node, and **potctl v3.8.0**.
 
 :::
 
@@ -25,13 +23,13 @@ There is no in-place upgrade from v3.7 or v1.6.x field deployments. You need a n
 
 1. **Export application YAML** from the v3.7 Controller.
 2. **Uninstall legacy operator and v3.7 CRDs**, including the Application CRD.
-3. **Deploy v3.8 Control Plane** with embedded OIDC (see [Platform Deployment](/get-started/deploy/introduction)).
+3. **Deploy v3.8 Control Plane** with embedded OIDC (see [Platform Deployment](/guides/deploy)).
 4. **Provision Edgelet v1.0.0+** on every node. Do not reuse Java iofog-agent or v3.7 field agents.
 5. **Re-import or redeploy applications** on the new Controller.
 
 ## Legacy documentation
 
-Agent Management, ECN Viewer, and Keycloak-first deployment guides live in the [v3.7.3 snapshot](/v3.7.3/). For the deprecated Java Agent runtime, see [Legacy Agent (v3.7)](/legacy-agent-v3-7).
+Guides for the old Java agent, the console that came before EdgeOps Console, and Keycloak-first deployment are in the [v3.7.3 snapshot](pathname:///v3.7.3/).
 
 ## Field rename cheat sheet
 

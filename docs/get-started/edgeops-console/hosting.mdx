@@ -4,11 +4,6 @@ description: How the Controller embeds EdgeOps Console, including the public URL
 keywords: [edgeops console, console url, console port, controller config, oidc]
 slug: /get-started/edgeops-console/hosting
 ---
-
-import CliName from '@site/src/components/flavor/CliName';
-import GitHubRepoLink from '@site/src/components/flavor/GitHubRepoLink';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Reach the console
 
 The Controller embeds EdgeOps Console. You do not run a separate console container. At startup the Controller writes `controller-config.js` into the embedded static build. The console reads `window.controllerConfig` from that file. You do not edit `controller-config.js` by hand.
@@ -32,7 +27,7 @@ console:
 
 Set `CONSOLE_URL` to the scheme, host, and port users type in the browser. OAuth redirect URIs depend on this value.
 
-After the control plane is up, open that URL. You can also run <code><CliName /> view</code> for the connected cluster.
+After the control plane is up, open that URL. You can also run `potctl view` for the connected cluster.
 
 The Controller sets `consoleUrl` from `CONSOLE_URL`, then falls back to `CONTROLLER_PUBLIC_URL`, then `http://localhost:{CONSOLE_PORT}`.
 
@@ -82,9 +77,9 @@ Console OAuth uses a dedicated client on the Controller.
 | `OIDC_CONSOLE_CLIENT_ID` | `auth.consoleClient` | SPA client ID for EdgeOps Console |
 | `AUTH_CONSOLE_CLIENT_ENABLED` | `auth.consoleClient.enabled` | Register and enable the console OAuth client |
 
-Embedded mode is the default. The issuer is `{CONTROLLER_PUBLIC_URL}/oidc`. Bootstrap the first admin with `OIDC_BOOTSTRAP_ADMIN_USERNAME` and `OIDC_BOOTSTRAP_ADMIN_PASSWORD`. Walkthrough: [Embedded OIDC](/get-started/deploy/embedded-oidc).
+Embedded mode is the default. The issuer is `{CONTROLLER_PUBLIC_URL}/oidc`. Bootstrap the first admin with `OIDC_BOOTSTRAP_ADMIN_USERNAME` and `OIDC_BOOTSTRAP_ADMIN_PASSWORD`. Walkthrough: [Embedded OIDC](/guides/deploy/embedded-oidc).
 
-External identity: set `AUTH_MODE=external` and `OIDC_ISSUER_URL`. Walkthrough: [External OIDC](/get-started/deploy/external-oidc).
+External identity: set `AUTH_MODE=external` and `OIDC_ISSUER_URL`. Walkthrough: [External OIDC](/guides/deploy/external-oidc).
 
 Sign-in screens are in [Identity and sign-in](/get-started/edgeops-console/identity).
 
@@ -94,6 +89,5 @@ The console and the API can both use TLS. Set `CONTROLLER_PUBLIC_URL` and `CONSO
 
 Listener certificates use the `TLS_*` variables. Details: [Controller configuration](/reference/controller/controller-config).
 
-Console source: <GitHubRepoLink repo="edgeops-console">edgeops-console</GitHubRepoLink>. Production images embed the static `build/` output via `EDGEOPS_CONSOLE_PATH` at Controller build time.
+Console source: [edgeops-console](https://github.com/Datasance/edgeops-console). Production images embed the static `build/` output via `EDGEOPS_CONSOLE_PATH` at Controller build time.
 
-<EditPageAdmonition />

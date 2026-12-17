@@ -4,13 +4,6 @@ description: kind Certificate is a leaf TLS certificate in the namespace PKI cat
 keywords: [certificate, tls, leaf, pki, ca, yaml]
 ---
 
-import Link from '@docusaurus/Link';
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import CliName from '@site/src/components/flavor/CliName';
-import { CLI_DOCS_DIR, CLI_NAME } from '@site/src/config/distribution';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Certificates
 
 A **certificate** is a leaf TLS certificate in the namespace PKI catalog. An existing [certificate authority](/learn/config/certificate-authorities) signs it, or the leaf sets `ca.type: self-signed`.
@@ -27,18 +20,18 @@ There is no update. If the name exists, deploy fails. Delete the certificate and
 
 ## What deploy does
 
-<CliBlock>{`{{CLI_NAME}} deploy -f cert.yaml -n my-ecn`}</CliBlock>
+```bash
+potctl deploy -f cert.yaml -n default
+```
 
 Deploy sends subject, SAN hosts, expiration, and the issuing `ca` block. A new name creates the leaf.
 
-<FlavorYaml title="cert.yaml">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="cert.yaml"
+apiVersion: datasance.com/v3
 kind: Certificate
 metadata:
   name: api-tls
-  namespace: my-ecn
+  namespace: default
 spec:
   subject: "CN=api.example.com,O=Example"
   hosts: "api.example.com,api.internal"
@@ -48,8 +41,6 @@ spec:
     secretName: ecn-root-ca
 ```
 
-</FlavorYaml>
-
 `ca.secretName` is the certificate authority `metadata.name`.
 
 ## How a workload uses it
@@ -58,11 +49,13 @@ A microservice does not name `kind: Certificate`. Describe prints the leaf cert 
 
 ## CLI
 
-<CliBlock>{`{{CLI_NAME}} get certificates -n my-ecn
-{{CLI_NAME}} describe certificate api-tls -n my-ecn
-{{CLI_NAME}} delete certificate api-tls -n my-ecn`}</CliBlock>
+```bash
+potctl get certificates -n default
+potctl describe certificate api-tls -n default
+potctl delete certificate api-tls -n default
+```
 
-<Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_describe_certificate`}>describe certificate</Link> includes the private key in `data`. Keep that file private. <Link to={`/${CLI_DOCS_DIR}/${CLI_NAME}_delete_certificate`}>delete certificate</Link> removes a leaf directly. The same command prompts when the name is a CA. There is no `attach`.
+[`potctl describe certificate`](/reference/cli/potctl/potctl_describe_certificate) includes the private key in `data`. Keep that file private. [`potctl delete certificate`](/reference/cli/potctl/potctl_delete_certificate) removes a leaf directly. The same command prompts when the name is a CA. There is no `attach`.
 
 ## Console
 
@@ -74,5 +67,3 @@ A microservice does not name `kind: Certificate`. Describe prints the leaf cert 
 - [Secrets](/learn/config/secrets)
 - [Securing the cluster](/learn/security/securing-cluster)
 - [Configuration](/learn/config)
-
-<EditPageAdmonition />

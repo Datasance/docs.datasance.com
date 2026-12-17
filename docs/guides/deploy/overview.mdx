@@ -1,0 +1,41 @@
+---
+slug: /guides/deploy
+title: Deploy PoT
+description: Deploy the PoT control plane on Linux hosts or on Kubernetes, then connect Edgelet nodes. The order of steps and which guide to follow.
+keywords: [deploy, control plane, kubernetes, remote hosts, edgelet, embedded oidc]
+---
+
+# Deploy PoT
+
+These guides take you from empty hosts to a running cluster: a control plane and the Edgelet nodes it manages. To try PoT on one machine first, use the [local quick start](/get-started/quick-start-local).
+
+You need potctl on your own machine. See [Install potctl](/get-started/cli/introduction).
+
+## Pick where the control plane runs
+
+| Control plane | Use it when | Guide |
+| --- | --- | --- |
+| On Linux hosts | You run the Controller on one or more servers that potctl reaches over SSH | [Control plane on hosts](/guides/deploy/remote-control-plane) |
+| On Kubernetes | You already run Kubernetes and want the operator to manage the Controller, Router and NATS | [Kubernetes with potctl](/guides/deploy/kubernetes-potctl), or [with Helm](/guides/deploy/kubernetes-helm) if you manage the cluster with Helm |
+
+[Control plane](/learn/control-plane) in Learn compares the options in more depth. Edgelet nodes always run on hosts, whichever you pick.
+
+The diagram shows one way to lay out a larger cluster. Each site runs Edgelet nodes. A regional Edgelet node carries Router and NATS traffic for its sites. The control plane runs at HQ or in a cloud, and every Edgelet node also polls the Controller.
+
+<DdsDiagram id="t8-reference-deployment" />
+
+## Steps
+
+1. **Choose sign-in.** The control plane uses [embedded OIDC](/guides/deploy/embedded-oidc) by default, so you don't need your own identity provider. To use one, see [External OIDC](/guides/deploy/external-oidc). You set this in the control plane YAML before you deploy.
+2. **Open the network.** Allow the ports in [Prepare your network](/guides/deploy/prepare-your-network).
+3. **Prepare the hosts.** Set up SSH keys and passwordless sudo, as described in [Prepare remote hosts](/guides/deploy/prepare-your-remote-hosts). On Kubernetes, also [prepare the cluster](/guides/deploy/kubernetes-prepare-cluster).
+4. **Deploy the control plane.** Follow the guide for [hosts](/guides/deploy/remote-control-plane) or [Kubernetes](/guides/deploy/kubernetes-potctl).
+5. **Add Edgelet nodes.** See [Add Edgelet nodes](/guides/nodes/add-edgelet-nodes).
+
+## Options
+
+- **External database.** The Controller uses SQLite by default. For production or several controllers, use [an external database](/guides/deploy/external-database).
+- **No internet access.** For hosts that can't reach the internet or a registry, see [Air-gapped install](/guides/deploy/air-gapped).
+- **TLS.** Who sets up certificates depends on where the control plane runs. See [Securing the cluster](/learn/security/securing-cluster).
+
+Upgrading an existing cluster? See [Release notes](/release-notes).

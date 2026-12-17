@@ -1,0 +1,199 @@
+---
+title: Air-gapped install
+description: Deploy the control plane and Edgelet nodes on hosts with no internet or registry access, and load microservice images with OfflineImage.
+keywords: [airgap, offline deployment, restricted network, control plane, edgelet, OfflineImage, edge deployment, multi-arch]
+slug: /guides/deploy/air-gapped
+---
+
+# Air-gapped install
+
+Use this guide when your control plane hosts or Edgelet nodes can't reach the internet or a container registry. potctl runs on a machine that can. It downloads what the hosts need, then copies it to them over SSH.
+
+This guide covers control planes on hosts (`kind: ControlPlane`) and Edgelet nodes (`kind: Agent`). It doesn't cover Kubernetes or Helm installs.
+
+## End-to-end workflow
+
+1. Prepare remote hosts ([SSH and sudo](/guides/deploy/prepare-your-remote-hosts)).
+2. Deploy a remote **`ControlPlane`** with **`spec.airgap: true`** and pinned image tags.
+3. Deploy fleet **`Agent`** documents with **`spec.airgap: true`** (recommended: **native** + **`package.version`**).
+4. Apply **`OfflineImage`** manifests so microservice images load on nodes before application deploy.
+5. Deploy applications that reference offline catalog entries ([Offline images in Learn](/learn/config/offline-images)).
+
+Set **`spec.airgap: true`** on the YAML kind, or **`controllers[].airgap`** per host when only some Controller hosts are disconnected. Field rules: [Remote ControlPlane schema](/reference/yaml/remote-control-plane) and [Multi-controller HA](/learn/control-plane/remote-ha#airgap).
+
+## Native vs container on edge hosts
+
+| Setting | **Native + `package.version` (recommended)** | **Container + `package.container.image`** |
+| --- | --- | --- |
+| **Edge host engine** | Embedded **`edgelet`** engine (default) | **docker** or **podman** must exist on the host |
+| **What potctl stages** | Edgelet binary from operator cache (`~/.iofog/v3/airgap-binaries/`) | Container images loaded on the host |
+| **Typical use** | Production air-gapped edges | Standardize on containerized Edgelet |
+
+:::warning[Container airgap only]
+For **`deploymentType: container`**, remote hosts need a working **docker** or **podman** before deploy. Native airgap does **not** require a separate container engine on the edge host.
+:::
+
+## Remote ControlPlane
+
+```yaml
+---
+apiVersion: datasance.com/v3
+kind: ControlPlane
+metadata:
+  name: remote
+spec:
+  airgap: true
+  iofogUser:
+    name: Foo
+    surname: Bar
+    email: mail@example.com
+  controller:
+    publicUrl: https://controller.example.com:51121
+    consoleUrl: https://console.example.com:8008
+    package:
+      image: ghcr.io/datasance/controller:{{CONTROLLER_VERSION}}
+  auth:
+    mode: embedded
+    bootstrap:
+      username: admin
+      password: "LocalTest12!"
+  systemMicroservices:
+    router:
+      amd64: ghcr.io/datasance/router:{{ROUTER_VERSION}}
+      arm64: ghcr.io/datasance/router:{{ROUTER_VERSION}}
+      riscv64: ghcr.io/datasance/router:{{ROUTER_VERSION}}
+      arm: ghcr.io/datasance/router:{{ROUTER_VERSION}}
+    nats:
+      amd64: ghcr.io/datasance/nats:{{NATS_VERSION}}
+      arm64: ghcr.io/datasance/nats:{{NATS_VERSION}}
+      riscv64: ghcr.io/datasance/nats:{{NATS_VERSION}}
+      arm: ghcr.io/datasance/nats:{{NATS_VERSION}}
+  nats:
+    enabled: true
+  controllers:
+    - name: remote-1
+      host: 10.0.23.66
+      ssh:
+        user: admin
+        keyFile: ~/.ssh/id_rsa
+      systemAgent:
+        package:
+          version: "{{EDGELET_VERSION}}"
+        config:
+          deploymentType: native
+          containerEngine: edgelet
+          arch: amd64
+          host: 192.168.139.148
+```
+
+```bash
+potctl deploy -f controlplane.yaml
+```
+
+With **`spec.airgap: true`**, potctl downloads Controller, Router, NATS, debugger, and system Edgelet artifacts on the operator machine and transfers them over SSH.
+
+Requirements:
+
+- Set **`controllers[].systemAgent.config.arch`** on every controller when airgap is enabled (global or per-host).
+- List all four architecture keys under **`systemMicroservices`** when the fleet mixes CPU types.
+- Pin **`controller.package.image`** and router tags to your platform train (<PlatformTrain />).
+
+Custom bootstrap scripts: **`controllers[].systemAgent.scripts`** (same merge rules as fleet **`Agent`**). Embedded layers live in the CLI repo: [assets/edgelet](https://github.com/Datasance/potctl/tree/develop/assets/edgelet).
+
+Full **`ControlPlane`** field reference: [Remote deploy guide](/learn/control-plane/remote).
+
+## Remote Edgelet nodes (recommended: native airgap)
+
+```yaml
+---
+apiVersion: datasance.com/v3
+kind: Agent
+metadata:
+  name: edge-airgap-1
+spec:
+  host: 10.0.0.51
+  ssh:
+    user: ubuntu
+    keyFile: ~/.ssh/id_rsa
+  airgap: true
+  package:
+    version: "{{EDGELET_VERSION}}"
+  config:
+    arch: amd64
+    deploymentType: native
+    containerEngine: edgelet
+    upstreamRouters:
+      - default-router
+    routerConfig:
+      routerMode: edge
+      messagingPort: 5671
+    upstreamNatsServers:
+      - default-nats-hub
+    natsConfig:
+      natsMode: leaf
+      natsServerPort: 4222
+```
+
+Set **`spec.airgap: true`**, pin **`spec.package.version`**, and set **`spec.config.arch`**. potctl stages the Edgelet binary and runs the default bootstrap on the host.
+
+First-time remote install steps: [Setup Edgelet nodes](/guides/nodes/add-edgelet-nodes).
+
+### Container airgap (alternative)
+
+When Edgelet runs as a container on the edge host, pre-install **docker** or **podman**, then use:
+
+```yaml
+---
+apiVersion: datasance.com/v3
+kind: Agent
+metadata:
+  name: edge-container-airgap
+spec:
+  host: 192.168.139.148
+  ssh:
+    user: foo
+    keyFile: ~/.ssh/id_rsa
+    port: 22
+  airgap: true
+  package:
+    container:
+      image: ghcr.io/datasance/edgelet:{{EDGELET_VERSION}}
+  config:
+    deploymentType: container
+    containerEngine: docker
+    arch: arm64
+```
+
+potctl pulls Edgelet, Router, NATS, and debugger images on the operator machine, transfers them over SSH, and loads them into the host engine.
+
+## OfflineImage for microservices
+
+Edgelet nodes still cannot pull application images at runtime in an air-gapped site. Use **`kind: OfflineImage`** after agents exist in the namespace.
+
+[Offline images in Learn](/learn/config/offline-images) is the reference for multi-arch keys (`amd64`, `arm64`, `riscv64`, `arm`), **`spec.auth`**, and CLI flags (`--no-cache`, `--transfer-pool`).
+
+Steps:
+
+1. Define **`OfflineImage`** YAML with image tags per architecture and **`spec.agent`** names (remote **`Agent`** only).
+2. Run <code>potctl deploy -f offline-image.yaml</code>. potctl pulls on the operator machine, transfers over SSH, and loads images on each node. Catalog items use registry **`from_cache`** (ID **`2`**).
+3. Deploy microservices that reference the offline catalog name.
+
+Example:
+
+```yaml
+---
+apiVersion: datasance.com/v3
+kind: OfflineImage
+metadata:
+  name: my-app-offline
+spec:
+  amd64: ghcr.io/datasance/my-app:1.0
+  arm64: ghcr.io/datasance/my-app:1.0
+  agent:
+    - edge-airgap-1
+    - edge-airgap-2
+```
+
+Deploy order: **Control Plane → fleet Agents → OfflineImage → applications**.
+
+For the full platform path, see [Platform deployment introduction](/guides/deploy).

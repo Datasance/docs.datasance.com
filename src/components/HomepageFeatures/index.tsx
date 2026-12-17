@@ -1,69 +1,65 @@
-import type {ComponentType, CSSProperties, ReactNode} from 'react';
+import type {ComponentType, ReactNode} from 'react';
 import clsx from 'clsx';
 import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
-import {
-  RocketIcon,
-  LearnIcon,
-  TutorialsIcon,
-  ReferenceIcon,
-  ReleaseNotesIcon,
-} from '@site/src/components/Icons';
-import type {IconProps} from '@site/src/components/Icons';
+import {BookOpen, GraduationCap, Library, ListChecks, Rocket, ScrollText} from 'lucide-react';
+import type {LucideProps} from 'lucide-react';
 import styles from './styles.module.css';
 
 type DocSection = {
   title: string;
-  Icon: ComponentType<IconProps>;
+  Icon: ComponentType<LucideProps>;
   description: ReactNode;
   link: string;
-  accent: string;
 };
 
 const DocSections: DocSection[] = [
   {
-    title: 'Get Started',
-    Icon: RocketIcon,
-    accent: '#644A92',
+    title: 'Get started',
+    Icon: Rocket,
     description: (
-      <>Core concepts, architecture, local quick start, and production deployment.</>
+      <>What PoT is, how to install potctl, and three quick starts that end with a running app.</>
     ),
     link: '/get-started/welcome',
   },
   {
     title: 'Learn',
-    Icon: LearnIcon,
-    accent: '#6ABEC1',
+    Icon: BookOpen,
     description: (
       <>
-        The deep dive: control plane, Edgelet nodes, the engine, workloads, and day-2 diagnosis.
-        Field tables are in Reference.
+        How each part works: the control plane, Edgelet nodes, workloads, networking, messaging
+        and security.
       </>
     ),
     link: '/learn',
   },
   {
-    title: 'Tutorials',
-    Icon: TutorialsIcon,
-    accent: '#E76467',
+    title: 'Guides',
+    Icon: ListChecks,
     description: (
-      <>Learn by example. Edge AI wafer defect, then Acme Smart Plant.</>
+      <>One task per page: production deploys, node upgrades, air-gapped installs and day-2 work.</>
+    ),
+    link: '/guides/deploy',
+  },
+  {
+    title: 'Tutorials',
+    Icon: GraduationCap,
+    description: (
+      <>Complete scenarios, built step by step from an empty cluster.</>
     ),
     link: '/tutorials',
   },
   {
     title: 'Reference',
-    Icon: ReferenceIcon,
-    accent: '#10253D',
+    Icon: Library,
     description: (
-      <>YAML for every kind, the fleet CLI, the Edgelet CLI, and the documentation archive.</>
+      <>Every YAML kind, potctl command, API route and component setting.</>
     ),
     link: '/reference',
   },
   {
-    title: 'Release Notes',
-    Icon: ReleaseNotesIcon,
-    accent: '#4668fd',
+    title: 'Release notes',
+    Icon: ScrollText,
     description: (
       <>What changed in each platform train, and how to upgrade between releases.</>
     ),
@@ -71,22 +67,19 @@ const DocSections: DocSection[] = [
   },
 ];
 
-function DocSectionCard({title, Icon, description, link, accent}: DocSection): ReactNode {
+// A section card: dds interactive card (D8). No per-card colours. Section icons are Lucide UI
+// icons at 24 px with the dds 1.5 px stroke (icons/ui); doc sections are not platform concepts.
+function DocSectionCard({title, Icon, description, link}: DocSection): ReactNode {
   return (
     <div className={clsx('col col--4', styles.docSection)}>
-      <Link to={link} className={styles.docSectionLink}>
-        <div
-          className={styles.docSectionCard}
-          style={{['--card-accent' as string]: accent} as CSSProperties}>
-          <div className={styles.docSectionIcon}>
-            <Icon width={28} height={28} />
-          </div>
-          <Heading as="h3" className={styles.docSectionTitle}>
-            {title}
-          </Heading>
-          <p className={styles.docSectionDescription}>{description}</p>
-          <div className={styles.docSectionArrow}>→</div>
-        </div>
+      <Link to={link} className={clsx('ds-card ds-card--interactive', styles.docSectionCard)}>
+        <span className={styles.docSectionIcon}>
+          <Icon size={24} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
+        </span>
+        <Heading as="h3" className="ds-card__title">
+          {title}
+        </Heading>
+        <p className="ds-card__body">{description}</p>
       </Link>
     </div>
   );
@@ -95,10 +88,10 @@ function DocSectionCard({title, Icon, description, link, accent}: DocSection): R
 export default function HomepageFeatures(): ReactNode {
   return (
     <section className={styles.features}>
-      <div className="container">
+      <div className={styles.inner}>
         <div className={styles.sectionHeader}>
           <Heading as="h2">Explore the documentation</Heading>
-          <p>Find guides, reference material, and release information for your platform train.</p>
+          <p>Start with Get started, then go where your task takes you.</p>
         </div>
         <div className="row">
           {DocSections.map((props, idx) => (

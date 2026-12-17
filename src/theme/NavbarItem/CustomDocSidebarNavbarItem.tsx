@@ -1,38 +1,25 @@
 import React from 'react';
-import DocSidebarNavbarItem from '@theme/NavbarItem/DocSidebarNavbarItem';
-import {
-  RocketIcon,
-  LearnIcon,
-  TutorialsIcon,
-  ReferenceIcon,
-  ReleaseNotesIcon,
-} from '@site/src/components/Icons';
-import type {Props} from '@theme/NavbarItem/DocSidebarNavbarItem';
+import {useActiveDocContext} from '@docusaurus/plugin-content-docs/client';
+import DefaultNavbarItem from '@theme/NavbarItem/DefaultNavbarItem';
+import type {Props as DocSidebarProps} from '@theme/NavbarItem/DocSidebarNavbarItem';
 
-const iconMap: Record<string, React.ComponentType<{width?: number; height?: number}>> = {
-  'Get Started': RocketIcon,
-  Learn: LearnIcon,
-  Tutorials: TutorialsIcon,
-  Reference: ReferenceIcon,
-  'Release Notes': ReleaseNotesIcon,
-};
+type Props = DocSidebarProps & {href?: string};
 
-export default function CustomDocSidebarNavbarItem(props: Props): React.JSX.Element {
-  const labelText = typeof props.label === 'string' ? props.label : '';
-  const Icon = labelText ? iconMap[labelText] : null;
-
-  const enhancedProps = {
-    ...props,
-    type: 'docSidebar' as const,
-    label: Icon ? (
-      <span style={{display: 'flex', alignItems: 'center', gap: '0.5rem'}}>
-        <Icon width={20} height={20} />
-        <span>{labelText}</span>
-      </span>
-    ) : (
-      props.label
-    ),
-  };
-
-  return <DocSidebarNavbarItem {...enhancedProps} />;
+// A doc sidebar link in the docs bar. Text only, as dds top-bar links are (D8); the
+// section icons that used to sit next to the labels made the bar overlap at
+// 1024-1280 px.
+//
+// The config gives each item the section's landing page as `href`. Docusaurus renders an
+// `href` item as a plain link that is never marked active, so the section the reader is in
+// wasn't shown. Here the landing page goes in as `to`, and the item is active (bold, and
+// aria-current="page" from the router's NavLink) on every page of its sidebar.
+export default function CustomDocSidebarNavbarItem({sidebarId, docsPluginId, href, ...props}: Props): React.JSX.Element {
+  const {activeDoc} = useActiveDocContext(docsPluginId);
+  return (
+    <DefaultNavbarItem
+      {...props}
+      to={href}
+      isActive={() => activeDoc?.sidebar === sidebarId}
+    />
+  );
 }

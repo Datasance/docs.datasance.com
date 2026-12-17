@@ -1,0 +1,64 @@
+---
+title: EdgeGuard
+description: Turn on hardware attestation with edgeGuardFrequency in AgentConfig, and what to do when EdgeGuard deprovisions a node after a hardware change.
+keywords: [edgeguard, edgelet node, agentconfig, hardware attestation, deprovision]
+slug: /guides/nodes/edgeguard
+---
+
+# EdgeGuard
+
+EdgeGuard periodically fingerprints host hardware and compares it to a baseline. When the fingerprint changes, Edgelet reports a warning, **deprovisions** the node from the Controller, and clears the stored baseline. Use it on untrusted or physically accessible edge hardware when you need tamper detection.
+
+`edgeGuardFrequency` replaces the old hardware scan fields. Don't use `deviceScanFrequency`, `bluetoothEnabled` or `abstractedHardwareEnabled`.
+
+## Turn it on with potctl
+
+Set **`edgeGuardFrequency`** in **`AgentConfig`** (seconds between attestation runs). **`0`** disables EdgeGuard.
+
+```yaml
+---
+apiVersion: datasance.com/v3
+kind: AgentConfig
+metadata:
+  name: zebra-1
+spec:
+  edgeGuardFrequency: 3600
+```
+
+Apply:
+
+```bash
+potctl deploy -f agent-config.yaml
+```
+
+You can also set **`edgeGuardFrequency`** under **`spec.config`** on initial **`Agent`** deploy. After provision, the Controller can push the same key when you update AgentConfig.
+
+EdgeGuard runs only on **provisioned** nodes (valid agent credentials in Edgelet SQLite). If the node is unprovisioned, the runtime forces **`edgeGuardFrequency`** to **`0`**.
+
+## What operators see
+
+| Signal | Meaning |
+| ------ | ------- |
+| **`describe agent`** / Console node status | Warning such as **`HW signature changed`** when a mismatch occurred |
+| Controller record | Node deprovisioned; microservices on that node stop |
+| Local Edgelet | Baseline signature row removed after mismatch |
+
+EdgeGuard compares a stable **hash** claim, not the full JWT string, so periodic refreshes with unchanged hardware do not deprovision the node.
+
+## Response runbook
+
+1. **Investigate** physical or VM changes (NIC swap, disk change, USB devices that affect the fingerprint, VM identity drift).
+2. **If hardware change is expected** and the node should rejoin the cluster:
+   - Fix or replace hardware as needed.
+   - Run **`edgelet provision`** on the host with a valid provisioning key from the Controller, or redeploy **`Agent`** if the host was wiped.
+   - Confirm **`describe agent`** shows an empty warning and the node is provisioned again.
+3. **If you only need to change the interval** (and the node is still provisioned), deploy **`AgentConfig`** with a new **`edgeGuardFrequency`**. Setting **`0`** stops attestation and deletes the baseline on the device.
+4. **Lab and VMs:** use a reasonable interval in production (for example 3600 seconds). Very short intervals are for testing only.
+
+Break-glass on the device: see [Edgelet configuration](/reference/edgelet/config) and the Edgelet repo operator notes for EdgeGuard persistence and validation steps.
+
+## See also
+
+- [Configuration updates](/guides/nodes/configuration-updates) - AgentConfig workflow
+- [Edgelet configuration reference](/reference/edgelet/config) - `edgeGuardFrequency` and Controller push
+- [Attach and detach](/guides/nodes/attach-detach) - move a node to another cluster after you provision it again

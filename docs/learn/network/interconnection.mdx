@@ -4,8 +4,6 @@ description: How a Service becomes a tcpConnector and a tcpListener that share t
 keywords: [tcp connector, tcp listener, bridge port, router, service]
 ---
 
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # TCP bridge
 
 The Controller writes two router objects for a Service. `tcpConnector` dials the backend `targetPort`. `tcpListener` binds `bridgePort`. They share the Service name as `address`. The router joins a listener and a connector that use the same address.
@@ -13,6 +11,8 @@ The Controller writes two router objects for a Service. `tcpConnector` dials the
 This path is TCP. Application messaging is [NATS access](/learn/workloads/nats-access) and [NATS fabric](/learn/edgelet-nodes/nats-fabric).
 
 Which node receives the connector, and which host it dials, is on [Service fields](/reference/yaml/service). Which nodes receive a listener is on [Distribution tags](/learn/network/distribution). The controller objects, connector hosts, and Kubernetes Service are on [Service interconnection](/reference/controller/service-interconnection).
+
+<DdsDiagram id="t5a-service-interconnection" />
 
 ## Worked pair
 
@@ -69,6 +69,4 @@ Delete removes the connector and the listener from the hub. It deletes the Kuber
 
 `type` and `defaultBridge` cannot be changed. Delete the Service and create it again. `bridgePort` is assigned once and kept. It is not a field in the YAML you deploy.
 
-The shapes written into router config are on [Service interconnection](/reference/controller/service-interconnection). The HTTP API is [Controller API](/api/v3.9.0/controller).
-
-<EditPageAdmonition />
+The shapes written into router config are on [Service interconnection](/reference/controller/service-interconnection). The HTTP API is [Controller API](/api/controller).

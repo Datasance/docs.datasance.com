@@ -1,0 +1,108 @@
+---
+title: Deploy the control plane on hosts
+description: Deploy the PoT control plane on Linux hosts over SSH with potctl, with embedded OIDC and optional TLS.
+keywords: [remote control plane, ssh deploy, controller, embedded oidc, tls]
+slug: /guides/deploy/remote-control-plane
+---
+
+# Deploy the control plane on hosts
+
+This guide deploys the control plane on a Linux host over SSH. potctl installs Edgelet on the host as the system node, then runs the Controller, Router and NATS on it. For Kubernetes, see [Prepare a Kubernetes cluster](/guides/deploy/kubernetes-prepare-cluster).
+
+You describe it in one `kind: ControlPlane` file. Settings for the whole control plane, such as auth, database, images and TLS, appear once. Each host is an entry under `spec.controllers[]`. Every field is on [ControlPlane fields](/reference/yaml/remote-control-plane). How this works is in [On hosts](/learn/control-plane/remote).
+
+- **Sign-in.** Set `auth.mode: embedded`. See [Embedded OIDC](/guides/deploy/embedded-oidc) for the bootstrap user.
+- **TLS.** Turn on Controller HTTPS with `spec.tls`, or `controllers[].tls` per host. To use your own Router and NATS CAs, set the four CA blocks. potctl uploads them once the API is up. See [Remote TLS](/learn/security/control-plane-remote).
+
+## Prerequisites
+
+- Passwordless **sudo** on remote hosts
+- SSH key access: `ssh.user`, `ssh.keyFile`, optional `ssh.port` (default 22)
+- **`spec.controllers[].systemAgent`** on every controller (may be `{}` for defaults)
+- **`spec.endpoint`** or **`spec.controller.publicUrl`** for API wait and Edgelet configuration. With two or more controller hosts, point both at a load balancer in front of the Controller API: see [Several controllers](/learn/control-plane/remote-ha#the-load-balancer)
+
+Details: [Prepare remote hosts](/guides/deploy/prepare-your-remote-hosts).
+
+## Deploy a control plane on a remote host
+
+Create `controlplane.yaml` (single-host example):
+
+```yaml title="controlplane.yaml"
+apiVersion: datasance.com/v3
+kind: ControlPlane
+metadata:
+  name: edge-prod
+spec:
+  endpoint: http://203.0.113.10:51121
+  iofogUser:
+    email: ops@example.com
+    password: "ReplaceMe-password!"
+  controller:
+    publicUrl: http://203.0.113.10:51121
+    consoleUrl: http://203.0.113.10:80
+    logLevel: info
+    package:
+      image: ghcr.io/datasance/controller:{{CONTROLLER_VERSION}}
+  auth:
+    mode: embedded
+    bootstrap:
+      username: admin
+      password: RemoteTest12!
+  systemMicroservices:
+    router:
+      amd64: ghcr.io/datasance/router:{{ROUTER_VERSION}}
+      arm64: ghcr.io/datasance/router:{{ROUTER_VERSION}}
+      arm: ghcr.io/datasance/router:{{ROUTER_VERSION}}
+      riscv64: ghcr.io/datasance/router:{{ROUTER_VERSION}}
+    nats:
+      amd64: ghcr.io/datasance/nats:{{NATS_VERSION}}
+      arm64: ghcr.io/datasance/nats:{{NATS_VERSION}}
+      arm: ghcr.io/datasance/nats:{{NATS_VERSION}}
+      riscv64: ghcr.io/datasance/nats:{{NATS_VERSION}}
+  nats:
+    enabled: true
+  events:
+    auditEnabled: true
+    retentionDays: 14
+  controllers:
+    - name: ctrl-1
+      host: 203.0.113.10
+      ssh:
+        user: ubuntu
+        keyFile: ~/.ssh/prod.pem
+        port: 22
+      systemAgent:
+        config:
+          arch: amd64
+          host: 203.0.113.10
+```
+
+Edit `host`, `ssh`, URLs, and architecture keys for your environment.
+
+Deploy:
+
+```bash
+potctl deploy -f controlplane.yaml -n prod
+```
+
+## Verify the deployment
+
+```bash
+potctl get controllers
+```
+
+```bash
+potctl describe controller ctrl-1
+```
+
+```bash
+potctl describe controlplane
+```
+
+:::tip[Add another controller host later?]
+
+potctl needs the full ControlPlane record, with `auth` and `controller`, in its namespace config. It has it after `deploy -f`, or after `connect -f` with the same YAML. See [Several controllers](/learn/control-plane/remote-ha#controller-add-on).
+
+:::
+
+Next, [add Edgelet nodes](/guides/nodes/add-edgelet-nodes).

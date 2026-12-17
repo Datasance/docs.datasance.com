@@ -4,24 +4,18 @@ description: Create the alert-dashboard Service and open the plant dashboard thr
 keywords: [tutorial, acme smart plant, alert-dashboard, service, router]
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Alert dashboard service
 
 ## Goal
 
 Create `kind: Service` for the dashboard. alert-dashboard is already deployed on **ops-b** and listens on external port **8082**.
 
-The file is `deploy/steps/07-service-alert-dashboard.yaml`.
+Save the YAML below as `alert-dashboard-service.yaml`.
 
 ## YAML
 
-<FlavorYaml title="alert-dashboard">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="alert-dashboard-service.yaml"
+apiVersion: datasance.com/v3
 kind: Service
 metadata:
   name: alert-dashboard
@@ -34,17 +28,19 @@ spec:
   defaultBridge: default-router
 ```
 
-</FlavorYaml>
-
 For a lab browser that cannot use Router DNS, you can also set `ports.external` on the alert-dashboard microservice so the node IP serves the UI. The Router URL is the path this example uses.
 
 ## Deploy
 
-<CliBlock>{`{{CLI_NAME}} deploy -f deploy/steps/07-service-alert-dashboard.yaml`}</CliBlock>
+```bash
+potctl deploy -f alert-dashboard-service.yaml
+```
 
-## What you should see {#verify}
+## What you should see {/* #verify */}
 
-<CliBlock>{`{{CLI_NAME}} describe service alert-dashboard`}</CliBlock>
+```bash
+potctl describe service alert-dashboard
+```
 
 Open `http://router.default.svc.bridge.local:<dashboard-bridge-port>/` with that `bridgePort`.
 
@@ -52,7 +48,9 @@ Open `http://router.default.svc.bridge.local:<dashboard-bridge-port>/` with that
 - A fault in the replay shows on the live alert panel, and the journal still shows it after refresh.
 - Diagnose returns JSON through `DIAGNOSTIC_URL`.
 
-<CliBlock>{`{{CLI_NAME}} describe microservice sensor-simulator`}</CliBlock>
+```bash
+potctl describe microservice sensor-simulator
+```
 
 Sensor logs show four machines publishing on `telemetry.machine.`.
 
@@ -74,5 +72,3 @@ Diagnose returns 502. Redeploy operations center with `bridgePort` from the diag
 ## Next
 
 The plant floor example is complete. If the wafer example is already deployed, [Fab gallery link](/tutorials/acme-smart-plant/fab-gallery-link) points this dashboard at the gallery.
-
-<EditPageAdmonition />

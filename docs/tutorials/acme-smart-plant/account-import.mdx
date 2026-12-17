@@ -4,26 +4,20 @@ description: Deploy the operations-center import rule using the production-monit
 keywords: [tutorial, acme smart plant, nats account rule, import, operations-center]
 ---
 
-import CliBlock from '@site/src/components/CliBlock';
-import FlavorYaml from '@site/src/components/FlavorYaml';
-import EditPageAdmonition from '@site/src/components/EditPageAdmonition';
-
 # Account import
 
 ## Goal
 
 Deploy `operations-center-import`. It pulls live alerts, the journal, and fleet telemetry into the operations account. You already copied the production-monitoring account id.
 
-The file is `deploy/steps/04-nats-account-import.yaml`.
+Save the YAML below as `operations-center-import.yaml`.
 
 ## YAML
 
 Replace `<production-monitoring-account-id>` before you deploy.
 
-<FlavorYaml title="operations-center-import">
-
-```yaml
-apiVersion: {{API_VERSION}}
+```yaml title="operations-center-import.yaml"
+apiVersion: datasance.com/v3
 kind: NatsAccountRule
 metadata:
   name: operations-center-import
@@ -62,19 +56,21 @@ spec:
       local_subject: telemetry.machine.>
 ```
 
-</FlavorYaml>
-
 Import names match the export names: `live-alerts`, `event-journal`, and `fleet-telemetry`.
 
 **ops-viewer** already allows subscribe on these subjects. The import delivers them into the operations account so alert-dashboard can consume them on **ops-b**.
 
 ## Deploy
 
-<CliBlock>{`{{CLI_NAME}} deploy -f deploy/steps/04-nats-account-import.yaml`}</CliBlock>
+```bash
+potctl deploy -f operations-center-import.yaml
+```
 
 ## What you should see
 
-<CliBlock>{`{{CLI_NAME}} get nats-account-rules`}</CliBlock>
+```bash
+potctl get nats-account-rules
+```
 
 `operations-center-import` lists three imports, and each `account` value is the id you copied.
 
@@ -91,5 +87,3 @@ Import `name` values that do not match the export names.
 ## Next
 
 [Diagnostic service](/tutorials/acme-smart-plant/diagnostic-service)
-
-<EditPageAdmonition />

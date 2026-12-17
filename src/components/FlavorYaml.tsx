@@ -46,7 +46,7 @@ function extractYamlFromChildren(children: ReactNode): string | undefined {
 /**
  * Flavor-aware YAML blocks. Author with a nested markdown fence (loader rewrites legacy `{`...`}` templates).
  */
-export default function FlavorYaml({children, title}: FlavorYamlProps): JSX.Element {
+export default function FlavorYaml({children, title}: FlavorYamlProps): React.JSX.Element {
   const raw = extractYamlFromChildren(children);
   if (raw === undefined) {
     throw new Error(
