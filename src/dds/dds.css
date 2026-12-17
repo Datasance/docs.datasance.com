@@ -58,6 +58,12 @@
 .ds-card__stat { font-family: var(--ds-font-mono); font-size: 30px; line-height: 36px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .ds-card--interactive { text-decoration: none; }
 .ds-card--interactive:hover { border-color: var(--ds-border-strong); }
+/* Toolbox tiles (v0.18): six short cards in one grid, one per job PoT does. Three across from 1024 px, two from 640 px, one below. */
+.ds-tiles { display: grid; grid-template-columns: 1fr; gap: var(--ds-space-4); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 640px) { .ds-tiles { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .ds-tiles { grid-template-columns: repeat(3, 1fr); } }
+.ds-tiles > .ds-card { padding: var(--ds-space-5); gap: var(--ds-space-2); }
+.ds-tiles .ds-card__icon { width: 24px; height: 24px; flex: none; }
 .ds-link { color: var(--ds-link); text-decoration: underline; text-underline-offset: 3px; }
 .ds-link--quiet { text-decoration: none; }
 .ds-link--quiet:hover { text-decoration: underline; }
@@ -133,6 +139,9 @@
 .ds-nav__menu--groups > .ds-nav__menu-overview { grid-column: 1 / -1; }
 .ds-nav__group { display: flex; flex-direction: column; gap: 2px; }
 .ds-nav__group-label { margin: 0; padding: var(--ds-space-2) var(--ds-space-3) var(--ds-space-1); }
+/* A group label that links to the group's page (v0.18): same label style, link colour on hover. It sits in the menu, so .ds-nav__menu a sizing is reset. */
+.ds-nav__menu a.ds-nav__group-label { min-height: 0; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; padding: var(--ds-space-2) var(--ds-space-3) var(--ds-space-1); color: var(--ds-text-muted); background: transparent; text-decoration: none; }
+.ds-nav__menu a.ds-nav__group-label:hover { color: var(--ds-text); text-decoration: underline; text-underline-offset: 3px; background: transparent; }
 .ds-nav__group > ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
 /* Nav buttons keep the default 40px look; a transparent layer stretches the tap target to ds-control-lg (44px). The -1px covers the button border, which sits outside the layer's containing block. */
 .ds-nav .ds-btn { position: relative; }

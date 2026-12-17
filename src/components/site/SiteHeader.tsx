@@ -1,14 +1,19 @@
-import React, {useCallback, useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode} from 'react';
+import React, {useCallback, useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import {Cairn, Icon} from '@site/src/components/dds';
 import {HEADER_ACTIONS, MAIN_NAV, SITE, type SiteLink, type SiteNavItem} from '@site/src/config/site-nav';
 
 // Row 1 of the docs header: the datasance.com header as dds markup (decision D8).
 // Same structure and behaviour as the website's components/site/Header.tsx and
-// components/ds/Nav.tsx (dds v0.8 top bar, v0.15 dropdown groups):
-// - from 1280 px: brand, the main links with the Platform and Industries
+// components/ds/Nav.tsx (dds v0.8 top bar, v0.15 dropdown groups, v0.18 group
+// label links and hover):
+// - from 1280 px: brand, the main links with the Platform, Solutions and Company
 //   dropdowns (disclosures, not ARIA menus; one open at a time; Escape, a click
-//   outside or focus leaving closes them), Get started and Contact us;
+//   outside or focus leaving closes them; with a mouse they also open after the
+//   pointer rests about 150 ms and close about 300 ms after it leaves), Get
+//   started and Contact us. A group with `href` (Capabilities, By industry) has
+//   its name as the link to its page; `after` links (Market context) follow the
+//   groups across the full width;
 // - below 1280 px: brand and a Menu button that opens a modal <dialog> with every
 //   link, as on the website. Tab wraps inside it, Escape closes it, and focus goes
 //   back to the Menu button.
@@ -27,13 +32,39 @@ function A({href, className, children, current, onClick}: {href: string; classNa
   );
 }
 
+/** Hover delays (dds v0.18, components/README.md "Open on hover"), as on the website. */
+const HOVER_OPEN_MS = 150;
+const HOVER_CLOSE_MS = 300;
+const FINE_POINTER = '(hover: hover) and (pointer: fine)';
+
+const hasMenu = (l: SiteNavItem) => Boolean(l.children?.length || l.groups?.length || l.after?.length);
+
 function Dropdown({item, open, onOpenChange}: {item: SiteNavItem; open: boolean; onOpenChange: (open: boolean) => void}) {
   const id = useId();
   const itemRef = useRef<HTMLLIElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const children = item.children ?? [];
   const groups = item.groups ?? [];
+  const after = item.after ?? [];
   const setApart = children.length > 1 || groups.length > 0;
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Open on hover with a short delay, close a little later (fine pointers only).
+  const clearHover = () => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    hoverTimer.current = null;
+  };
+  useEffect(() => clearHover, []);
+  const onPointerEnter = (e: ReactPointerEvent<HTMLLIElement>) => {
+    if (e.pointerType !== 'mouse' || !window.matchMedia(FINE_POINTER).matches) return;
+    clearHover();
+    if (!open) hoverTimer.current = setTimeout(() => onOpenChange(true), HOVER_OPEN_MS);
+  };
+  const onPointerLeave = (e: ReactPointerEvent<HTMLLIElement>) => {
+    if (e.pointerType !== 'mouse' || !window.matchMedia(FINE_POINTER).matches) return;
+    clearHover();
+    if (open) hoverTimer.current = setTimeout(() => onOpenChange(false), HOVER_CLOSE_MS);
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -56,8 +87,17 @@ function Dropdown({item, open, onOpenChange}: {item: SiteNavItem; open: boolean;
   };
 
   return (
-    <li ref={itemRef} className="ds-nav__item" onKeyDown={onKeyDown} onBlur={onBlur}>
-      <button ref={buttonRef} type="button" className="ds-nav__link" aria-expanded={open} aria-controls={id} onClick={() => onOpenChange(!open)}>
+    <li ref={itemRef} className="ds-nav__item" onKeyDown={onKeyDown} onBlur={onBlur} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
+      <button
+        ref={buttonRef}
+        type="button"
+        className="ds-nav__link"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => {
+          clearHover();
+          onOpenChange(!open);
+        }}>
         {item.label}
         <span className="ds-nav__chevron">
           <Icon name="chevron-down" size={16} />
@@ -73,9 +113,15 @@ function Dropdown({item, open, onOpenChange}: {item: SiteNavItem; open: boolean;
         ))}
         {groups.map((g, gi) => (
           <li key={g.label} className="ds-nav__group">
-            <span id={`${id}-g${gi}`} className="ds-nav__group-label ds-label-sm">
-              {g.label}
-            </span>
+            {g.href ? (
+              <a id={`${id}-g${gi}`} href={g.href} className="ds-nav__group-label ds-label-sm" onClick={() => onOpenChange(false)}>
+                {g.label}
+              </a>
+            ) : (
+              <span id={`${id}-g${gi}`} className="ds-nav__group-label ds-label-sm">
+                {g.label}
+              </span>
+            )}
             <ul aria-labelledby={`${id}-g${gi}`}>
               {g.links.map((c) => (
                 <li key={c.href}>
@@ -85,6 +131,13 @@ function Dropdown({item, open, onOpenChange}: {item: SiteNavItem; open: boolean;
                 </li>
               ))}
             </ul>
+          </li>
+        ))}
+        {after.map((c) => (
+          <li key={c.href} className={groups.length > 0 ? 'dx-nav-after' : undefined}>
+            <A href={c.href} onClick={() => onOpenChange(false)}>
+              {c.label}
+            </A>
           </li>
         ))}
       </ul>
@@ -165,7 +218,7 @@ export default function SiteHeader(): React.JSX.Element {
           <Brand />
           <ul className="ds-nav__links dx-wide">
             {MAIN_NAV.map((l) =>
-              l.children?.length || l.groups?.length ? (
+              hasMenu(l) ? (
                 <Dropdown key={l.href} item={l} open={openHref === l.href} onOpenChange={(o) => setOpenHref(o ? l.href : null)} />
               ) : (
                 <li key={l.href}>
@@ -223,7 +276,7 @@ export default function SiteHeader(): React.JSX.Element {
         <nav aria-label="Datasance menu" className="dx-menu__body">
           <ul className="dx-menu__list">
             {MAIN_NAV.map((l) =>
-              l.children?.length || l.groups?.length ? (
+              hasMenu(l) ? (
                 <li key={l.href} className="dx-menu__section">
                   <h2 id={`site-menu-${l.label.toLowerCase()}`} className="ds-label-sm dx-menu__heading">
                     {l.label}
@@ -235,13 +288,19 @@ export default function SiteHeader(): React.JSX.Element {
                       </li>
                     ))}
                     {(l.groups ?? []).map((g) => {
-                      const gid = `site-menu-${l.label.toLowerCase()}-${g.label.toLowerCase()}`;
+                      const gid = `site-menu-${l.label.toLowerCase()}-${g.label.toLowerCase().replace(/\s+/g, '-')}`;
                       return (
                         <li key={g.label} className="dx-menu__section">
                           <h3 id={gid} className="ds-label-sm dx-menu__heading">
                             {g.label}
                           </h3>
                           <ul aria-labelledby={gid} className="dx-menu__list">
+                            {/* A group with a page of its own lists it first, as "Overview" (website Header.tsx). */}
+                            {g.href ? (
+                              <li>
+                                <MenuLink link={{href: g.href, label: 'Overview'}} onClick={close} />
+                              </li>
+                            ) : null}
                             {g.links.map((c) => (
                               <li key={c.href}>
                                 <MenuLink link={c} onClick={close} />
@@ -251,6 +310,11 @@ export default function SiteHeader(): React.JSX.Element {
                         </li>
                       );
                     })}
+                    {(l.after ?? []).map((c) => (
+                      <li key={c.href} className="dx-menu__after">
+                        <MenuLink link={c} onClick={close} />
+                      </li>
+                    ))}
                   </ul>
                 </li>
               ) : (

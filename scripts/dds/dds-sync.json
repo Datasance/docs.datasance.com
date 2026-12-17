@@ -1,7 +1,7 @@
 {
   "$comment": "What scripts/dds/sync-dds.mjs copies from Datasance/dds (decision D8). Same commit as datasance.com's scripts/dds-sync.json, so the header and footer match the website. D8.4b adds the technical diagrams T1-T8, the flat N5 web drawing, the platform icons the docs use and the Lucide licence. Change the commit, run `npm run dds:sync -- --dds <dds checkout>`, and commit the result with src/dds/DDS_VERSION.json.",
   "repository": "Datasance/dds",
-  "commit": "9632d5bb9c6e962f4b6144ec8a1b32a16fa2fbfe",
+  "commit": "662f3cdfd1237f8e96e7ace35690bf3adeed159a",
   "files": [
     { "from": "tokens/tokens.css", "to": "src/dds/tokens.css" },
     { "from": "components/dds.css", "to": "src/dds/dds.css" },
