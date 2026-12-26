@@ -5954,13 +5954,13 @@ Components:
 - css-select@5.2.2 (BSD-2-Clause)
 - css-what@8.1.0 (BSD-2-Clause)
 - domelementtype@2.3.0 (BSD-2-Clause)
+- domelementtype@3.0.0 (BSD-2-Clause)
 - domhandler@4.3.1 (BSD-2-Clause)
 - domhandler@5.0.3 (BSD-2-Clause)
-- domutils@2.8.0 (BSD-2-Clause)
-- domutils@3.2.2 (BSD-2-Clause)
+- domhandler@6.0.1 (BSD-2-Clause)
+- domutils@4.1.2 (BSD-2-Clause)
 - entities@2.2.0 (BSD-2-Clause)
 - entities@4.5.0 (BSD-2-Clause)
-- entities@6.0.1 (BSD-2-Clause)
 - entities@9.0.0 (BSD-2-Clause)
 - nth-check@2.1.1 (BSD-2-Clause)
 
@@ -8741,7 +8741,6 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 Components:
 
-- dom-serializer@1.4.1 (MIT)
 - dom-serializer@2.0.0 (MIT)
 
 ```
@@ -8756,6 +8755,22 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+## MIT
+
+Components:
+
+- dom-serializer@3.2.0 (MIT)
+
+```
+Copyright © 2022 The Cheerio contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
 ## MPL-2.0 OR Apache-2.0
@@ -15556,7 +15571,6 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 Components:
 
 - parse5-htmlparser2-tree-adapter@7.1.0 (MIT)
-- parse5@7.3.0 (MIT)
 - parse5@8.1.1 (MIT)
 
 ```

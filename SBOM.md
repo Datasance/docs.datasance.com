@@ -14,7 +14,7 @@ This file describes the **source tree** of the documentation site: which npm pac
 | optional | A development dependency: type checking and tooling. It is not served to readers. |
 | excluded | Not used here |
 
-Required 1421, optional 7, excluded 0.
+Required 1420, optional 7, excluded 0.
 
 ## Inventory
 
@@ -696,14 +696,15 @@ Required 1421, optional 7, excluded 0.
 | docusaurus-plugin-redoc | 2.5.0 | MIT | npm |
 | docusaurus-theme-redoc | 2.5.1 | MIT | npm |
 | dom-converter | 0.2.0 | MIT | npm |
-| dom-serializer | 1.4.1 | MIT | npm |
 | dom-serializer | 2.0.0 | MIT | npm |
+| dom-serializer | 3.2.0 | MIT | npm |
 | domelementtype | 2.3.0 | BSD-2-Clause | npm |
+| domelementtype | 3.0.0 | BSD-2-Clause | npm |
 | domhandler | 4.3.1 | BSD-2-Clause | npm |
 | domhandler | 5.0.3 | BSD-2-Clause | npm |
+| domhandler | 6.0.1 | BSD-2-Clause | npm |
 | dompurify | 3.5.1 | MPL-2.0 OR Apache-2.0 | npm |
-| domutils | 2.8.0 | BSD-2-Clause | npm |
-| domutils | 3.2.2 | BSD-2-Clause | npm |
+| domutils | 4.1.2 | BSD-2-Clause | npm |
 | dot-case | 3.0.4 | MIT | npm |
 | dot-prop | 6.0.1 | MIT | npm |
 | dunder-proto | 1.0.1 | MIT | npm |
@@ -721,7 +722,6 @@ Required 1421, optional 7, excluded 0.
 | enhanced-resolve | 5.27.2 | MIT | npm |
 | entities | 2.2.0 | BSD-2-Clause | npm |
 | entities | 4.5.0 | BSD-2-Clause | npm |
-| entities | 6.0.1 | BSD-2-Clause | npm |
 | entities | 9.0.0 | BSD-2-Clause | npm |
 | error-ex | 1.3.4 | MIT | npm |
 | es-define-property | 1.0.1 | MIT | npm |
@@ -1096,7 +1096,6 @@ Required 1421, optional 7, excluded 0.
 | parse-json | 5.2.0 | MIT | npm |
 | parse-numeric-range | 1.3.0 | ISC | npm |
 | parse5-htmlparser2-tree-adapter | 7.1.0 | MIT | npm |
-| parse5 | 7.3.0 | MIT | npm |
 | parse5 | 8.1.1 | MIT | npm |
 | parseurl | 1.3.3 | MIT | npm |
 | pascal-case | 3.1.2 | MIT | npm |
