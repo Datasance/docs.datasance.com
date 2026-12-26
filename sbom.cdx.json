@@ -37124,12 +37124,12 @@
         {
           "name": "license-gen",
           "type": "application",
-          "version": "1.0.0"
+          "version": "1.0.2"
         }
       ]
     }
   },
-  "serialNumber": "urn:uuid:00ab4e9a-43aa-505b-bfa0-0e1c3dd3f4c4",
+  "serialNumber": "urn:uuid:98f6e324-9a24-5dce-a7d7-3e3b00588a2d",
   "specVersion": "1.6",
   "version": 1
 }
