@@ -115,10 +115,14 @@ spec:
         env:
           - key: AUTH_MODE
             value: edgelet
+          - key: SSL_CERT_FILE
+            value: /etc/nats/ca/ca.crt
       natsConfig:
         natsAccess: true
         natsRule: engine-user
 ```
+
+`SSL_CERT_FILE` lets the server trust the certificate of the NATS server. A node that also runs the control plane needs it. On other nodes it does no harm. See [Connect with TLS](/learn/workloads/nats-access-runtime#connect-with-tls).
 
 This is the CPU image. For a GPU or NPU node, pick another image and pass the device, as described in [Choose an image and pass a device](/reference/ai-inference-onnx/user-guide/devices/). The full application, with the optional dashboard and REST ports, is in [Bind a model from Edgelet](/reference/ai-inference-onnx/user-guide/edgelet-bind/).
 
