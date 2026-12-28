@@ -1,7 +1,7 @@
 {
-  "$comment": "What scripts/dds/sync-dds.mjs copies from Datasance/dds (decision D8). Same commit as datasance.com's scripts/dds-sync.json, so the header and footer match the website. D8.4b adds the technical diagrams T1-T8, the flat N5 web drawing, the platform icons the docs use and the Lucide licence. Change the commit, run `npm run dds:sync -- --dds <dds checkout>`, and commit the result with src/dds/DDS_VERSION.json.",
+  "$comment": "What scripts/dds/sync-dds.mjs copies from Datasance/dds (decision D8). Its tokens and components must match the commit in datasance.com's scripts/dds-sync.json, so the header and footer match the website. D8.4b adds the technical diagrams T1-T9, the flat N5 web drawing, the platform icons the docs use and the Lucide licence. Change the commit, run `npm run dds:sync -- --dds <dds checkout>`, and commit the result with src/dds/DDS_VERSION.json.",
   "repository": "Datasance/dds",
-  "commit": "662f3cdfd1237f8e96e7ace35690bf3adeed159a",
+  "commit": "45bc60e0b5edba895c0e0358b5d0cd1509230c09",
   "files": [
     { "from": "tokens/tokens.css", "to": "src/dds/tokens.css" },
     { "from": "components/dds.css", "to": "src/dds/dds.css" },
@@ -31,6 +31,10 @@
     { "from": "diagrams/technical/t7-security-model/t7-security-model-dark.svg", "to": "static/dds/diagrams/t7-security-model-dark.svg" },
     { "from": "diagrams/technical/t8-reference-deployment/t8-reference-deployment-light.svg", "to": "static/dds/diagrams/t8-reference-deployment-light.svg" },
     { "from": "diagrams/technical/t8-reference-deployment/t8-reference-deployment-dark.svg", "to": "static/dds/diagrams/t8-reference-deployment-dark.svg" },
+    { "from": "diagrams/technical/t9a-inside-edgelet-kube/t9a-inside-edgelet-kube-light.svg", "to": "static/dds/diagrams/t9a-inside-edgelet-kube-light.svg" },
+    { "from": "diagrams/technical/t9a-inside-edgelet-kube/t9a-inside-edgelet-kube-dark.svg", "to": "static/dds/diagrams/t9a-inside-edgelet-kube-dark.svg" },
+    { "from": "diagrams/technical/t9b-edgelet-and-edgelet-kube/t9b-edgelet-and-edgelet-kube-light.svg", "to": "static/dds/diagrams/t9b-edgelet-and-edgelet-kube-light.svg" },
+    { "from": "diagrams/technical/t9b-edgelet-and-edgelet-kube/t9b-edgelet-and-edgelet-kube-dark.svg", "to": "static/dds/diagrams/t9b-edgelet-and-edgelet-kube-dark.svg" },
     { "from": "diagrams/narrative/n5-edge-ai-catalog-to-inference/flat/n5-flat-web-light.svg", "to": "static/dds/diagrams/n5-flat-web-light.svg" },
     { "from": "diagrams/narrative/n5-edge-ai-catalog-to-inference/flat/n5-flat-web-dark.svg", "to": "static/dds/diagrams/n5-flat-web-dark.svg" },
     { "from": "icons/platform/light/16/controller.svg", "to": "static/dds/icons/platform/light/16/controller.svg" },
