@@ -54,10 +54,18 @@ Container image tags omit the `v` prefix. The CLI binary and the Edgelet binary 
 
 ### On every control plane
 
-- **NATS clients need the CA.** The hub and the NATS servers on system nodes now require TLS on port 4222. Microservices on ordinary Edgelet nodes with their own NATS server are not affected. A microservice on a system node, or on a node without a NATS server, must trust the CA at `NATS_CA_PATH`. Change its file before the upgrade: see [Connect with TLS](/learn/workloads/nats-access-runtime#connect-with-tls). For the ONNX inference server and its dashboard, set `SSL_CERT_FILE`. `NATS_CA_FILE` doesn't help on a system node.
+- **NATS clients need the CA.** The hub and the NATS servers on system nodes now require TLS on port 4222. Microservices on ordinary Edgelet nodes with their own NATS server are not affected. A microservice on a system node, or on a node without a NATS server, must trust the CA at `NATS_CA_PATH`. Change its file before the upgrade: see [Connect with TLS](/learn/workloads/nats-access-runtime#connect-with-tls). The ONNX inference server and its dashboard read `NATS_CA_PATH` themselves from v0.2.0. With v0.1.1, set `SSL_CERT_FILE` on them.
 - **The same tag isn't pulled again.** Deploying the same YAML again no longer recreates containers. Use `potctl rebuild microservice` for a new image behind the same tag.
 - **Unknown nodes are an error.** An application update that names a node that doesn't exist now fails with status 400. Remove such microservices from your files.
 - **Time zone.** A node that never had a `timeZone` moves from `Europe/Istanbul` to `Etc/UTC` at its next configuration change. Set `timeZone` in the `Agent` file to keep another one.
+
+### On nodes that run the ONNX inference server
+
+These points apply when you change the image to v0.2.0.
+
+- **Status codes.** A call to a model that can't be loaded now gets status 503, or `UNAVAILABLE` on gRPC. Before, it was 400 or `FAILED_PRECONDITION`. A client that needs to tell it from a model that is still loading reads the error text.
+- **Memory.** While a model is replaced, the old and the new one are both in memory. On a small device, `MODEL_RELOAD=close-first` keeps the old order. Each parallel run on the CPU also needs its own working memory, and `MODEL_PARALLEL_RUNS=1` brings back one run at a time.
+- **`config.pbtxt`.** The server now applies `instance_group.count` and `intra_op_thread_count`, which it ignored before. Check these values in files that come from another server. See [Scheduling](/reference/ai-inference-onnx/scheduling/).
 
 ### On Kubernetes
 

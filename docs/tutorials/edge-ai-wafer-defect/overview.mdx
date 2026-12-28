@@ -19,7 +19,7 @@ You'll see how PoT puts a model on a node from the model catalog, and how two NA
 
 ## Before you start
 
-You need a cluster with NATS turned on, and three Edgelet nodes named **site-a**, **ops-b** and **edge-c**. With other names, change `agent.name` in the files. You can also put everything on one node. The [quick start on one machine](/get-started/quick-start-local) gives you a node that also runs the control plane. On such a node, add `SSL_CERT_FILE` to each microservice that uses NATS: see [Connect with TLS](/learn/workloads/nats-access-runtime#connect-with-tls).
+You need a cluster with NATS turned on, and three Edgelet nodes named **site-a**, **ops-b** and **edge-c**. With other names, change `agent.name` in the files. You can also put everything on one node. The [quick start on one machine](/get-started/quick-start-local) gives you a node that also runs the control plane. On such a node, add `SSL_CERT_FILE` to each microservice that uses NATS, except the ONNX inference server, which finds the CA itself: see [Connect with TLS](/learn/workloads/nats-access-runtime#connect-with-tls).
 
 Each step page shows its YAML with a file name. Save the block under that name and deploy it with `potctl deploy -f`. Images are `ghcr.io/datasance/pot-edge-patterns/<service>:1.3.0`, and the model is `ghcr.io/datasance/pot-edge-patterns/models/wafer-defect:1.3.0`. All are public.
 

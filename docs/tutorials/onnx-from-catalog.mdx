@@ -177,10 +177,6 @@ spec:
       env:
         - key: AUTH_MODE
           value: edgelet
-        - key: SSL_CERT_FILE
-          value: /etc/nats/ca/ca.crt
-        - key: INTRA_OP_THREADS
-          value: "4"
       ports:
         - internal: 8000
           external: 8000
@@ -202,8 +198,6 @@ spec:
 ```
 
 `toNumber` turns the catalog id you type into a number. The other variables stay text.
-
-`SSL_CERT_FILE` lets the server trust the certificate of the NATS server. A node that also runs the control plane needs it. On other nodes it does no harm. See [Connect with TLS](/learn/workloads/nats-access-runtime#connect-with-tls).
 
 The health check runs `curl` inside the container. The riscv64 image has no shell and no `curl`, so on a riscv64 node remove `healthCheck` from a copy of the template.
 
