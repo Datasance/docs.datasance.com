@@ -37,13 +37,21 @@ Same path as create: ensure the account, sign it, attach creds for microservices
 
 ### Turn `natsAccess` off
 
-Revoke every microservice user in the application and remove creds mounts. Delete the account row, the account seed secret, and remaining user creds secrets. Resolver reconcile drops that account JWT from bundles.
+Revoke every microservice user in the application and remove creds mounts. Delete the account row, the account seed secret, and remaining user creds secrets. Resolver reconcile drops that account JWT from bundles and [deletes the account on the servers](#account-deletion).
 
 ### Delete the application
 
-Microservices delete first. Each user is revoked (public key on the account JWT, then the user and creds secret are removed). Remaining account users (MQTT and extra users) are removed, the account seed is deleted, and the account is deleted. The resolver removes the account from servers.
+Microservices delete first. Each user is revoked (public key on the account JWT, then the user and creds secret are removed). Remaining account users (MQTT and extra users) are removed, the account seed is deleted, and the account is deleted. The account is then [deleted on the servers](#account-deletion).
 
 System applications cannot be deleted through the user application API.
+
+### What happens on the servers {/* #account-deletion */}
+
+Before the Controller deletes an account, it signs a delete claim with the operator key and adds it to the resolver bundles. Each NATS server then disconnects the account's clients and refuses new connections, without a restart. It also refuses older JWTs for the account, so an old copy can't bring it back.
+
+The JetStream data of the account stays for one hour by default, and is then removed. `NATS_JETSTREAM_PURGE_GRACE` in the [NATS server](/reference/nats-server/) image sets this time.
+
+An account that only leaves one node, because its last microservice there moved or was deleted, is not deleted.
 
 YAML reference: [Application fields](/reference/yaml/application).
 
@@ -70,7 +78,7 @@ If the rule id did not change, the Controller does not mint a new user key. Edit
 
 ### Turn `natsAccess` off
 
-Remove the volume mapping and `NATS_CREDS_PATH` / `NATS_SERVER_URL`. Unlink the volume mount from the Edgelet node. Revoke the user (public key on the account JWT), and delete the creds secret and the user row. The account remains for other microservices in the application.
+Remove the volume mappings and `NATS_CREDS_PATH`, `NATS_SERVER_URL` and `NATS_CA_PATH`. Unlink the volume mount from the Edgelet node. Revoke the user (public key on the account JWT), and delete the creds secret and the user row. The account remains for other microservices in the application.
 
 ### Delete the microservice
 

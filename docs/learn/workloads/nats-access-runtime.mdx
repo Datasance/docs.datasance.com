@@ -1,6 +1,6 @@
 ---
 title: NATS runtime
-description: Signing chain, credential mount, NATS_CREDS_PATH, NATS_SERVER_URL, and resolver bundles after natsAccess is enabled.
+description: Signing chain, credential and CA mounts, NATS_CREDS_PATH, NATS_SERVER_URL, NATS_CA_PATH, TLS, and resolver bundles after natsAccess is enabled.
 keywords: [nats, credentials, jwt, resolver, volume mount, nats server url]
 slug: /learn/workloads/nats-access-runtime
 ---
@@ -43,12 +43,14 @@ Enabling `natsConfig.natsAccess` on a microservice runs these steps in one trans
 | `containerDestination` | `/etc/nats/creds` |
 | `accessMode` | `ro` |
 
-5. Set environment variables:
+5. Mount the CA certificate of the NATS servers, read-only, at `/etc/nats/ca`. The mount never holds the CA key.
+6. Set environment variables:
 
 | Variable | Value |
 | -------- | ----- |
 | `NATS_CREDS_PATH` | `/etc/nats/creds/{account}/{user}.creds` |
 | `NATS_SERVER_URL` | Where this container should connect. See below. |
+| `NATS_CA_PATH` | `/etc/nats/ca/ca.crt` |
 
 The Edgelet node pulls the microservice spec and the linked volume mount. The workload connects with `NATS_CREDS_PATH`. It does not receive the account seed or the operator seed.
 
@@ -60,13 +62,42 @@ Microservice users are not bearer tokens. Their JWTs have no expiry.
 | --------------------------- | ----------------- | --- |
 | Yes | Host network | `nats://localhost:{serverPort}` |
 | Yes | Bridge network | `nats://nats.default.svc.bridge.local:{serverPort}` |
-| No | Either | `nats://{hubHost}:{hubServerPort}` |
+| No | Either | `tls://{hubHost}:{hubServerPort}` |
 
 The default port is `4222`. If the node has no local NATS and no hub exists, enabling NATS fails validation.
 
 `nats.default.svc.bridge.local` is a reserved bridge name. See [Bridge DNS](/learn/workloads/microservices#bridge-dns) and [DNS](/reference/edgelet/dns).
 
-When a microservice moves to another Edgelet node, the Controller recomputes `NATS_SERVER_URL` for the new placement.
+When a microservice moves to another Edgelet node, the Controller recomputes `NATS_SERVER_URL` for the new placement. It rebuilds the container when the URL or the CA changes, because a container reads these variables only when it starts.
+
+## Connect with TLS {/* #connect-with-tls */}
+
+Whether the client port uses TLS depends on the server:
+
+| Server | Client port |
+| ------ | ----------- |
+| The hub, and the server on a system Edgelet node | TLS only |
+| Any other Edgelet node | Plain text only |
+
+A `tls://` URL accepts only a TLS connection. With a `nats://` URL, the client switches to TLS when the server requires it. In both cases the client must trust the CA at `NATS_CA_PATH`.
+
+The simplest way that works on every node is to let the language runtime trust the CA, and to set no TLS option in the client:
+
+| Runtime | Variable |
+| ------- | -------- |
+| Go on Linux | `SSL_CERT_FILE` |
+| Node.js | `NODE_EXTRA_CA_CERTS` |
+
+```yaml title="Microservice in Go"
+container:
+  env:
+    - key: SSL_CERT_FILE
+      value: /etc/nats/ca/ca.crt
+```
+
+`SSL_CERT_FILE` replaces the CA file of the system. If the program also calls public HTTPS services, point it to a file that holds both.
+
+Don't pass the CA to the NATS client as a TLS option if the microservice can also run on a node without TLS. The Go and JavaScript clients then insist on TLS. They fail with `secure connection not available` or `server does not support 'tls'`.
 
 ## How account JWTs reach NATS servers
 
@@ -81,6 +112,6 @@ Leaf nodes also get creds for `leaf-{fogName}` users (`default-leaf-user`) for u
 
 After an account JWT changes, the Controller enqueues NATS reconcile and refreshes bundles on every NATS server (non-leaf) and on every Edgelet node that runs a microservice of the affected application.
 
-NATS rereads the resolver directory on its configured interval. User creds are not in the bundle. They are only on the workload, via the secret mount.
+The NATS image sends changed account JWTs to its running server, which applies them without a restart. User creds are not in the bundle. They are only on the workload, via the secret mount.
 
 How NATS servers and leaves are provisioned is on [NATS fabric](/learn/edgelet-nodes/nats-fabric) and [Networking](/learn/edgelet-nodes/networking).

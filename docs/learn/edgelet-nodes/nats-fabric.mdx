@@ -43,7 +43,7 @@ For `leaf` or `server`:
 6. An account-JWT resolver bundle. The scope differs for server and leaf.
 7. TLS secret mounts. A server also gets system-user credentials.
 8. On a leaf: upstream remotes, per-account `leaf-<agent>` users (`default-leaf-user`), and credentials ConfigMap `nats-leaf-creds-<agent>`.
-9. Published ports. Health check `http://localhost:8222/healthz`.
+9. Published ports. Health check `http://localhost:8222/healthz?js-enabled-only=true`.
 
 The container is not on the host network. It receives `NET_RAW` and a service account.
 
@@ -57,7 +57,7 @@ Auto CAs `nats-site-ca` and `default-nats-local-ca` last 60 months. They are not
 
 | Path | Protection |
 | ---- | ---------- |
-| Client 4222 | Operator JWT mode. Workloads use user JWT credentials. See [Applications](/learn/workloads/applications). |
+| Client 4222 | Operator JWT mode. Workloads use user JWT credentials. TLS is required on the hub and on system nodes, with the MQTT certificate of the server. Other nodes use plain text. See [Connect with TLS](/learn/workloads/nats-access-runtime#connect-with-tls). |
 | Cluster 6222 and leafnode 7422 on servers | TLS verify and handshake first |
 | Leaf remotes | `tls://<upstreamHost>:7422`, mutual TLS |
 | MQTT 8883 | TLS (`nats-mqtt-server-<agent>`, including `nats.default.svc.bridge.local`) |
@@ -73,7 +73,11 @@ The resolver bundle holds account JWTs only, not user credentials: the system ac
 
 System users are `admin-hub` on the hub and `admin-server-<agent>` on other servers. Credentials are under `/etc/nats/creds`.
 
-Adding or removing server nodes recomputes cluster routes for every server. A single-member cluster that gains a second member rebuilds the NATS container config.
+Adding or removing server nodes recomputes cluster routes for every server. The servers load the new routes without a new container.
+
+The servers of a cluster connect to each other in both directions. Every other server, including the hub pods on Kubernetes, must reach the `host` of a server node on port 6222. If a node can't accept that connection, for example behind NAT, keep it on `leaf`.
+
+When you delete a server node, or change it to `leaf` or `none`, the Controller also removes it from the JetStream cluster. JetStream then no longer counts it for its majority. On Kubernetes, the hub pods use the names `nats-0`, `nats-1` and so on, so the Controller refuses to create a node named `nats-<number>` there.
 
 How account JWTs update when applications change is in [NATS JWT authentication](/learn/message-bus) and [Message bus](/learn/message-bus).
 

@@ -41,6 +41,7 @@ export const COMPONENT_VERSIONS = {
   operator: versions.operatorVersion,
   router: versions.routerVersion,
   nats: versions.natsVersion,
+  natsServer: versions.natsServerVersion,
   edgelet: versions.edgeletVersion,
   console: versions.consoleVersion,
   goSdk: versions.goSdkVersion,

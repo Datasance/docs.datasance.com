@@ -48,9 +48,8 @@ edgelet config [flags]
       --container-engine-url string    runtime socket URL. Alias: --cu
       --controller-cert string         controller CA certificate file path. Alias: --ac
       --controller-url string          controller URL. Alias: --a
-      --cpu-limit-percent float        CPU limit (%). Alias: --p
+      --cpu-limit-percent float        Edgelet stack CPU alarm threshold (5–400; 100 = one logical CPU). Alias: --p
       --dev-mode                       developer mode. Alias: --dev
-      --device-scan-frequency int      device scan frequency (seconds). Alias: --sd
       --disk-directory string          disk directory. Alias: --dl
       --disk-limit-gib float           disk usage limit (GiB). Alias: --d
       --edge-guard-frequency int       edge guard frequency. Alias: --egf
@@ -59,10 +58,10 @@ edgelet config [flags]
       --gps-mode string                GPS mode (auto|dynamic|manual|off). Alias: --gps
       --gps-scan-frequency int         GPS scan frequency. Alias: --gpsf
   -h, --help                           help for config
-      --log-disk-directory string      log directory. Alias: --ld
-      --log-disk-limit-gib float       log disk limit (GiB). Alias: --l
+      --log-directory string           log directory. Alias: --ld
       --log-file-count int             log file count. Alias: --lc
       --log-level string               log level (DEBUG|INFO|WARN|ERROR). Alias: --ll
+      --log-limit-gib float            log limit (GiB). Alias: --l
       --memory-limit-mib float         memory limit (MiB). Alias: --m
       --network-interface string       network interface. Alias: --n
       --pruning-frequency int          prune frequency. Alias: --pf

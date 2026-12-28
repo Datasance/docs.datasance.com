@@ -76,21 +76,19 @@ spec:
       type: LoadBalancer
     nats:
       type: LoadBalancer
-    natsServer:
-      type: ClusterIP
   nats:
     enabled: true
     jetStream:
       storageSize: 10Gi
 ```
 
-`services.nats` is the NATS hub's address for Edgelet nodes. Their NATS leaves connect to it over TLS on the leafnode port, `7422`. `services.natsServer` is the `nats-server` Service, with the client port `4222` and the monitor port, for clients inside the cluster. If the NATS Service isn't a load balancer, set `ingresses.nats.address` to an address the nodes can reach.
+`services.nats` is the NATS hub's address for Edgelet nodes. Their NATS leaves connect to it over TLS on the leafnode port, `7422`. The same Service has the client port `4222`, also with TLS. Clients inside the cluster connect to `tls://nats.<namespace>.svc.cluster.local:4222` and trust the `ca.crt` of the Secret `nats-mqtt-server`. The cluster domain must be `cluster.local`. If the NATS Service isn't a load balancer, set `ingresses.nats.address` to an address the nodes can reach.
 
 For two or more Controller replicas, add a `database` block for PostgreSQL or MySQL. To put an Ingress in front of the Controller, set the Controller Service to `ClusterIP` and fill in `ingresses`. Both are in the [field reference](/reference/yaml/kubernetes-control-plane), and the TLS patterns are in [Kubernetes TLS](/learn/security/control-plane-kubernetes-cli).
 
 ## How the Router and NATS join the cluster {/* #networking */}
 
-On Kubernetes, the operator creates the default Router and the NATS hub as Kubernetes workloads: a Deployment named `router` and a StatefulSet named `nats` with at least two replicas. They aren't Edgelet microservices, and no Edgelet node can be the system node on this kind.
+On Kubernetes, the operator creates the default Router and the NATS hub as Kubernetes workloads: a Deployment named `router` and a StatefulSet named `nats` with at least two replicas. They aren't Edgelet microservices, and no Edgelet node can be the system node on this kind. A namespace holds one `ControlPlane`. The operator refuses a second one and sets the condition `conflict` on it.
 
 Once the Controller API is up, the operator registers both with the Controller: the Router's address and ports, then the NATS hub's. Edgelet nodes learn those addresses from the Controller. Each node's Router connects to the default Router, and each node's NATS server connects to the hub.
 
@@ -102,7 +100,23 @@ The full list of Kubernetes objects, ports, Secrets and the order the operator w
 
 ## Changes after the first deploy
 
-The operator acts when the `ControlPlane` resource changes. To change the control plane, edit your file and deploy it again. Editing a Secret or Deployment by hand doesn't make the operator run, and it can overwrite your edit on the next run.
+The operator acts when the `ControlPlane` resource changes, and once after an operator upgrade. To change the control plane, edit your file and deploy it again. Editing a Secret or Deployment by hand doesn't make the operator run, and it can overwrite your edit on the next run.
+
+### Change the number of NATS replicas
+
+Set `replicas.nats` and deploy the file again. Don't scale the `nats` StatefulSet by hand.
+
+:::warning[A lower number deletes data]
+
+The operator removes one pod at a time, takes its server out of the JetStream cluster and deletes its volume. Streams with one replica on a removed pod are lost. Move them or raise their replica count first.
+
+:::
+
+### Delete and create again
+
+When you delete the control plane, the NATS volumes and the Secret `nats-jetstream-key-<name>` stay. A new control plane with the same name in the namespace can read the stored messages, if it uses the same Controller database. To remove the messages for good, delete the volume claims `js-data-nats-<N>` and that Secret, or the namespace.
+
+### Upgrade
 
 To upgrade, deploy the file again with the new potctl, or upgrade the Helm chart if you installed with Helm. [How upgrades work](/learn/control-plane#upgrade-the-platform-train) gives the order.
 

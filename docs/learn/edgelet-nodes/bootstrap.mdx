@@ -186,7 +186,7 @@ potctl prefixes every script command with these variables.
 | `DEPLOYMENT_TYPE` | Same as spec (`native` by default) |
 | `EDGELET_VERSION` | Binary or tag version from the package |
 | `EDGELET_CONTAINER_IMAGE` | Container image when `deploymentType` is `container` |
-| `EDGELET_TZ` | Timezone. Default `UTC`. |
+| `EDGELET_TZ` | Timezone. Default `Etc/UTC`. |
 | `EDGELET_GITHUB_REPO` | Release repo for binary download. `bundled.sh` writes `<share>/flavor.env` so a later host-side `install.sh --upgrade` keeps the installing flavor |
 | `EDGELET_CONTAINER_ENGINE_URL` | Socket URL for Docker or Podman |
 | `LOCAL_INSTALL=1` | Local bootstrap. Skips the remote sudo check. |

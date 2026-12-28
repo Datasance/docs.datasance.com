@@ -73,14 +73,13 @@ potctl describe agent site-a
 
 `availableRuntimes` lists `spin` and `edgelet-wasmtime`. The Controller accepts a WebAssembly microservice on a node only when its runtime is in that list.
 
-If a handler is missing, restart the node's data plane so it finds the new shims on `PATH`. Run this on the node:
+If a handler is missing, restart Edgelet so it finds the new shims on `PATH`. Running microservices stay up. Run this on the node:
 
 ```bash
-sudo systemctl stop edgelet-containerd
-sudo systemctl start edgelet-containerd
+sudo systemctl restart edgelet
 ```
 
-See [Container engines](/reference/edgelet/container-engine) for why a stop and start works better than a restart.
+See [Container engines](/reference/edgelet/container-engine) for how Edgelet finds runtimes.
 
 ## Register the runtime classes
 

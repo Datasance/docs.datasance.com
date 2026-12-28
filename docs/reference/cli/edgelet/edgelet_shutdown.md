@@ -8,7 +8,7 @@ Control-plane stop for init systems
 
 ### Synopsis
 
-Gracefully stops the edgelet daemon. Used by systemd ExecStop and tier-1/2 init scripts. Drain policy is documented with the Edgelet shutdown and lifecycle guides.
+Gracefully stops the edgelet daemon. Used by the service files. Microservices keep running unless shutdownPolicy=drain-all or --drain is given.
 
 ```
 edgelet shutdown [flags]
@@ -17,7 +17,8 @@ edgelet shutdown [flags]
 ### Options
 
 ```
-  -h, --help   help for shutdown
+      --drain   Stop microservices cleanly before the daemon stops (embedded engine)
+  -h, --help    help for shutdown
 ```
 
 ### Options inherited from parent commands

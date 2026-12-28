@@ -86,8 +86,6 @@ services:
     type: LoadBalancer
   nats:
     type: LoadBalancer
-  natsServer:
-    type: ClusterIP
 controller:
   publicUrl: https://controller.example.com
   consoleUrl: https://console.example.com
@@ -111,7 +109,7 @@ The chart already sets the image tags for its release, so the excerpt leaves out
 
 ## LoadBalancer and externalTrafficPolicy
 
-Defaults use **LoadBalancer** for Controller, Router, and the NATS TLS Service (`services.nats`). `services.natsServer` defaults to **ClusterIP**, so the non-TLS client port is not published.
+Defaults use **LoadBalancer** for Controller, Router, and NATS (`services.nats`). The NATS Service includes the client port 4222, with TLS, so it can be reached from outside the cluster. Restrict it with your firewall or load balancer settings if you don't need it. `services.natsServer` from older values files is ignored.
 
 `externalTrafficPolicy` is `auto`, `Local`, or `Cluster`. `auto` omits the field. The operator then uses **Local** on LoadBalancer Services and **Cluster** on NodePort.
 
@@ -169,6 +167,8 @@ Wait until the ControlPlane status is **Ready** and Controller, Router, and NATS
 
 ## Upgrade
 
+If your values file sets `images`, change the image tags together with the chart. An older Controller or NATS image can't connect to the hub of the current operator. Read [Upgrading to v3.9](/release-notes/upgrading-to-v3-9) first.
+
 Older values files used `controlplane.spec`, `crds.install` and `controlplane.create`. Rewrite them in the flat shape before you upgrade, because the current chart ignores those keys.
 
 If the previous release left the NATS TLS Service on ClusterIP and you want that to stay, set `services.nats.type: ClusterIP` in the new file. The chart default is LoadBalancer.
@@ -216,7 +216,7 @@ Sign in with the embedded bootstrap user you configured in values. If the Contro
 | Images | `images.operator`, `images.controller`, `images.router`, `images.nats`, `images.pullSecret` |
 | Auth | `auth.mode`, `auth.bootstrap`, `auth.issuerUrl`, `auth.issuerCa`, `auth.client` |
 | Database | `database.provider`, `database.host`, `database.ca` |
-| Services | `services.controller`, `services.router`, `services.nats`, `services.natsServer` |
+| Services | `services.controller`, `services.router`, `services.nats` |
 | NATS disk | `nats.memoryStoreSize`, `nats.storageSize` (whole Gi), `nats.storageClassName` |
 | Events | `events.cleanupIntervalHours` (minimum 2). The chart writes seconds on the custom resource |
 

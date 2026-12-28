@@ -129,7 +129,7 @@ spec:
 potctl deploy -f reader.yaml
 ```
 
-The Controller creates a NATS user for the microservice, mounts its credentials into the container, and sets `NATS_CREDS_PATH` and `NATS_SERVER_URL`. To limit which subjects it may use, add a [user rule](/learn/message-bus/user-rules).
+The Controller creates a NATS user for the microservice, mounts its credentials and the CA of the NATS servers into the container, and sets `NATS_CREDS_PATH`, `NATS_SERVER_URL` and `NATS_CA_PATH`. On a system node, or on a node without its own NATS server, the program must also trust that CA: see [Connect with TLS](/learn/workloads/nats-access-runtime#connect-with-tls). To limit which subjects it may use, add a [user rule](/learn/message-bus/user-rules).
 
 To share one image definition across many microservices, use a [catalog item](/guides/workloads/registries) instead of listing images on each one.
 

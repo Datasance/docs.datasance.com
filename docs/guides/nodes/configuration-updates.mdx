@@ -100,9 +100,13 @@ Default linux engine is **`edgelet`**, not `docker`.
 3. Edgelet polls **`config/changes`**, **`GET`s** agent config when flagged, and applies **diff-only** keys to local **`config.yaml`**.
 4. The node hot-reloads some keys on SIGHUP. Others need a restart. See [Configuration reference](/reference/edgelet/config).
 
+### Time zone
+
+A new node without `timeZone` gets `Etc/UTC`. Set `timeZone` in the `Agent` file if you want another one, before you deploy the file again: a changed time zone restarts the microservices of the embedded engine.
+
 ### Controller-owned vs local keys
 
-After provision, the Controller can overwrite local values for keys it pushes (limits, frequencies, **`edgeGuardFrequency`**, router-related fields mirrored on the API, and others). Keys such as **`controllerUrl`** and **`controllerCert`** are usually set locally before provision or managed deliberately on both sides.
+When a setting changed on both sides while Edgelet was stopped or not connected, the Controller wins. After provision, the Controller can overwrite local values for keys it pushes (limits, frequencies, **`edgeGuardFrequency`**, router-related fields mirrored on the API, and others). Keys such as **`controllerUrl`** and **`controllerCert`** are usually set locally before provision or managed deliberately on both sides.
 
 | Change type | Tool |
 | ----------- | ---- |

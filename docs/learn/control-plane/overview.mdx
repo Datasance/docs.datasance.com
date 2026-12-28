@@ -42,7 +42,7 @@ After the control plane is ready, add Edgelet nodes with `kind: Agent`. See [Edg
 
 ## Versions belong together {/* #default-image-pins-v390 */}
 
-The Controller, the Router, the operator and potctl share one version number, the platform train. These docs cover <PlatformTrain />. Edgelet has its own version, <EdgeletVersion /> on this train, and NATS uses the version of the NATS server it embeds. The [release notes](/release-notes) list every version that belongs to this release.
+The Controller, the Router, the operator and potctl share one version number, the platform train. These docs cover <PlatformTrain />. Edgelet has its own version, <EdgeletVersion /> on this train, and the NATS image uses the version of the NATS server it embeds, with a suffix such as `-1` when only the image changed. The [release notes](/release-notes) list every version that belongs to this release.
 
 You rarely type image tags. potctl fills in the images for its own release when you leave them out of the file. Set them only to use a mirror registry or a custom build:
 
@@ -59,7 +59,7 @@ You rarely type image tags. potctl fills in the images for its own release when 
 You upgrade a cluster by moving everything to the new train, control plane first:
 
 1. Install the new potctl on your workstation.
-2. Deploy your control plane file again with the new potctl. If you set image tags in the file, change them first. On hosts, this also upgrades Edgelet on the system nodes. If you installed with Helm, upgrade the chart instead.
+2. Deploy your control plane file again with the new potctl. If you set image tags in the file, change them first. On hosts, this also upgrades Edgelet on the system nodes, before the Controller. If you installed with Helm, upgrade the chart instead. On Kubernetes, change the operator and the image tags in the same step.
 3. Upgrade Edgelet on your other nodes with `potctl upgrade agent`. See [Upgrade and roll back Edgelet](/guides/nodes/upgrade-rollback).
 
 An upgrade inside a train, and from v3.8.0 to v3.9, keeps the Controller database. [Upgrading to v3.9](/release-notes/upgrading-to-v3-9) lists what changes in your files. Air-gapped sites stage the new images first: see [Air-gapped install](/guides/deploy/air-gapped).
