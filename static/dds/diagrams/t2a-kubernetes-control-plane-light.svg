@@ -1208,18 +1208,18 @@ opened. The complete license is preserved in
         <text x="920" y="375" class="t-muted" font-size="10.5" text-anchor="middle">Deployment, :45671 :55671</text>
         </g>
 
-        <g id="node-nats" data-node-id="nats" data-node-label="NATS" tabindex="0" role="button" aria-label="Focus NATS, StatefulSet, 2+ replicas, Kubernetes cluster" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="StatefulSet, 2+ replicas" data-node-context="Kubernetes cluster">
-          <title>NATS · StatefulSet, 2+ replicas · Kubernetes cluster</title>
+        <g id="node-nats" data-node-id="nats" data-node-label="NATS" tabindex="0" role="button" aria-label="Focus NATS, 2+ replicas, :7422, TLS :4222, Kubernetes cluster" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="2+ replicas, :7422, TLS :4222" data-node-context="Kubernetes cluster">
+          <title>NATS · 2+ replicas, :7422, TLS :4222 · Kubernetes cluster</title>
           <rect x="820" y="470" width="200" height="62" rx="8" class="c-mask"/>
-          <rect x="820" y="470" width="200" height="62" rx="8" class="c-messagebus" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
+          <rect x="820" y="470" width="200" height="62" rx="8" class="c-messagebus" data-animate="node" style="--step:0" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(826 476) scale(0.6875)">
             <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
             <circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
             <circle cx="10.5" cy="8" r="1" class="sigil-fill"/>
             <circle cx="7" cy="11.5" r="1" class="sigil-fill"/>
           </g>
-          <text data-node-label="" x="920" y="499" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">NATS</text>
-        <text x="920" y="515" class="t-muted" font-size="10.5" text-anchor="middle">StatefulSet, 2+ replicas</text>
+          <text data-node-label="" data-detail-anchor="" x="920" y="499" class="t-primary" font-size="14" font-weight="600" text-anchor="middle">NATS</text>
+        <text data-detail="context" x="920" y="515" class="t-muted" font-size="10.5" text-anchor="middle">2+ replicas, :7422, TLS :4222</text>
         </g>
 
         <g id="node-edge" data-node-id="edge" data-node-label="Edge nodes" tabindex="0" role="button" aria-label="Focus Edge nodes, Edgelet, Router, NATS, Architecture component" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Edgelet, Router, NATS" data-node-context="Architecture component">

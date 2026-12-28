@@ -1,8 +1,8 @@
 {
   "$comment": "Written by scripts/dds/sync-dds.mjs; do not edit. npm run check:dds compares every file with its sha256.",
   "repository": "Datasance/dds",
-  "commit": "662f3cdfd1237f8e96e7ace35690bf3adeed159a",
-  "committed": "2026-12-16T00:57:02+03:00",
+  "commit": "45bc60e0b5edba895c0e0358b5d0cd1509230c09",
+  "committed": "2026-12-28T20:50:10+03:00",
   "files": [
     {
       "from": "tokens/tokens.css",
@@ -57,12 +57,12 @@
     {
       "from": "diagrams/technical/t2a-kubernetes-control-plane/t2a-kubernetes-control-plane-light.svg",
       "to": "static/dds/diagrams/t2a-kubernetes-control-plane-light.svg",
-      "sha256": "3c9153d28429c64cdb8cf0e995308c6d1a8633d9d8ef99d03d82cb3f14f072ca"
+      "sha256": "30cd2dacbaedbd2f43d8dd387bba6ffd9030c94f97cd6fc8b0241637ad4787bb"
     },
     {
       "from": "diagrams/technical/t2a-kubernetes-control-plane/t2a-kubernetes-control-plane-dark.svg",
       "to": "static/dds/diagrams/t2a-kubernetes-control-plane-dark.svg",
-      "sha256": "40d3365cbf067d10c3b1191fef9937b8c98e70614418e648d87835b7aca546b0"
+      "sha256": "85ccd27a97a7f056d6d14601cdfef23a52e0f22dce0aac86c58d66cf10e26760"
     },
     {
       "from": "diagrams/technical/t2b-remote-control-plane/t2b-remote-control-plane-light.svg",
@@ -77,12 +77,12 @@
     {
       "from": "diagrams/technical/t3-inside-edgelet/t3-inside-edgelet-light.svg",
       "to": "static/dds/diagrams/t3-inside-edgelet-light.svg",
-      "sha256": "6dab0182d9e0d958270b8436f31b4a04fd2a10ee57768b3231ef1691476f6692"
+      "sha256": "cd09030a1e275c806e870d6ee4c36a73de691152128b29273f2c641bdec9f339"
     },
     {
       "from": "diagrams/technical/t3-inside-edgelet/t3-inside-edgelet-dark.svg",
       "to": "static/dds/diagrams/t3-inside-edgelet-dark.svg",
-      "sha256": "298a6f0f697cc992b2930129054097ca7b854645c221aad22c15aa840435bc9c"
+      "sha256": "f263fdeceedd684f55b43fb389a4fb6dd97c1b80a02181c1b7839db4fa26bb94"
     },
     {
       "from": "diagrams/technical/t4-inside-controller/t4-inside-controller-light.svg",
@@ -127,12 +127,12 @@
     {
       "from": "diagrams/technical/t7-security-model/t7-security-model-light.svg",
       "to": "static/dds/diagrams/t7-security-model-light.svg",
-      "sha256": "6fe191f6e3e929ef48df75262746c603205f37c7a2999914d680f39e85c562ad"
+      "sha256": "aaa75904fb6a7f97fab2f94cab5c5e4f4fd004c01e85b6858adc557b3433567d"
     },
     {
       "from": "diagrams/technical/t7-security-model/t7-security-model-dark.svg",
       "to": "static/dds/diagrams/t7-security-model-dark.svg",
-      "sha256": "39a3dacdc11b0064c0f158eb8ce59aeb68c4fcd00fe28fdec0c990df0fdfdcb4"
+      "sha256": "f37cfc99e81a4f7afa73c784363c459ddf2540111e0258e82aa65940f5848c7f"
     },
     {
       "from": "diagrams/technical/t8-reference-deployment/t8-reference-deployment-light.svg",
@@ -143,6 +143,26 @@
       "from": "diagrams/technical/t8-reference-deployment/t8-reference-deployment-dark.svg",
       "to": "static/dds/diagrams/t8-reference-deployment-dark.svg",
       "sha256": "2e56cd352a2d46f72f6f3b7c993449bc780a27bb74526e60fc4d90b4c6b8a633"
+    },
+    {
+      "from": "diagrams/technical/t9a-inside-edgelet-kube/t9a-inside-edgelet-kube-light.svg",
+      "to": "static/dds/diagrams/t9a-inside-edgelet-kube-light.svg",
+      "sha256": "d0a4f3b56df94e50504bd854344dfae0feed67522e0bac0ae2b8b107eccf94f3"
+    },
+    {
+      "from": "diagrams/technical/t9a-inside-edgelet-kube/t9a-inside-edgelet-kube-dark.svg",
+      "to": "static/dds/diagrams/t9a-inside-edgelet-kube-dark.svg",
+      "sha256": "09388afff572654f37b9863ecadae2fa6262ea0e2f877f0e806d1c0ae29e3cbb"
+    },
+    {
+      "from": "diagrams/technical/t9b-edgelet-and-edgelet-kube/t9b-edgelet-and-edgelet-kube-light.svg",
+      "to": "static/dds/diagrams/t9b-edgelet-and-edgelet-kube-light.svg",
+      "sha256": "95f2c9207e0c6c0decbd74852af8d0bd09eac10943eb8d1e0ffd004f793e14df"
+    },
+    {
+      "from": "diagrams/technical/t9b-edgelet-and-edgelet-kube/t9b-edgelet-and-edgelet-kube-dark.svg",
+      "to": "static/dds/diagrams/t9b-edgelet-and-edgelet-kube-dark.svg",
+      "sha256": "f8017883f855349a645e349fe191ca685587b8d2eda6bfbde268e35867df064b"
     },
     {
       "from": "diagrams/narrative/n5-edge-ai-catalog-to-inference/flat/n5-flat-web-light.svg",
