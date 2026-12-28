@@ -16,14 +16,18 @@ Open these inbound ports before you deploy. The numbers are the defaults. You ca
 | Router | TCP 5671 | Messaging port |
 | Router | TCP 45671 | Edge routers on Edgelet nodes connect here |
 | Router | TCP 55671 | Interior routers connect to each other here |
-| NATS | TCP 4222 | Client port. Internal only. |
+| NATS | TCP 4222 | Client port, with TLS. Clients inside the control plane, and microservices on nodes without their own NATS server |
 | NATS | TCP 7422 | Leaf connections from Edgelet nodes |
-| NATS | TCP 6222 | Cluster connections between NATS servers |
+| NATS | TCP 6222 | Cluster connections between NATS servers, in both directions |
 | NATS | TCP 8883 | MQTT |
 | NATS | TCP 8222 | Monitoring. Internal only. |
 | SSH | TCP 22 | potctl installs the Controller and Edgelet on hosts over SSH |
 
-The Router ports and the NATS cluster, leaf and MQTT ports use TLS by default. The NATS client and monitoring ports are for traffic inside the control plane. Don't expose them to the internet. On Kubernetes, give the `nats-server` Service the type `ClusterIP`, or an internal IP through annotations if it is a `LoadBalancer`.
+The Router ports and the NATS client, cluster, leaf and MQTT ports of the control plane use TLS by default. The monitoring port doesn't. Don't expose it to the internet.
+
+On Kubernetes, the `nats` Service carries the client, cluster, leaf and MQTT ports. With the default type `LoadBalancer`, the client port 4222 can be reached from outside the cluster too. TLS and NATS credentials protect it. If nothing outside needs it, block it in your firewall or load balancer settings. The monitoring port is only on the headless Service inside the cluster.
+
+An Edgelet node with `natsMode: server` must be reachable from the hub on port 6222. If it isn't, use `natsMode: leaf`, which only connects outward. See [NATS fabric](/learn/edgelet-nodes/nats-fabric#server).
 
 Field names for each port are on [ControlPlane fields](/reference/yaml/remote-control-plane) and [KubernetesControlPlane fields](/reference/yaml/kubernetes-control-plane).
 

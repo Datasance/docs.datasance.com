@@ -32,7 +32,7 @@ potctl rejects a file with several controllers and no external database. Every C
 
 With two or more hosts, put the Controller API behind a load balancer, and set `endpoint` and `controller.publicUrl` to its address. potctl sends every API call to `endpoint`, and the Edgelet nodes use `publicUrl`. When you set both, they must match. If they point at one host instead, potctl and every Edgelet node depend on that host alone.
 
-Only the Controller API goes behind the load balancer, on port 51121. The Router and NATS don't: Edgelet nodes connect straight to the default Router and the NATS hub on the first host, at the addresses the Controller gives them.
+Only the Controller API goes behind the load balancer, on port 51121. The Router and NATS don't: Edgelet nodes connect straight to the default Router and the NATS hub on the first host, at the addresses the Controller gives them. By default that is the SSH address of the host: see [What `potctl deploy` does](/learn/control-plane/remote#what-potctl-deploy-does).
 
 ## The order hosts come up in
 

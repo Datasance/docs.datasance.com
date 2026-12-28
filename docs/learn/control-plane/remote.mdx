@@ -60,6 +60,8 @@ potctl works in three phases.
 
 **One system node at a time.** potctl registers the Edgelet on each host as a system node, in the order of `controllers`. The first host becomes the default Router and the NATS hub. Each later host connects its Router and NATS server to them.
 
+potctl registers each system node under the SSH address of its host, `controllers[].host`. Other nodes connect to its Router and NATS server at that address. If they can't reach it, for example because it is a private or VPN address, set `systemAgent.config.host` to one they can reach.
+
 The manifest that Edgelet receives is described in the Edgelet reference: [Edgelet control plane](/reference/edgelet/control-plane).
 
 ## The system node {/* #networking */}
@@ -67,7 +69,7 @@ The manifest that Edgelet receives is described in the Edgelet reference: [Edgel
 On hosts there is no operator. The Edgelet on the first host is the system node, and the Controller runs the Router and NATS on it as system microservices:
 
 - The Router on the system node is the default Router, `default-router`. Every Edgelet node's Router connects to it. It uses host networking, so its inter-router and edge ports (55671 and 45671) open on the host itself.
-- The NATS server on the system node is the hub, `default-nats-hub`. The NATS servers on other nodes connect to it, as leaves or as members of its cluster.
+- The NATS server on the system node is the hub, `default-nats-hub`. The NATS servers on other nodes connect to it, as leaves or as members of its cluster. Its client port requires TLS.
 
 The Controller creates the certificate authorities for the Router and NATS the first time it sets up the system node, unless you supplied your own. Each node gets its own certificates, signed by those authorities. [Securing a remote control plane](/learn/security/control-plane-remote) covers bringing your own.
 

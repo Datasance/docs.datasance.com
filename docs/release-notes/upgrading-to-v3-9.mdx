@@ -1,15 +1,17 @@
 ---
 title: Upgrading to v3.9
-description: Upgrade in place to platform train v3.9.6 from any earlier v3.9 release or from v3.8.0, on the same Controller database.
-keywords: [upgrade, v3.9.6, v3.9.5, v3.9.4, v3.9.3, v3.9.0, v3.8, edgelet, imagePullStatus, nats, in-place]
+description: Upgrade in place to platform train v3.9.7 from any earlier v3.9 release or from v3.8.0, on the same Controller database.
+keywords: [upgrade, v3.9.7, v3.9.6, v3.9.5, v3.9.4, v3.9.3, v3.9.0, v3.8, edgelet, imagePullStatus, nats, in-place]
 slug: /release-notes/upgrading-to-v3-9
 ---
 
 # Upgrading to v3.9
 
-Platform train **<PlatformTrain />** supports an **in-place upgrade** from every earlier v3.9 release and from **v3.8.0**. You keep the same Controller database. At startup the Controller adds the columns it needs on sqlite, mysql and postgres: microservice image pull status (v3.9.4) and supplemental groups (v3.9.3).
+Platform train **<PlatformTrain />** supports an **in-place upgrade** from every earlier v3.9 release and from **v3.8.0**. You keep the same Controller database. At startup the Controller adds the columns it needs on sqlite, mysql and postgres: NATS account deletion and longer text columns (v3.9.7), microservice image pull status (v3.9.4) and supplemental groups (v3.9.3).
 
-From **v3.9.5** this release is a tag bump with security fixes and no behavior change. From **v3.9.4** or **v3.9.3** it is also a tag bump. No control plane YAML key was removed. Read [NATS leaf upstreams](/release-notes/whats-new#nats-leaf-upstreams) first if you leave `upstreamNatsServers` out on leaves: a new leaf now attaches to the hub only, not to the hub and every server.
+This release changes more than image tags. Read [Check before you upgrade](#check-before-you-upgrade) first, from every version. No control plane YAML key was removed.
+
+From **v3.9.4** or **v3.9.3**, also read [NATS leaf upstreams](/release-notes/whats-new#nats-leaf-upstreams) if you leave `upstreamNatsServers` out on leaves: a new leaf now attaches to the hub only, not to the hub and every server.
 
 From **v3.9.2**, **v3.9.1** or **v3.9.0** you use the same tags. If the external issuer uses a private CA, set **`auth.issuerCa`** before you roll the operator. A public CA needs no new field. On Kubernetes, rewrite a Helm values file from chart **3.9.1** to the flat keys before `helm upgrade`. Chart **3.9.2** values and later stay valid. See [Kubernetes with Helm](/guides/deploy/kubernetes-helm).
 
@@ -27,7 +29,7 @@ There is no direct upgrade from **v3.7.x**, **v1.6.x**, or legacy Java Agent dep
 
 1. Read [What's New](/release-notes/whats-new).
 2. Export or commit your control plane YAML, `Agent` manifests, and application YAML.
-3. Plan a maintenance window. Upgrade the control plane first, then fleet Edgelet nodes.
+3. Plan a maintenance window. Upgrade the control plane first, then fleet Edgelet nodes. NATS servers and microservices with NATS access restart once.
 4. Air-gapped sites: stage wrapper images before you bump tags. See [Airgap deployment](/guides/deploy/air-gapped) and [Offline images](/learn/config/offline-images).
 5. If leafnode ACLs depended on an implicit `$MQTT.>` allow, add an explicit MQTT permission first.
 
@@ -48,14 +50,46 @@ The [support matrix](/release-notes/support-matrix) is the source for these vers
 
 Container image tags omit the `v` prefix. The CLI binary and the Edgelet binary keep the `v`.
 
+## Check before you upgrade {/* #check-before-you-upgrade */}
+
+### On every control plane
+
+- **NATS clients need the CA.** The hub and the NATS servers on system nodes now require TLS on port 4222. Microservices on ordinary Edgelet nodes with their own NATS server are not affected. A microservice on a system node, or on a node without a NATS server, must trust the CA at `NATS_CA_PATH`. Change its file before the upgrade: see [Connect with TLS](/learn/workloads/nats-access-runtime#connect-with-tls).
+- **The same tag isn't pulled again.** Deploying the same YAML again no longer recreates containers. Use `potctl rebuild microservice` for a new image behind the same tag.
+- **Unknown nodes are an error.** An application update that names a node that doesn't exist now fails with status 400. Remove such microservices from your files.
+- **Time zone.** A node that never had a `timeZone` moves from `Europe/Istanbul` to `Etc/UTC` at its next configuration change. Set `timeZone` in the `Agent` file to keep another one.
+
+### On Kubernetes
+
+- **Change the operator and the image tags together.** An older Controller or NATS image can't connect to the new hub.
+- **The `nats-server` Service is deleted.** Clients in the cluster change `nats://nats-server.<namespace>...:4222` to `tls://nats.<namespace>.svc.cluster.local:4222` and trust the `ca.crt` of the Secret `nats-mqtt-server`. `services.natsServer` is ignored, so you can remove it.
+- **Port 4222 is on the `nats` Service.** With the type `LoadBalancer`, it can be reached from outside the cluster. Restrict it if you don't need it.
+- **Your own `nats-mqtt-server` certificate** needs the names `127.0.0.1` and `nats.<namespace>.svc.cluster.local`.
+- **NATS replicas.** If you scaled the `nats` StatefulSet by hand, set `replicas.nats` to that number first. Otherwise the operator scales it down and deletes data. Volumes left over from an earlier scale-down are deleted too.
+- **One control plane per namespace.** Check with `kubectl get controlplanes -A`. If a namespace has more than one, the operator manages the oldest and refuses the others. To keep the oldest, upgrade first, wait until it is ready, and then delete the others. If you use a newer one, move it to its own namespace before the upgrade.
+- **The cluster domain** must be `cluster.local`.
+
+### On hosts
+
+- **Address of the system node.** Without `systemAgent.config.host`, potctl now registers the SSH address of the host, not the one in `publicUrl`. If other nodes can't reach that address, set `systemAgent.config.host` before you deploy the control plane again. When the address changes, services show the old one until you deploy them again.
+- **Edgelet goes before the Controller** on a host that runs both. `potctl deploy` does it in this order. Keep to it if you upgrade the parts by hand.
+
+### On Edgelet nodes
+
+- **`config.yaml`.** Values without quotes were ignored so far and now take effect. Check the file on each node.
+- **Microservices restart once** when a node comes from Edgelet v1.1. Later upgrades keep them running.
+- **Docker and Podman nodes** can't do this upgrade with the script that is on them. Deploy the `Agent` file again, or run the new `install.sh`.
+- **Free disk space.** Pulls of models from Hugging Face now respect `availableDiskThreshold`, as other pulls do.
+
+Steps for nodes are in [Upgrade from Edgelet v1.1](/guides/nodes/upgrade-rollback#upgrade-from-v1-1).
+
 ## Supported upgrade path
 
 | You are on | Action |
 | ---------- | ------ |
-| **v3.9.3**, **v3.9.4** or **v3.9.5** | Tag bump below. Skip the v3.8 workload review. |
-| **v3.9.2** | Same tag bump. Skip the v3.8 workload review. |
-| **v3.9.1** or **v3.9.0** | Same tag bump. Set `auth.issuerCa` only when the issuer uses a private CA. Rewrite Helm values if they still use chart 3.9.1. |
-| **v3.8.0** | Same tag bump, then the [v3.8 review](#if-you-are-on-v380). |
+| **v3.9.2** to **v3.9.6** | The [checks above](#check-before-you-upgrade), then the steps below. Skip the v3.8 workload review. |
+| **v3.9.1** or **v3.9.0** | The same. Set `auth.issuerCa` only when the issuer uses a private CA. Rewrite Helm values if they still use chart 3.9.1. |
+| **v3.8.0** | The same, then the [v3.8 review](#if-you-are-on-v380). |
 | **v3.7.x or older** | New install of **v3.8.0** first. See [Migrating to v3.8.0](/release-notes/migrating-to-v3-8). |
 | **New install** | Deploy the current release directly. See the [quick starts](/get-started/quick-start-local) or [Deploy](/guides/deploy). |
 
@@ -113,6 +147,7 @@ Redeploy the previous control plane tags and Edgelet pin, then downgrade fleet n
 
 | You came from | Prior Edgelet |
 | --- | --- |
+| v3.9.6 | v1.1.5 |
 | v3.9.5 | v1.1.4 |
 | v3.9.4 | v1.1.4 |
 | v3.9.3 | v1.1.3 |

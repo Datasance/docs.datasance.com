@@ -77,7 +77,7 @@ spec:
           host: 203.0.113.10
 ```
 
-Edit `host`, `ssh`, URLs, and architecture keys for your environment.
+Edit `host`, `ssh`, URLs, and architecture keys for your environment. `systemAgent.config.host` is the address where Edgelet nodes reach the Router and NATS server of this host. Leave it out to use `controllers[].host`.
 
 Deploy:
 

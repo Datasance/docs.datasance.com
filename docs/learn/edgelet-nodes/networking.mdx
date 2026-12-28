@@ -23,7 +23,7 @@ Most nodes need no networking settings at all. The defaults are:
 | `routerConfig.routerMode` | `edge` | The Router connects out to the hub. It doesn't accept other Routers. |
 | `natsConfig.natsMode` | `leaf` | The NATS server connects out to the hub as a leaf node. |
 | `upstreamRouters` | Left out | Connect to `default-router`, and to the Router on every system node |
-| `upstreamNatsServers` | Left out | Connect to `default-nats-hub`, and to the NATS server on every system node |
+| `upstreamNatsServers` | Left out | Connect to `default-nats-hub` only |
 
 Because every connection goes from the node outward, a node can sit behind NAT or a firewall that allows only outbound traffic.
 

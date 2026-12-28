@@ -28,9 +28,41 @@ The files below belong to platform train <PlatformTrain />, the versions in the 
 
 Each SBOM describes the component's source tree. That means the Go modules or npm packages it compiles, and the components it embeds. `SBOM.md` marks each dependency as required (it ships), optional (tests and build tools only) or excluded. The JSON files list the required and optional dependencies that have a version.
 
-An SBOM here doesn't describe a container image's base image or its operating system packages.
+An SBOM here doesn't describe a container image's base image or its operating system packages. The image has its own SBOM for that.
 
-The Edgelet and ONNX inference server releases also attach a CycloneDX file and an SPDX file to each published binary or runtime archive. Those add file hashes. Find them on each release page, linked from the version in the table.
+## SBOMs of images and releases
+
+| What you install | Where its SBOM is |
+| --- | --- |
+| Controller, operator, Router, NATS and Edgelet images | Attached to the image in the registry, with a SLSA provenance record |
+| potctl and operator releases | A CycloneDX and an SPDX file on the release page |
+| Edgelet binaries and the runtime archives of the ONNX inference server | A CycloneDX and an SPDX file for each binary or archive on the release page, with file hashes |
+
+Read the SBOM of an image with Docker:
+
+```bash
+docker buildx imagetools inspect ghcr.io/datasance/controller:{{CONTROLLER_VERSION}} --format '{{ json .SBOM }}'
+```
+
+## Verify an image signature {/* #verify-an-image-signature */}
+
+The images of the Controller, operator, Router, NATS and Edgelet are signed with [cosign](https://docs.sigstore.dev/cosign/), without a long-lived key. The signature proves that the release workflow of the component's repository built the image.
+
+1. Get the digest of the image:
+
+   ```bash
+   docker buildx imagetools inspect ghcr.io/datasance/controller:{{CONTROLLER_VERSION}}
+   ```
+
+2. Verify it. Replace `DIGEST` with the digest, which starts with `sha256:`:
+
+   ```bash
+   cosign verify ghcr.io/datasance/controller@DIGEST \
+     --certificate-identity-regexp '^https://github.com/Datasance/Controller/' \
+     --certificate-oidc-issuer https://token.actions.githubusercontent.com
+   ```
+
+For another image, use its name and its repository from the table at the top of this page.
 
 ## How the files stay current
 

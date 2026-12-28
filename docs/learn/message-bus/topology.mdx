@@ -87,7 +87,7 @@ See [Kubernetes](/learn/control-plane/kubernetes) and [Remote](/learn/control-pl
 
 | Path | Protection |
 | ---- | ---------- |
-| Client port `4222` | Operator mode. Clients authenticate with a user JWT. The generated config does not put TLS on this port. Workload credentials are issued for you. See [NATS access](/learn/workloads/nats-access). |
+| Client port `4222` | Operator mode. Clients authenticate with a user JWT. The hub and the server on a system Edgelet node also require TLS on this port. Other nodes use plain text here, for the workloads on the node. Workload credentials are issued for you. See [Connect with TLS](/learn/workloads/nats-access-runtime#connect-with-tls). |
 | Cluster, on a server | TLS, verify, handshake first. |
 | Leafnode listener, on a server | TLS, verify, handshake first. |
 | Leaf remotes, on a leaf | TLS, verify, handshake first. Each URL uses the upstream host and port `7422`. |

@@ -54,7 +54,9 @@ Before you deploy it, the application and the node must exist, and so must any r
 potctl deploy -f api.yaml -n prod
 ```
 
-Deploying the same name again updates the microservice. The Controller decides whether the change needs a new container. Set `spec.rebuild: true` to force one.
+Deploying the same name again updates the microservice. The Controller replaces the container only when a value changed that needs a new one. A changed `config` goes to the running container.
+
+Deploying the same file again changes nothing, and the node doesn't pull the image again. To get a new image behind the same tag, use `potctl rebuild microservice`, or set `spec.rebuild: true`.
 
 To edit a running microservice, export it first, edit the file and deploy it again. Remove `status`, `uuid` and `created` from the exported file: they are read-only.
 

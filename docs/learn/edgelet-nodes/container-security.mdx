@@ -1,0 +1,77 @@
+---
+title: Container security
+description: How Edgelet confines microservices with seccomp, AppArmor and SELinux, what is on by default, and what to do when a program is blocked.
+keywords: [container security, seccomp, apparmor, selinux, privileged, edgelet node]
+slug: /learn/edgelet-nodes/container-security
+---
+
+# Container security
+
+Edgelet limits what a microservice can do to the machine it runs on. With the embedded engine it uses three protections of the Linux kernel. You don't set them in YAML: they apply to the whole node.
+
+| Protection | What it does | Default |
+| --- | --- | --- |
+| seccomp | Blocks rare and risky system calls | On |
+| AppArmor | Limits files, mounts and signals | On where the host has AppArmor and the program `apparmor_parser` |
+| SELinux | Separates each microservice from the host and from the others | Off |
+
+Privileged microservices get none of these, so give a microservice only what it needs. To use a device without privileged mode, see [Supplemental groups](/learn/workloads/microservices#supplemental-groups).
+
+Docker and Podman use their own settings instead.
+
+## Check a node
+
+At each start, Edgelet writes one line about the state to its log:
+
+```text
+Microservice defaults: seccomp on, AppArmor on, SELinux off
+```
+
+It warns when something is missing, for example `apparmor_parser` on a host with AppArmor.
+
+## A program fails with "Operation not permitted"
+
+The seccomp filter can block a system call that a program needs. To turn the filter off for the node, do this on the node:
+
+1. Set `seccompDefault: "off"` in `/etc/edgelet/config.yaml`.
+2. Run `sudo systemctl restart edgelet`.
+3. Rebuild the microservice from your workstation:
+
+```bash
+potctl rebuild microservice shop/api -n prod
+```
+
+The filter is then off for every microservice on the node that is created from now on.
+
+## Turn SELinux on
+
+Use this on hosts that run SELinux, such as RHEL and AlmaLinux. The host needs the package `container-selinux`. The labels are set while Edgelet and its microservices are stopped:
+
+```bash
+sudo dnf install container-selinux
+sudo edgelet shutdown --drain
+sudo systemctl stop edgelet
+sudo edgelet selinux install
+```
+
+Then set `selinux: "on"` in `/etc/edgelet/config.yaml` and start the service:
+
+```bash
+sudo systemctl start edgelet
+sudo edgelet selinux status
+```
+
+With SELinux on, a microservice can use a host directory in a bind mount only when the directory has a container label. Edgelet doesn't change the labels of your directories. Set the label yourself, only on directories that containers use alone:
+
+```bash
+sudo semanage fcontext -a -t container_file_t '/srv/data(/.*)?'
+sudo restorecon -R /srv/data
+```
+
+Volumes, models and Knowledge get their label from Edgelet.
+
+## Next steps
+
+- [Edgelet configuration](/reference/edgelet/config): the settings `seccompDefault` and `selinux`.
+- [edgelet selinux](/reference/cli/edgelet/edgelet_selinux): the commands.
+- [Lifecycle](/learn/edgelet-nodes/lifecycle#restart-stop-and-reboot): what a drain does.

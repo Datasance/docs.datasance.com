@@ -1,39 +1,36 @@
 ---
 title: What's new
-description: Platform train v3.9.6, v3.9.5 and v3.9.4. Security fixes and SBOMs, EdgeOps Console v1.2.0, multi-level NATS leaves and image pull status.
-keywords: [pot v3.9, release notes, whats new, v3.9.6, v3.9.5, v3.9.4, sbom, edgelet 1.1.5, nats 2.15.4, edgeops console 1.2.0, imagePullStatus, leaf upstreams]
+description: Platform train v3.9.7. Edgelet v1.2.0 upgrades without stopping microservices, TLS on the NATS client port, and signed images with SBOMs.
+keywords: [pot v3.9, release notes, whats new, v3.9.7, v3.9.6, v3.9.5, edgelet 1.2.0, nats tls, account deletion, seccomp, signed images, sbom, edgeops console 1.2.1]
 ---
 
 # What's new
 
-:::info[Upgrade from any v3.9 release, or from v3.8.0]
+:::warning[This upgrade needs preparation]
 
-**v3.9.6** stays on the same Controller database. From **v3.9.3**, the Controller adds the microservice image pull status column at startup. No control plane YAML key was removed.
+**v3.9.7** changes how clients connect to NATS, and what an operator upgrade does. Read [Check before you upgrade](/release-notes/upgrading-to-v3-9#check-before-you-upgrade) first.
 
-From any v3.9 release, bump the image tags and upgrade Edgelet nodes to **v1.1.5**. From **v3.8.0**, use the same tags and move straight to **v3.9.6**. You also pick up the v3.9 catalogs and registry fields.
-
-See [Upgrading to v3.9](/release-notes/upgrading-to-v3-9). **v3.7.x and older** still move to **v3.8.0** first: [Migrating to v3.8.0](/release-notes/migrating-to-v3-8).
+You can upgrade in place from any v3.9 release and from **v3.8.0**. The Controller database stays the same. From **v3.7.x and older**, move to **v3.8.0** first: [Migrating to v3.8.0](/release-notes/migrating-to-v3-8).
 
 :::
 
-**v3.9.6** is a security release. Every component moves to Go 1.27.5 or to patched npm packages, and every component repository now carries a software bill of materials (SBOM). EdgeOps Console **v1.2.0** moves to the Datasance design system. Edgelet **v1.1.5** fixes the Controller CA on Windows, and the Controller now provisions `riscv64` and `arm` nodes.
+**v3.9.7** makes upgrades and restarts quieter. Edgelet **v1.2.0** can upgrade while microservices keep running, and deploying the same file again restarts nothing. NATS clients of the hub now connect with TLS, and deleted applications lose their NATS account at once. Images are signed and carry their own SBOM.
 
-**v3.9.5** lets a NATS leaf attach to other leaves, so an Edgelet node can forward messages for other nodes. A service can also use a named Router as its bridge. **v3.9.4** reports a failed image pull without stopping the running workload.
+The [support matrix](/release-notes/support-matrix) lists the version of every component.
 
-Every component has a final tag for this train. The [support matrix](/release-notes/support-matrix) lists them.
-
-- [**Platform train v3.9.6**](#platform-train-v396) lists the versions.
-- [**Security fixes and SBOMs**](#security-fixes-and-sboms) in every component.
-- [**EdgeOps Console v1.2.0**](#edgeops-console-v120) on the Datasance design system.
-- [**Edgelet v1.1.5**](#edgelet-v115) fixes the Controller CA on Windows.
+- [**Edgelet v1.2.0**](#edgelet-v120) upgrades without stopping microservices, runs as one service and filters system calls by default.
+- [**TLS for NATS clients**](#tls-for-nats-clients) on the hub and on system nodes.
+- [**NATS account deletion**](#nats-account-deletion) and [**hub scaling**](#nats-hub-on-kubernetes) on Kubernetes.
+- [**Fewer restarts**](#fewer-restarts) when you deploy again.
+- [**Signed images and SBOMs**](#signed-images-and-sboms).
+- [**v3.9.6**](#whats-new-in-v396) fixed vulnerabilities, added SBOMs and brought EdgeOps Console v1.2.0.
 - [**NATS leaf upstreams**](#nats-leaf-upstreams) let a leaf attach to other leaves, as a tree.
 - [**Named Router bridges**](#named-router-bridges) for `microservice` and `agent` services.
 - [**Image pull status**](#image-pull-status) shows a failed pull while the workload keeps running.
-- [**Edgelet v1.1.4**](#edgelet-v114) fixes image, model and container pulls, crash recovery, Edge Guard and startup DNS.
 - [**v3.9.3**](#whats-new-in-v393) added supplemental groups and interactive exec.
 - [**v3.9 features**](#v39-features) (Model and Knowledge catalogs, registry `type`, container fields) still apply when you come from v3.8.0.
 
-## Platform train v3.9.6
+## Platform train v3.9.7
 
 | Component | Version |
 | --------- | ------- |
@@ -42,12 +39,71 @@ Every component has a final tag for this train. The [support matrix](/release-no
 | potctl | <ComponentVersion name="potctl" /> |
 | Operator | <ComponentVersion name="operator" /> (Helm chart <ChartVersion />) |
 | Router | <ComponentVersion name="router" /> (Skupper Router **3.5.4** inside) |
-| NATS | <ComponentVersion name="nats" /> (upstream NATS Server **2.15.4**) |
+| NATS | <ComponentVersion name="nats" /> (upstream NATS Server <ComponentVersion name="natsServer" />) |
 | Edgelet | <EdgeletVersion /> |
 | EdgeOps Console | <ComponentVersion name="console" /> (embedded in the Controller image) |
 | Go SDK | <ComponentVersion name="goSdk" /> |
 
 Steps: [Upgrading to v3.9](/release-notes/upgrading-to-v3-9).
+
+## What's new in v3.9.7
+
+### Edgelet v1.2.0
+
+- **Upgrades keep microservices running.** When the installed and the new version can both hand them over, containers stay up through an upgrade or a rollback. Coming from v1.1.5, each microservice still restarts once. See [Upgrade and roll back Edgelet](/guides/nodes/upgrade-rollback).
+- **One service.** Edgelet runs its container engine itself. The second service, `edgelet-containerd`, is gone.
+- **Restarts don't stop microservices.** A stop, restart or crash of Edgelet leaves them running, and each one runs once. `edgelet shutdown --drain` stops them cleanly. See [Restart, stop and reboot](/learn/edgelet-nodes/lifecycle#restart-stop-and-reboot).
+- **Container security.** Microservices that aren't privileged run with a system call filter by default. SELinux separation is optional. See [Container security](/learn/edgelet-nodes/container-security).
+- **Reboots without a connection.** Microservices start from the images on the node when the registry or the Controller can't be reached. After a power loss, the node keeps its provisioning, secrets and config maps.
+- **Settings.** A change on the Controller while Edgelet is stopped is no longer lost. Values without quotes in `config.yaml` are read.
+- **Less memory.** Microservices on the default runtime share four helper processes instead of one each.
+- **Init systems.** Edgelet also starts on s6, BusyBox init and OpenWrt, and restarts after a crash on SysV init.
+- **Commands.** `edgelet ms` accepts a microservice name, and reports an error when nothing matches.
+- **Hugging Face.** A pull that broke off continues where it stopped.
+
+### TLS for NATS clients
+
+The client port 4222 of the hub and of system nodes requires TLS. The servers on other nodes don't change. Every microservice with NATS access gets the CA file and its path in `NATS_CA_PATH`. The Controller rebuilds these microservices once to add it. See [Connect with TLS](/learn/workloads/nats-access-runtime#connect-with-tls).
+
+### NATS account deletion
+
+When you delete an application, or turn its NATS access off, the NATS servers disconnect its clients and refuse the account at once. They also refuse older credentials of that account. See [What happens on the servers](/learn/workloads/nats-access-lifecycle#account-deletion).
+
+The Controller also revokes the credentials of a leaf when the leaf stops serving an application.
+
+### NATS hub on Kubernetes
+
+- The client port moves to the `nats` Service, and the `nats-server` Service is deleted.
+- A lower `replicas.nats` removes pods one at a time, takes them out of the JetStream cluster and deletes their volumes. See [Change the number of NATS replicas](/learn/control-plane/kubernetes#change-the-number-of-nats-replicas).
+- Scaling no longer restarts the remaining pods.
+- The encryption key of the stored messages stays when you delete the control plane.
+- A new operator brings an existing control plane up to date by itself.
+
+### NATS image
+
+The image checks a configuration before it applies it, and keeps the running one when the new one is invalid. A watchdog restarts a server that stops routing messages. A server that changes between leaf and server mode starts with an empty store, and its old store is moved aside. The new settings are in the [NATS server reference](/reference/nats-server/).
+
+### Fewer restarts
+
+- An update replaces a container only when a value changed that needs it. A change to one microservice no longer restarts the whole application.
+- Deploying the same YAML again changes nothing. It doesn't pull a new image behind the same tag either: use `potctl rebuild microservice`.
+- `potctl upgrade agent --semver` works for every other version, also for an older one.
+- A change to a node that is being deleted answers with status 409. Deploy the node again when it is gone.
+- Renewing a certificate keeps its volume mount and its links to nodes.
+
+### potctl
+
+- The default address of a system node is the SSH address of its host, not the one in `publicUrl`. See [Control plane on hosts](/learn/control-plane/remote#what-potctl-deploy-does).
+- The default time zone of a new node is `Etc/UTC`.
+- Deploying a node works on Alpine, RHEL and AlmaLinux without waiting for the time limit, and restarts Edgelet on Docker and Podman nodes when its version changes.
+
+### Signed images and SBOMs
+
+The Controller, operator, Router, NATS and Edgelet images are signed and carry an SBOM and a provenance record. potctl and operator releases have SBOM files. See [Software bill of materials](/release-notes/sbom#verify-an-image-signature).
+
+### EdgeOps Console v1.2.1
+
+The confirmation for **Prune** names Edgelet, and one dependency is updated for a published vulnerability. The [user guide](/get-started/edgeops-console) has new screenshots.
 
 ## What's new in v3.9.6
 
@@ -87,8 +143,6 @@ See [EdgeOps Console](/get-started/edgeops-console).
 - **Model and Knowledge pulls** hash content while it downloads and unpack layers faster.
 - **Docker minimum.** With `containerEngine: docker`, Edgelet needs Docker 27.3 or later.
 - The Linux release binaries ship their SBOM files again.
-
-Upgrade nodes with the same steps as in [Edgelet v1.1.4](#edgelet-v114), using v<EdgeletVersion />.
 
 ### NATS, Router and operator
 

@@ -38,6 +38,23 @@ Delete when the machine leaves for good. Detach when you want to bring it back l
 
 Upgrade nodes after the control plane. See [How upgrades work](/learn/control-plane#upgrade-the-platform-train).
 
+## Restart, stop and reboot {/* #restart-stop-and-reboot */}
+
+Edgelet and your microservices don't stop together. With the embedded engine:
+
+| Event | Microservices |
+| --- | --- |
+| Edgelet stops, restarts or crashes | Keep running. The next start takes them over. |
+| `edgelet shutdown --drain` on the node | Stop cleanly |
+| The host shuts down or reboots | Stop cleanly, and start again after the boot |
+| Edgelet is uninstalled | Stop cleanly |
+
+To make every stop of the service stop the microservices too, set `shutdownPolicy: drain-all` in `config.yaml`. On hosts with the s6 init system, a shutdown doesn't stop microservices first, so run `edgelet shutdown --drain` before it.
+
+After a reboot, microservices start from the images on the node, even when the registry or the Controller can't be reached. A reboot therefore doesn't fetch a newer image behind a tag such as `latest`. To get one, use `potctl rebuild microservice`.
+
+Details are in [Workload continuity](/reference/edgelet/workload-continuity).
+
 ## Prune and reconcile
 
 `potctl prune agent` frees disk space by removing unused images now. Nodes also prune on a schedule, set by `pruningFrequency` and `availableDiskThreshold`. See [Image pruning](/guides/nodes/image-pruning).
