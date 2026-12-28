@@ -43,6 +43,7 @@ export const COMPONENT_VERSIONS = {
   nats: versions.natsVersion,
   natsServer: versions.natsServerVersion,
   edgelet: versions.edgeletVersion,
+  edgeletKube: versions.edgeletKubeVersion,
   console: versions.consoleVersion,
   goSdk: versions.goSdkVersion,
   chart: versions.operatorChartVersion,

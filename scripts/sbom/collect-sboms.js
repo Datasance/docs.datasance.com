@@ -22,14 +22,14 @@ const quiet = process.argv.includes('--quiet');
 fs.rmSync(OUT, { recursive: true, force: true });
 const missing = [];
 for (const c of config.components) {
-  const src = path.join(ROOT, 'components', c.submodule);
+  const src = path.join(ROOT, 'components', c.submodule, c.dir ?? '');
   const dest = path.join(OUT, c.id);
   fs.mkdirSync(dest, { recursive: true });
   let bytes = 0;
   for (const file of config.files) {
     const from = path.join(src, file);
     if (!fs.existsSync(from)) {
-      missing.push(`components/${c.submodule}/${file}`);
+      missing.push(path.relative(ROOT, from));
       continue;
     }
     fs.copyFileSync(from, path.join(dest, file));

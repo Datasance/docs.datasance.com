@@ -1,0 +1,46 @@
+---
+title: Edgelet or Edgelet Kube
+description: Choose between Edgelet, the node agent for devices in one PoT cluster, and Edgelet Kube, a single-node Kubernetes for one server at a site.
+keywords: [edgelet, edgelet kube, kubernetes at the edge, single-node kubernetes, choose a runtime, comparison]
+slug: /learn/edgelet-or-edgelet-kube
+---
+
+# Edgelet or Edgelet Kube
+
+Edgelet and Edgelet Kube are two products with similar names. **Edgelet** runs microservices on many devices, and one Controller manages them all. **Edgelet Kube** is a complete Kubernetes on one server at a branch or site.
+
+:::info
+
+Edgelet Kube has a release candidate for tests, and no final release yet.
+
+:::
+
+## Which one to use
+
+| Your situation | Use |
+| --- | --- |
+| You run many devices and want to manage them from one place | Edgelet |
+| Your devices are small, or their connection comes and goes | Edgelet |
+| Your applications talk to each other across sites, over the Router or NATS | Edgelet |
+| Your application comes as Kubernetes manifests or a Helm chart | Edgelet Kube |
+| Your team works with `kubectl` and Kubernetes tools, and the site has one server | Edgelet Kube |
+| You need a Kubernetes cluster with more than one node | Neither. Use another Kubernetes distribution. |
+
+## How they differ
+
+| | Edgelet | Edgelet Kube |
+| --- | --- | --- |
+| What it is | The node agent of PoT | A single-node Kubernetes distribution |
+| Managed by | The [Controller](/learn/control-plane), for all nodes together | Its own Kubernetes API, for each server alone |
+| You deploy with | potctl, the EdgeOps Console or the REST API | `kubectl`, Helm and other Kubernetes tools |
+| You describe | [Applications and microservices](/learn/workloads) | Kubernetes resources, such as Deployments and Services |
+| Connects sites | Yes, with the Router and NATS | No |
+| Container engine | Its own, Docker or Podman | Its own |
+| Operating systems | Linux, macOS and Windows | Linux |
+
+Edgelet Kube doesn't connect to a Controller, so its servers don't show in the EdgeOps Console. Each product has its own binary, service, data directory and releases.
+
+## Next steps
+
+- [Edgelet nodes](/learn/edgelet-nodes): how a device joins a cluster.
+- [Edgelet Kube reference](/reference/edgelet-kube/): limits, installation and first steps.
