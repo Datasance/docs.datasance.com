@@ -13,7 +13,7 @@
   "consoleVersion": "1.2.1",
   "goSdkVersion": "3.9.7-rc.1",
   "operatorChartVersion": "3.9.7-rc.3",
-  "onnxVersion": "0.2.0-rc.1",
+  "onnxVersion": "0.2.0-rc.2",
   "onnxDashboardVersion": "0.2.0-rc.1",
   "onnxRuntimeVersion": "1.31.0"
 }
