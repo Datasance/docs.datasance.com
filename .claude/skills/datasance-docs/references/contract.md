@@ -38,6 +38,7 @@ sections:
 ```
 
 - Paths are relative to `docs/`.
+- A repo with a second product that has its own releases keeps a second manifest, `docs/docs.<component>.yaml`. The docs repo adds a second submodule of the repo, `components/<component>/`, pinned to the release tag of that product, and the import reads that manifest. Example: `docs/docs.edgelet-kube.yaml` in the Edgelet repo.
 - Order in the file is the sidebar order. Pages don't set `sidebar_position`.
 - `type` is `page` (the default) or `openapi`.
 - A page's URL on the docs site is `/reference/<component>/<file name without .md>/`, whatever folder it sits in. The `index` page becomes `/reference/<component>/`; it can be the repo's own `README.md` (`../README.md`). This is the locked URL map rule (`scripts/website-url-map.yaml` in the docs repo), so file names must be unique within one route.
@@ -124,6 +125,7 @@ Pages never type a release number in prose. During a release the number changes 
   | `{{CONTROLLER_VERSION}}`, `{{POTCTL_VERSION}}`, `{{OPERATOR_VERSION}}`, `{{ROUTER_VERSION}}` | Exact image or binary tag of that component. Equal to the platform train once every component has its final tag; a release candidate tag until then |
   | `{{NATS_VERSION}}` | NATS image tag |
   | `{{EDGELET_VERSION}}` | Edgelet release |
+  | `{{EDGELET_KUBE_VERSION}}` | Edgelet Kube release, without the tag prefix `edgelet-kube-v` |
   | `{{OPERATOR_CHART_VERSION}}` | Operator Helm chart release |
   | `{{ONNX_VERSION}}` | ONNX inference server engine release (git tag `v<version>`) |
   | `{{ONNX_DASHBOARD_VERSION}}` | ONNX inference server dashboard release (git tag `dashboard/v<version>`) |

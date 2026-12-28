@@ -187,6 +187,7 @@ export function buildLearnConfigureOperateItems(includeV39Only: boolean): Sideba
       ],
     },
     buildLearnSecurityCategory(),
+    {type: 'doc', label: 'Edgelet or Edgelet Kube', id: 'learn/edgelet-or-edgelet-kube'},
     buildLearnPlatformComponentsCategory(),
   ];
 }

@@ -1,5 +1,5 @@
 {
-  "_readme": "The one place for release versions (Phase 8, D8.1e). docsLabel is what readers see in the version menu and prose. Exact patch numbers reach pages only through these values: {{PLATFORM_TRAIN}}, {{CONTROLLER_VERSION}}, {{POTCTL_VERSION}}, {{OPERATOR_VERSION}}, {{ROUTER_VERSION}}, {{NATS_VERSION}} (the image), {{NATS_SERVER_VERSION}} (the NATS Server inside it), {{EDGELET_VERSION}}, {{OPERATOR_CHART_VERSION}}, {{ONNX_VERSION}}, {{ONNX_DASHBOARD_VERSION}} and {{ONNX_RUNTIME_VERSION}} in code, or <PlatformTrain />, <EdgeletVersion />, <ChartVersion /> and <ComponentVersion name=\"...\" /> in text. Rule D2: a release candidate counts as the latest release. While a component has only an rc tag, its image tag below is the rc tag; set it to the final tag when that ships. scripts/seo/doc-utils.js reads this file too.",
+  "_readme": "The one place for release versions (Phase 8, D8.1e). docsLabel is what readers see in the version menu and prose. Exact patch numbers reach pages only through these values: {{PLATFORM_TRAIN}}, {{CONTROLLER_VERSION}}, {{POTCTL_VERSION}}, {{OPERATOR_VERSION}}, {{ROUTER_VERSION}}, {{NATS_VERSION}} (the image), {{NATS_SERVER_VERSION}} (the NATS Server inside it), {{EDGELET_VERSION}}, {{EDGELET_KUBE_VERSION}}, {{OPERATOR_CHART_VERSION}}, {{ONNX_VERSION}}, {{ONNX_DASHBOARD_VERSION}} and {{ONNX_RUNTIME_VERSION}} in code, or <PlatformTrain />, <EdgeletVersion />, <ChartVersion /> and <ComponentVersion name=\"...\" /> in text. Rule D2: a release candidate counts as the latest release. While a component has only an rc tag, its image tag below is the rc tag; set it to the final tag when that ships. scripts/seo/doc-utils.js reads this file too.",
   "docsLabel": "v3.9",
   "platformTrain": "3.9.7",
   "controllerVersion": "3.9.7-rc.3",
@@ -9,6 +9,7 @@
   "natsVersion": "2.15.4-1-rc.1",
   "natsServerVersion": "2.15.4",
   "edgeletVersion": "1.2.0-rc.5",
+  "edgeletKubeVersion": "1.37.2-rc.2+edgelet1",
   "consoleVersion": "1.2.1",
   "goSdkVersion": "3.9.7-rc.1",
   "operatorChartVersion": "3.9.7-rc.3",

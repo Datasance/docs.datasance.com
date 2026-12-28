@@ -3,8 +3,9 @@
  * Import component reference pages from the git submodules in components/ (Phase 8, D8.2 spike;
  * decisions D5, D6 and R2). Contract: .claude/skills/datasance-docs/references/contract.md.
  *
- * For each components/<repo>/ it reads docs/docs.yaml (or, until the component has one,
- * components/overrides/<repo>/docs.yaml) and writes the listed pages to
+ * For each components/<repo>/ it reads docs/docs.<repo>.yaml when it exists, for a second product
+ * with its own releases in a repo that has another submodule here. Else it reads the stand-in
+ * components/overrides/<repo>/docs.yaml, else docs/docs.yaml. It writes the listed pages to
  * docs/reference/<component>/ (generated, git-ignored):
  *
  *  - Pages are read as CommonMark: the importer adds `mdx: {format: md}` to the front matter.
@@ -166,9 +167,10 @@ function authoredTitleSet() {
 function importComponent(repo) {
   const repoDir = path.join(COMPONENTS, repo);
   const repoUrl = githubRepoUrl(repo);
+  const named = path.join(repoDir, 'docs', `docs.${repo}.yaml`);
   const own = path.join(repoDir, 'docs', 'docs.yaml');
   const override = path.join(COMPONENTS, 'overrides', repo, 'docs.yaml');
-  const manifestFile = fs.existsSync(own) ? own : fs.existsSync(override) ? override : null;
+  const manifestFile = [named, override, own].find((f) => fs.existsSync(f)) ?? null;
   if (!manifestFile) return null;
   const man = yaml.load(fs.readFileSync(manifestFile, 'utf8'));
   const errors = [];

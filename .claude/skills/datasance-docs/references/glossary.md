@@ -19,7 +19,7 @@ Snapshot of the documentation-relevant names from Datasance company-knowledge (`
 | Eclipse ioFog | ioFog alone in formal text | The upstream project. In full at least at first mention on a page. |
 | enterprise open source | open-core, open core, "fully open source" | The business model, if a page ever needs it. Docs rarely do. |
 | NATS | NATs, Nats | |
-| Edgelet Kube (prose), `edgelet-kube` (binary, module, package) | edgelet-kube in prose | Only where its own repo documents it. Check its release status first. |
+| Edgelet Kube (prose), `edgelet-kube` (binary, module, package) | edgelet-kube in prose | In its reference, on the page that compares it with Edgelet, and in the support matrix. Check its release status first. |
 
 ## Code and paths
 

@@ -11,6 +11,11 @@ const FILES: Array<{file: string; label: string}> = [
   {file: 'LICENSE-3RD-PARTY.md', label: 'Licenses'},
 ];
 
+/** Folder of the SBOM files in the repo, with a slash, when it is not the root. */
+function dirOf(c: Component): string {
+  return 'dir' in c && c.dir ? `${c.dir}/` : '';
+}
+
 function versionOf(c: Component): string {
   return (versions as Record<string, string>)[c.version];
 }
@@ -18,7 +23,7 @@ function versionOf(c: Component): string {
 function Row({c}: {c: Component}): React.JSX.Element {
   const base = useBaseUrl(`/sbom/${c.id}/`);
   const version = versionOf(c);
-  const tag = c.tag.replace('{version}', version);
+  const tag = encodeURIComponent(c.tag.replace('{version}', version));
   return (
     <tr>
       <td>{c.name}</td>
@@ -36,7 +41,7 @@ function Row({c}: {c: Component}): React.JSX.Element {
         ))}
       </td>
       <td>
-        <a href={`https://github.com/${c.repo}/blob/${tag}/SBOM.md`}>{c.repo.split('/')[1]}</a>
+        <a href={`https://github.com/${c.repo}/blob/${tag}/${dirOf(c)}SBOM.md`}>{c.repo.split('/')[1]}</a>
       </td>
       <td>{c.note}</td>
     </tr>

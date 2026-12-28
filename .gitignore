@@ -30,6 +30,7 @@ zz_materials
 
 # Component reference generated from the submodules in components/ (scripts/components/import-components.js)
 /docs/reference/edgelet/
+/docs/reference/edgelet-kube/
 /docs/reference/controller/
 /docs/reference/potctl/
 /docs/reference/ai-inference-onnx/
