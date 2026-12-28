@@ -23,6 +23,7 @@ The [support matrix](/release-notes/support-matrix) lists the version of every c
 - [**NATS account deletion**](#nats-account-deletion) and [**hub scaling**](#nats-hub-on-kubernetes) on Kubernetes.
 - [**Fewer restarts**](#fewer-restarts) when you deploy again.
 - [**Signed images and SBOMs**](#signed-images-and-sboms).
+- [**ONNX inference server v0.2.0**](#onnx-inference-server-v020) runs batches in parallel, replaces models without a pause and has a new dashboard.
 - [**v3.9.6**](#whats-new-in-v396) fixed vulnerabilities, added SBOMs and brought EdgeOps Console v1.2.0.
 - [**NATS leaf upstreams**](#nats-leaf-upstreams) let a leaf attach to other leaves, as a tree.
 - [**Named Router bridges**](#named-router-bridges) for `microservice` and `agent` services.
@@ -104,6 +105,21 @@ The Controller, operator, Router, NATS and Edgelet images are signed and carry a
 ### EdgeOps Console v1.2.1
 
 The confirmation for **Prune** names Edgelet, and one dependency is updated for a published vulnerability. The [user guide](/get-started/edgeops-console) has new screenshots.
+
+### ONNX inference server v0.2.0
+
+The server and its dashboard are released separately from the platform train.
+
+- **Parallel runs.** On the CPU, a model runs several batches at the same time, as many as the cores allow. See [Scheduling](/reference/ai-inference-onnx/scheduling/).
+- **Model replacement.** A changed model is loaded while the old one keeps serving. If the new files can't be loaded, the old model stays. See [Read a reload](/reference/ai-inference-onnx/user-guide/reload/).
+- **Start.** The ports open before the models are loaded. The ready check returns 200 when the first model can serve.
+- **More model types.** Models with FP16, BF16 or text inputs and outputs work on REST, gRPC and NATS.
+- **Batches.** A request that the model rejects no longer fails the other requests in its batch.
+- **NATS with TLS.** The server and the dashboard read the CA from `NATS_CA_PATH`, so they need no setting of their own.
+- **Metrics.** Histograms show how request, queue and run times are spread. See [Metrics](/reference/ai-inference-onnx/metrics/).
+- **Dashboard.** A new **Overview** page lists the engines and models that need attention. Lists have a search and a filter, and the pages also fit a phone. The **Nodes** page is gone. See [Dashboard](/reference/ai-inference-onnx/user-guide/dashboard/).
+
+A new guide, [Make a model faster](/reference/ai-inference-onnx/user-guide/faster-models/), covers INT8 models, threads and batches. Before you change the image, read [what to check](/release-notes/upgrading-to-v3-9#on-nodes-that-run-the-onnx-inference-server).
 
 ## What's new in v3.9.6
 
