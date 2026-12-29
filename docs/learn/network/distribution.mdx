@@ -66,7 +66,7 @@ Create and update start from the Service and find Edgelet nodes. A later reconci
 3. If one value is `all`, select every Service.
 4. Otherwise select each Service whose tag equals that token.
 
-That pass rebuilds `tcpListeners` on the node. Entries whose name ends with `-listener` are removed and replaced by the current match. `tcpConnectors` on the same node stay.
+That pass rebuilds `tcpListeners` on the node. Entries whose name ends with `-listener` are removed and replaced by the current match. The node also keeps a listener for every service whose `defaultBridge` is its own router. For `default-router`, that is the node that runs the default router. `tcpConnectors` on the same node stay.
 
 | Field | Value |
 | ----- | ----- |

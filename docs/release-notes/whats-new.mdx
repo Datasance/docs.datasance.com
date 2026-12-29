@@ -92,6 +92,11 @@ The image checks a configuration before it applies it, and keeps the running one
 - A change to a node that is being deleted answers with status 409. Deploy the node again when it is gone.
 - Renewing a certificate keeps its volume mount and its links to nodes.
 
+### Deploying a control plane or node again
+
+- **Services stay reachable.** A service on the default router keeps its port when the node that runs this router is deployed again or changed. Before, it could be down for up to 15 minutes while its status stayed `ready`.
+- **Nodes follow a changed router address.** The Router applies changed connections while it runs, so a node connects to the new address without a rebuild. See [Router hot reload](/reference/router/hot-reload/).
+
 ### potctl
 
 - The default address of a system node is the SSH address of its host, not the one in `publicUrl`. See [Control plane on hosts](/learn/control-plane/remote#what-potctl-deploy-does).
@@ -115,6 +120,7 @@ The server and its dashboard are released separately from the platform train.
 - **Start.** The ports open before the models are loaded. The ready check returns 200 when the first model can serve.
 - **More model types.** Models with FP16, BF16 or text inputs and outputs work on REST, gRPC and NATS.
 - **Batches.** A request that the model rejects no longer fails the other requests in its batch.
+- **Telemetry is off.** The server turns off the telemetry of the ONNX Runtime library, which sends usage data to Microsoft. In v0.1.1 it is on unless you set `ORT_DISABLE_TELEMETRY` to `1`. See [Configuration](/reference/ai-inference-onnx/configuration/#telemetry).
 - **NATS with TLS.** The server and the dashboard read the CA from `NATS_CA_PATH`, so they need no setting of their own.
 - **Metrics.** Histograms show how request, queue and run times are spread. See [Metrics](/reference/ai-inference-onnx/metrics/).
 - **Dashboard.** A new **Overview** page lists the engines and models that need attention. Lists have a search and a filter, and the pages also fit a phone. The **Nodes** page is gone. See [Dashboard](/reference/ai-inference-onnx/user-guide/dashboard/).
