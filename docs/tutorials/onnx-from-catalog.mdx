@@ -177,6 +177,8 @@ spec:
       env:
         - key: AUTH_MODE
           value: edgelet
+        - key: ORT_DISABLE_TELEMETRY
+          value: "1"
         - key: INTRA_OP_THREADS
           value: "4"
       ports:
@@ -200,6 +202,8 @@ spec:
 ```
 
 `toNumber` turns the catalog id you type into a number. The other variables stay text.
+
+`ORT_DISABLE_TELEMETRY` turns off the telemetry of the ONNX Runtime library in the server. Without it, the library sends usage data to Microsoft.
 
 The health check runs `curl` inside the container. The riscv64 image has no shell and no `curl`, so on a riscv64 node remove `healthCheck` from a copy of the template.
 

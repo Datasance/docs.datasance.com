@@ -100,6 +100,12 @@ Upgrade nodes with the same steps as in [Edgelet v1.1.4](#edgelet-v114), using v
 
 The engine and the dashboard rebuild with Go 1.27.5 and patched modules. The dashboard has a new light and dark theme, with a **Light**, **Dark** and **Auto** choice in the side navigation. It still loads no scripts. See [ONNX inference server](/reference/ai-inference-onnx/).
 
+:::note[Turn off the telemetry of ONNX Runtime]
+
+The ONNX Runtime library in the server sends usage data to Microsoft by default. It sends nothing to Datasance. To turn it off, set the environment variable `ORT_DISABLE_TELEMETRY` to `1` on the server's microservice. This also applies to earlier versions of the server.
+
+:::
+
 ## What's new in v3.9.5
 
 ### NATS leaf upstreams
