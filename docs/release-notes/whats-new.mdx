@@ -55,6 +55,10 @@ Steps: [Upgrading to v3.9](/release-notes/upgrading-to-v3-9).
 - **One service.** Edgelet runs its container engine itself. The second service, `edgelet-containerd`, is gone.
 - **Restarts don't stop microservices.** A stop, restart or crash of Edgelet leaves them running, and each one runs once. `edgelet shutdown --drain` stops them cleanly. See [Restart, stop and reboot](/learn/edgelet-nodes/lifecycle#restart-stop-and-reboot).
 - **Container security.** Microservices that aren't privileged run with a system call filter by default. SELinux separation is optional. See [Container security](/learn/edgelet-nodes/container-security).
+- **Ubuntu 26.04.** Processes in one container can signal each other again on its new kernels. Before, the PostgreSQL image, for example, didn't start. A host with AppArmor needs one restart after the upgrade. The container engine is now containerd 2.3.8. See [AppArmor on Ubuntu 26.04](/learn/edgelet-nodes/container-security#apparmor-on-ubuntu-2604).
+- **Blocked sockets.** A microservice that opens an `AF_ALG` or `AF_VSOCK` socket gets an error.
+- **Microservices on the host network.** A microservice from `edgelet deploy` with `hostNetworkMode: true` keeps running. Before, Edgelet replaced it again and again.
+- **`edgelet ms restart`** no longer collides with a replacement that Edgelet makes at the same time.
 - **Reboots without a connection.** Microservices start from the images on the node when the registry or the Controller can't be reached. After a power loss, the node keeps its provisioning, secrets and config maps.
 - **Settings.** A change on the Controller while Edgelet is stopped is no longer lost. Values without quotes in `config.yaml` are read.
 - **Less memory.** Microservices on the default runtime share four helper processes instead of one each.
@@ -83,6 +87,10 @@ The Controller also revokes the credentials of a leaf when the leaf stops servin
 ### NATS image
 
 The image checks a configuration before it applies it, and keeps the running one when the new one is invalid. A watchdog restarts a server that stops routing messages. A server that changes between leaf and server mode starts with an empty store, and its old store is moved aside. The new settings are in the [NATS server reference](/reference/nats-server/).
+
+### Router port 5672
+
+The router's port 5672 is now local to the router container. Other clients use port 5671 with a certificate. See [Listeners](/learn/edgelet-nodes/router-fabric#listeners).
 
 ### Fewer restarts
 

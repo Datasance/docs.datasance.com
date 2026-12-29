@@ -43,6 +43,14 @@ potctl rebuild microservice shop/api -n prod
 
 The filter is then off for every microservice on the node that is created from now on.
 
+The filter also refuses `AF_ALG` and `AF_VSOCK` sockets. A program that opens one gets an error.
+
+## AppArmor on Ubuntu 26.04
+
+On a host with AppArmor, restart the host once after you upgrade from Edgelet v1.1. The old profile stays loaded until then. On the new kernels of Ubuntu 26.04 it refuses signals between processes in the same container, for example with `kill: Permission denied`.
+
+`dig` and `nslookup` of BIND 9.18 still crash in containers on Ubuntu 26.04, because Ubuntu has AppArmor profiles of its own for them. Use BIND 9.20, the `nslookup` of BusyBox or `getent` instead.
+
 ## Turn SELinux on
 
 Use this on hosts that run SELinux, such as RHEL and AlmaLinux. The host needs the package `container-selinux`. The labels are set while Edgelet and its microservices are stopped:
@@ -72,6 +80,7 @@ Volumes, models and Knowledge get their label from Edgelet.
 
 ## Next steps
 
+- [Container security reference](/reference/edgelet/container-security): each default and its limits.
 - [Edgelet configuration](/reference/edgelet/config): the settings `seccompDefault` and `selinux`.
 - [edgelet selinux](/reference/cli/edgelet/edgelet_selinux): the commands.
 - [Lifecycle](/learn/edgelet-nodes/lifecycle#restart-stop-and-reboot): what a drain does.
