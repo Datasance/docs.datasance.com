@@ -93,7 +93,7 @@ Every edge and interior router:
 
 | Listener | Port | TLS | Clients |
 | -------- | ---- | --- | ------- |
-| `<uuid>-amqp` | 5672 | No. Not published on the host. | Router-local only |
+| `<uuid>-amqp` | 5672 | No. Bound to `127.0.0.1`, not published on the host. | Processes in the router container only |
 | `<uuid>-amqps` | `messagingPort` (5671) | mTLS, SASL EXTERNAL, `router-local-server-<agent>` | Workloads on this node |
 
 Interior adds:
