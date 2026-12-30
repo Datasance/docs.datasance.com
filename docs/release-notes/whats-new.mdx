@@ -1,7 +1,7 @@
 ---
 title: What's new
 description: Platform train v3.9.7. Edgelet v1.2.0 upgrades without stopping microservices, TLS on the NATS client port, and signed images with SBOMs.
-keywords: [pot v3.9, release notes, whats new, v3.9.7, v3.9.6, v3.9.5, edgelet 1.2.0, nats tls, account deletion, seccomp, signed images, sbom, edgeops console 1.2.1]
+keywords: [pot v3.9, release notes, whats new, v3.9.7, v3.9.6, v3.9.5, edgelet 1.2.0, nats tls, account deletion, seccomp, signed images, sbom, edgeops console 1.2.2]
 ---
 
 # What's new
@@ -59,6 +59,9 @@ Steps: [Upgrading to v3.9](/release-notes/upgrading-to-v3-9).
 - **Blocked sockets.** A microservice that opens an `AF_ALG` or `AF_VSOCK` socket gets an error.
 - **Microservices on the host network.** A microservice from `edgelet deploy` with `hostNetworkMode: true` keeps running. Before, Edgelet replaced it again and again.
 - **`edgelet ms restart`** no longer collides with a replacement that Edgelet makes at the same time.
+- **`edgelet ms exec` in scripts.** Without a terminal, the command now waits, prints all output and returns the exit code of the program. Before, output was often missing and the exit code was 0 after a failure. See [Scripts and pipes](/reference/edgelet/exec-sessions#scripts-and-pipes).
+- **Rebuild requests.** A rebuild that the Controller asks for is no longer lost when another change arrives first or Edgelet restarts.
+- **Connections to a new microservice** work at once, also when it gets the address of an old one. Before, they could hang for up to 12 seconds.
 - **Reboots without a connection.** Microservices start from the images on the node when the registry or the Controller can't be reached. After a power loss, the node keeps its provisioning, secrets and config maps.
 - **Settings.** A change on the Controller while Edgelet is stopped is no longer lost. Values without quotes in `config.yaml` are read.
 - **Less memory.** Microservices on the default runtime share four helper processes instead of one each.
@@ -111,13 +114,17 @@ The router's port 5672 is now local to the router container. Other clients use p
 - The default time zone of a new node is `Etc/UTC`.
 - Deploying a node works on Alpine, RHEL and AlmaLinux without waiting for the time limit, and restarts Edgelet on Docker and Podman nodes when its version changes.
 
+### Controller database
+
+A new installation works on MySQL 8 with its default settings. Before, the Controller stopped with `Initialization failed`. MariaDB was not affected.
+
 ### Signed images and SBOMs
 
 The Controller, operator, Router, NATS and Edgelet images are signed and carry an SBOM and a provenance record. potctl and operator releases have SBOM files. See [Software bill of materials](/release-notes/sbom#verify-an-image-signature).
 
-### EdgeOps Console v1.2.1
+### EdgeOps Console v1.2.2
 
-The confirmation for **Prune** names Edgelet, and one dependency is updated for a published vulnerability. The [user guide](/get-started/edgeops-console) has new screenshots.
+The text on every button is readable in the light theme. The confirmation for **Prune** names Edgelet, and one dependency is updated for a published vulnerability. The [user guide](/get-started/edgeops-console) has new screenshots.
 
 ### ONNX inference server v0.2.0
 
