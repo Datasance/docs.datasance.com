@@ -169,3 +169,24 @@ spec:
 ```bash
 kubectl apply -f example-mysql.yaml -n $namespace
 ```
+
+## Use TLS to the database
+
+The two examples above run without TLS. When other systems can reach the network between the Controller and the database, turn TLS on in the server and in the `database` block:
+
+```yaml
+database:
+  provider: postgres
+  host: db.example.com
+  port: 5432
+  user: controller
+  password: <password>
+  databaseName: controller
+  ssl: true
+  ca: <base64-pem>
+```
+
+- `ssl: true` encrypts the connection. The Controller doesn't start when the server has no TLS.
+- `ca` is the CA of the server as base64-encoded PEM. The Controller doesn't start when the certificate of the server comes from another CA. Without `ca`, the certificate isn't checked.
+- For PostgreSQL with `ca`, the certificate must match `host`. Use a name there and not an IP address.
+- For MySQL, the Controller doesn't compare the certificate with `host`. Use a CA of your own.

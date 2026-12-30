@@ -89,6 +89,7 @@ These points apply when you change the image to v0.2.0. If you stay on v0.1.1, s
 ### On Edgelet nodes
 
 - **`config.yaml`.** Values without quotes were ignored so far and now take effect. Check the file on each node.
+- **Scripts with `edgelet ms exec`.** A failed command now makes the script fail, and the script waits until the command ends. Check your scripts and cron jobs.
 - **Microservices restart once** when a node comes from Edgelet v1.1. Later upgrades keep them running.
 - **Hosts with AppArmor**, such as Ubuntu, need one restart after the upgrade. Until then the old AppArmor profile stays loaded. See [AppArmor on Ubuntu 26.04](/learn/edgelet-nodes/container-security#apparmor-on-ubuntu-2604).
 - **Docker and Podman nodes** can't do this upgrade with the script that is on them. Deploy the `Agent` file again, or run the new `install.sh`.

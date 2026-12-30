@@ -1,4 +1,53 @@
 {
   "_readme": "Advisories that may stay open. Only for build-time tools whose code never ships to readers. Each entry needs id (GHSA), package, reason and expires (YYYY-MM-DD, at most 90 days ahead). Expired entries fail the gate.",
-  "entries": []
+  "entries": [
+    {
+      "id": "GHSA-8hjf-fpv2-qp3w",
+      "package": "html-minifier-terser",
+      "reason": "Build-time HTML minifier of Docusaurus and html-webpack-plugin. It only reads pages that this repository builds, and its code never ships to readers. No fixed version exists: every version up to 8.0.0, the newest, is affected.",
+      "expires": "2027-02-28"
+    },
+    {
+      "id": "GHSA-fqqw-8w82-9whr",
+      "package": "html-minifier-terser",
+      "reason": "Build-time HTML minifier of Docusaurus and html-webpack-plugin. It only reads pages that this repository builds, and its code never ships to readers. No fixed version exists: every version up to 8.0.0, the newest, is affected.",
+      "expires": "2027-02-28"
+    },
+    {
+      "id": "GHSA-rhj3-8v7v-9x9v",
+      "package": "html-minifier-terser",
+      "reason": "Build-time HTML minifier of Docusaurus and html-webpack-plugin. It only reads pages that this repository builds, and its code never ships to readers. No fixed version exists: every version up to 8.0.0, the newest, is affected.",
+      "expires": "2027-02-28"
+    },
+    {
+      "id": "GHSA-64vc-xmc6-68xc",
+      "package": "html-minifier-terser",
+      "reason": "Build-time HTML minifier of Docusaurus and html-webpack-plugin. It only reads pages that this repository builds, and its code never ships to readers. No fixed version exists: every version up to 8.0.0, the newest, is affected.",
+      "expires": "2027-02-28"
+    },
+    {
+      "id": "GHSA-w94h-pxwq-2r67",
+      "package": "html-minifier-terser",
+      "reason": "Build-time HTML minifier of Docusaurus and html-webpack-plugin. It only reads pages that this repository builds, and its code never ships to readers. No fixed version exists: every version up to 8.0.0, the newest, is affected.",
+      "expires": "2027-02-28"
+    },
+    {
+      "id": "GHSA-8qm5-hj8f-2jcg",
+      "package": "html-minifier-terser",
+      "reason": "Build-time HTML minifier of Docusaurus and html-webpack-plugin. It only reads pages that this repository builds, and its code never ships to readers. No fixed version exists: every version up to 8.0.0, the newest, is affected.",
+      "expires": "2027-02-28"
+    },
+    {
+      "id": "GHSA-xj2w-hgmw-33h3",
+      "package": "html-minifier-terser",
+      "reason": "Build-time HTML minifier of Docusaurus and html-webpack-plugin. It only reads pages that this repository builds, and its code never ships to readers. No fixed version exists: every version up to 8.0.0, the newest, is affected.",
+      "expires": "2027-02-28"
+    },
+    {
+      "id": "GHSA-xwg2-h89f-j6f4",
+      "package": "html-minifier-terser",
+      "reason": "Build-time HTML minifier of Docusaurus and html-webpack-plugin. It only reads pages that this repository builds, and its code never ships to readers. No fixed version exists: every version up to 8.0.0, the newest, is affected.",
+      "expires": "2027-02-28"
+    }
+  ]
 }
